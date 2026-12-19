@@ -962,7 +962,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261219s");
+        WK = new Worker("src/worker.js?v=20261219t");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -1278,19 +1278,39 @@
   }
   /* 19/12/2026: Có gì mới (docs/PWA-TU-CAP-NHAT.md). list = các bản cần hiện; null = xem lại tất cả */
   function loadChangelog() { return fetch("changelog.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); }
+  /* Kiểu "Thư của Geno" (docs/PWA-TU-CAP-NHAT.md): icon theo loại do người dùng chọn */
+  var WN_IC = {
+    "Mới": ["wk-new", '<path fill="currentColor" d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/><path fill="currentColor" d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'],
+    "Cải thiện": ["wk-up", '<path fill="currentColor" d="M12 4l9 15H3z"/>'],
+    "Loại bỏ": ["wk-rm", '<path fill="currentColor" d="M12 20L3 5h18z"/>'],
+    "Sửa lỗi": ["wk-fix", '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/><path d="M17 14l4 4-3 3-4-4"/></g>']
+  };
+  function wnItems(items) {
+    return GEO.Pwa.sortItems(items).map(function (x) {
+      var c = WN_IC[x.k] || ["wk-fix", ""];
+      return '<div class="wnrow"><svg class="wnic ' + c[0] + '" viewBox="0 0 24 24" aria-hidden="true">' + c[1] + '<title>' + esc(x.k) + '</title></svg><div><div class="wnt">' + esc(x.t) + "</div>" + (x.d ? '<div class="wnd2">' + esc(x.d) + "</div>" : "") + "</div></div>";
+    }).join("");
+  }
   function whatsNew(list) {
     (list ? Promise.resolve(list) : loadChangelog()).then(function (L) {
-      var K = { "Mới": "tx-pass", "Cải thiện": "wnk-i", "Sửa lỗi": "tx-warn" };
-      var body = L.length ? L.map(function (e) {
-        return '<div class="wnv"><div class="wnd">Phiên bản ' + esc(e.date || e.v) + '</div>' + (e.items || []).map(function (x) {
-          return '<div class="wni"><span class="wnk ' + (K[x.k] || "muted") + '">' + esc(x.k) + '</span><span>' + esc(x.t) + "</span></div>";
-        }).join("") + "</div>";
-      }).join("") : '<p class="muted">Chưa đủ dữ liệu: không đọc được danh sách thay đổi.</p>';
-      drawer('<div class="crumb">Cài đặt</div><h2 id="dtitle">Có gì mới</h2><p class="muted xs" style="margin:-6px 0 14px">Những thay đổi trong các lần cập nhật gần đây. Dữ liệu của bạn được giữ nguyên.</p>' + body +
-        '<div class="row gap mt"><button class="btn pri" type="button" data-close>Đã hiểu</button></div>');
+      if (!L || !L.length) { drawer('<div class="crumb">Cài đặt</div><h2 id="dtitle">Có gì mới</h2><p class="muted">Chưa đủ dữ liệu: không đọc được danh sách thay đổi.</p>'); return; }
+      var e = L[0], old = L.slice(1);
+      drawer('<div class="crumb">Cài đặt</div><div class="wnl">' +
+        '<img class="wngeno" src="assets/geno/12-celebration.webp?v=12" alt="" width="96" height="96">' +
+        '<div class="wnver">Phiên bản ' + esc(e.gxs || e.v) + (e.date ? " · " + esc(e.date) : "") + "</div>" +
+        '<h2 id="dtitle" class="wnh">GEOXSPACE CẬP NHẬT PHIÊN BẢN MỚI!</h2>' +
+        '<p class="wnhi">Xin chào, mình là <strong>Geno</strong> – trợ lý của GEOXSPACE. Hôm nay tâm trạng bạn như nào nè? Geno thì mang đến cho bạn bản cập nhật mới đây!</p>' +
+        '<div class="wnsec">Chi tiết bản cập nhật</div>' + wnItems(e.items) +
+        (old.length ? '<details class="wnold"><summary>Các bản trước (' + old.length + ")</summary>" + old.map(function (o) {
+          return '<div class="wnoldv">Phiên bản ' + esc(o.gxs || o.v) + (o.date ? " · " + esc(o.date) : "") + "</div>" + wnItems(o.items);
+        }).join("") + "</details>" : "") +
+        '<p class="wnbye">Cảm ơn bạn đã tin tưởng Geno! Chúc bạn một ngày làm việc vui vẻ!</p>' +
+        '<div class="wnsig">Thân gửi<strong>Geno</strong></div>' +
+        '<div class="wnft"><button class="btn pri" type="button" data-close>Đã hiểu</button></div></div>');
     });
   }
   function whatsNewBoot() {
+    document.addEventListener("geo-whatsnew", function (ev) { whatsNew(ev.detail || null); });
     var cur = GEO.Pwa && GEO.Pwa.verOf(document.documentElement.outerHTML), seen = pref("seenver");
     if (!cur || seen === cur) return;
     loadChangelog().then(function (L) {

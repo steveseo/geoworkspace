@@ -939,6 +939,9 @@
   t("PWA", "Có gì mới: đã xem bản mới nhất → không hiện", 0, function () { return GEO.Pwa.unseen(CL, "c").length; });
   t("PWA", "Có gì mới: bản đã xem không có trong danh sách → chỉ bản mới nhất", ["c"], function () { return GEO.Pwa.unseen(CL, "zz").map(function (e) { return e.v; }); });
   t("PWA", "Có gì mới: người mới (chưa xem bản nào) → không hiện", 0, function () { return GEO.Pwa.unseen(CL, null).length; });
+  t("PWA", "Sắp mục: Mới → Cải thiện → Loại bỏ → Sửa lỗi, cùng loại giữ thứ tự, loại lạ cuối", ["a", "c", "e", "d", "b", "f"], function () {
+    return GEO.Pwa.sortItems([{ k: "Mới", t: "a" }, { k: "Sửa lỗi", t: "b" }, { k: "Mới", t: "c" }, { k: "Khác", t: "f" }, { k: "Cải thiện", t: "e" }, { k: "Loại bỏ", t: "d" }]).map(function (x) { return x.t; });
+  });
 
   C.forEach(function (c, i) {
     var act, pass;

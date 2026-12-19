@@ -12,7 +12,14 @@ window.GEO = window.GEO || {};
     for (var i = 0; i < list.length; i++) { if (list[i].v === seen) return out; out.push(list[i]); }
     return list.slice(0, 1);
   }
-  GEO.Pwa = { verOf: verOf, isNewer: isNewer, unseen: unseen };
+  var KORD = { "Mới": 0, "Cải thiện": 1, "Loại bỏ": 2, "Sửa lỗi": 3 };
+  function sortItems(items) {
+    return (items || []).map(function (x, i) { return [x, i]; }).sort(function (a, b) {
+      var ka = a[0].k in KORD ? KORD[a[0].k] : 9, kb = b[0].k in KORD ? KORD[b[0].k] : 9;
+      return ka - kb || a[1] - b[1];
+    }).map(function (p) { return p[0]; });
+  }
+  GEO.Pwa = { verOf: verOf, isNewer: isNewer, unseen: unseen, sortItems: sortItems };
 
   if (!document.querySelector('meta[name="geo-workspace"]') || !/^https?:$/.test(location.protocol)) return;
   /* Đọc số phiên bản lúc kiểm tra: khi pwa.js chạy, thẻ app.js phía sau chưa được đọc */
@@ -22,13 +29,25 @@ window.GEO = window.GEO || {};
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
 
-  function bar(v) {
+  /* Thanh báo bản mới (kiểu Thư của Geno): Geno · Phiên bản GXS · Xem thay đổi · Tải lại · × */
+  function bar(log) {
     if (shown) return; shown = true;
+    var top = log && log[0], gxs = top && (top.gxs || top.date);
     var d = document.createElement("div");
     d.className = "updbar";
-    d.innerHTML = '<span>Có phiên bản mới. Dữ liệu của bạn được giữ nguyên.</span><button class="btn sm pri" type="button">Tải lại</button><button class="btn sm" type="button">Để sau</button>';
-    d.children[1].onclick = function () { location.reload(); };
-    d.children[2].onclick = function () { d.remove(); shown = false; last = Date.now(); };
+    d.setAttribute("role", "status");
+    d.innerHTML = '<img src="assets/geno/12-celebration.webp?v=12" alt="" width="40" height="40">' +
+      '<div class="ubx">' + (gxs ? '<div class="ubv"></div>' : "") + '<div class="ubt">GEOXSPACE có bản cập nhật mới!</div></div>' +
+      (top ? '<button class="btn sm" type="button" data-ub="see">Xem thay đổi</button>' : "") +
+      '<button class="btn sm pri" type="button" data-ub="go">Tải lại</button>' +
+      '<button class="ubclose" type="button" data-ub="x" aria-label="Đóng">×</button>';
+    if (gxs) d.querySelector(".ubv").textContent = "Phiên bản " + gxs;
+    d.onclick = function (e) {
+      var a = e.target.closest("[data-ub]"); if (!a) return;
+      if (a.dataset.ub === "go") location.reload();
+      else if (a.dataset.ub === "see") document.dispatchEvent(new CustomEvent("geo-whatsnew", { detail: [top] }));
+      else { d.remove(); shown = false; last = Date.now(); }
+    };
     document.body.appendChild(d);
   }
   function check() {
@@ -36,7 +55,11 @@ window.GEO = window.GEO || {};
     last = Date.now();
     cur = cur || verOf(document.documentElement.outerHTML);
     fetch("index.html", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; })
-      .then(function (h) { var v = verOf(h); if (isNewer(cur, v)) bar(v); }).catch(function () {});
+      .then(function (h) {
+        if (!isNewer(cur, verOf(h))) return;
+        return fetch("changelog.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; }).then(function (log) { bar(Array.isArray(log) ? log : null); });
+      }).catch(function () {});
   }
   setInterval(check, 30 * 60000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });

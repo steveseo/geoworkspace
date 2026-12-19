@@ -1,12 +1,23 @@
 [
   {
-    "v": "20261219s",
+    "v": "20261219t",
+    "gxs": "GXS1.01",
     "date": "19/12/2026",
     "items": [
-      { "k": "Mới", "t": "Cài GEO Workspace như một ứng dụng trên máy tính (biểu tượng Cài đặt trên thanh địa chỉ Chrome)." },
-      { "k": "Mới", "t": "Tự báo khi có phiên bản mới: bấm Tải lại là xong, dữ liệu giữ nguyên." },
-      { "k": "Mới", "t": "Khung Có gì mới sau mỗi lần cập nhật; xem lại ở Cài đặt → Có gì mới." },
-      { "k": "Cải thiện", "t": "Ứng dụng có địa chỉ cố định trên mạng, dùng được ở mọi máy." }
+      { "k": "Cải thiện", "t": "Thông báo cập nhật mới", "d": "Geno gửi thư báo những gì đã thay đổi, chia rõ Mới, Cải thiện, Loại bỏ, Sửa lỗi." },
+      { "k": "Cải thiện", "t": "Thanh báo bản mới rõ hơn", "d": "Hiện số phiên bản GXS và nút Xem thay đổi trước khi tải lại." },
+      { "k": "Loại bỏ", "t": "Nút Để sau trên thanh báo", "d": "Thay bằng nút × nhỏ ở góc để đóng." }
+    ]
+  },
+  {
+    "v": "20261219s",
+    "gxs": "GXS1.00",
+    "date": "19/12/2026",
+    "items": [
+      { "k": "Mới", "t": "Cài như ứng dụng", "d": "Bấm biểu tượng Cài đặt ở cuối thanh địa chỉ Chrome để mở GEO Workspace trong cửa sổ riêng." },
+      { "k": "Mới", "t": "Tự báo bản mới", "d": "Khi có bản mới, góc dưới màn hình hiện thanh báo, bấm Tải lại là xong." },
+      { "k": "Mới", "t": "Có gì mới", "d": "Xem lại các thay đổi bất cứ lúc nào ở Cài đặt → Có gì mới." },
+      { "k": "Cải thiện", "t": "Dùng ở mọi máy", "d": "Ứng dụng có địa chỉ cố định trên mạng; dữ liệu của bạn vẫn giữ nguyên trên máy." }
     ]
   }
 ]

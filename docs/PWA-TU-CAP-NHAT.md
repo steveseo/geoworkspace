@@ -25,6 +25,15 @@ Người dùng chọn cách A: đưa app lên web (GitHub Pages / Cloudflare Pag
 - Xem lại: Cài đặt → Có gì mới (mọi bản, mới nhất ở trên).
 - Nhãn loại chỉ là chữ màu, không viền/nền.
 
+## Kiểu "Thư của Geno" (người dùng chốt 19/12/2026, thay danh sách chữ ở trên)
+- Số phiên bản hiển thị: `GXS<số>` (trường `gxs` trong changelog). Bản 19/12 (20261219s) = GXS1.00; mỗi bản sau +0.01; thay đổi lớn lên số nguyên tiếp theo. Thiếu `gxs` → hiện ngày.
+- Mục changelog: `{ "v", "gxs", "date", "items": [{ "k", "t", "d" }] }`; `k` ∈ Mới · Cải thiện · Loại bỏ · Sửa lỗi; `t` tiêu đề ngắn, `d` một câu giải thích (có thể bỏ).
+- Icon theo loại (người dùng chọn): Mới = ngôi sao lấp lánh xanh #2F6BFF; Cải thiện = tam giác lên xanh lá #16A34A; Loại bỏ = tam giác xuống đỏ #DC2626; Sửa lỗi = cờ lê xám #64748B. Chỉ icon và chữ loại có màu, không nền/viền.
+- Khung (ngăn bên phải), canh giữa phần đầu: bé Geno Celebration 96px → "Phiên bản GXSx.xx · ngày" → **GEOXSPACE CẬP NHẬT PHIÊN BẢN MỚI!** → lời chào "Xin chào, mình là Geno – trợ lý của GEOXSPACE. Hôm nay tâm trạng bạn như nào nè? Geno thì mang đến cho bạn bản cập nhật mới đây!" → tiêu đề nhỏ **Chi tiết bản cập nhật** → danh sách (icon · tiêu đề · giải thích), sắp theo Mới → Cải thiện → Loại bỏ → Sửa lỗi → "Cảm ơn bạn đã tin tưởng Geno! Chúc bạn một ngày làm việc vui vẻ!" → "Thân gửi / Geno" → nút Đã hiểu. Không có hàng ô đếm.
+- Nhiều bản chưa xem: bản mới nhất hiện đủ; các bản cũ hơn nằm dưới "Các bản trước" (gập, mỗi bản: số GXS, ngày, danh sách).
+- `GEO.Pwa.sortItems(items)`: sắp theo thứ tự loại trên, giữ thứ tự gốc trong cùng loại; loại lạ xếp cuối.
+- Thanh báo bản mới: Geno nhỏ · "Phiên bản GXSx.xx" (đọc từ changelog mới tải; chưa đọc được thì bỏ dòng này) · "GEOXSPACE có bản cập nhật mới!" · nút Xem thay đổi (mở khung với bản mới) · Tải lại · nút × đóng.
+
 ## Đã đưa lên (19/12/2026)
 - Kho công khai `steveseo/geoworkspace`, nhánh `main`, GitHub Pages: https://steveseo.github.io/geoworkspace/
 - `.gitignore` loại: `.claude`, `dist-test`, `tham-khao-app`, `mau-thu`, `HANDOFF.md`, `CLAUDE.md`, `PLAN-DESIGN.md`, file .bat, zip.
