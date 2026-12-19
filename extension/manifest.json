@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GEO Workspace Helper",
-  "version": "1.8",
+  "version": "1.9",
   "description": "Cho phép GEO Intelligence Workspace đọc trang công khai của website đang kiểm tra (robots.txt, sitemap, HTML), kể cả trang dùng JavaScript.",
   "permissions": [
     "webRequest",
@@ -21,7 +21,8 @@
       "matches": [
         "file:///*",
         "http://localhost/*",
-        "http://127.0.0.1/*"
+        "http://127.0.0.1/*",
+        "https://steveseo.github.io/*"
       ],
       "js": [
         "bridge.js"

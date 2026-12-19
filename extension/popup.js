@@ -24,7 +24,7 @@ async function pairCheck() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const trusted = await getTrusted();
   const url = tab && tab.url || "";
-  const local = /^file:\/\//.test(url) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url);
+  const local = /^file:\/\//.test(url) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url) || /^https:\/\/steveseo\.github\.io\//.test(url);
   let isApp = false;
   if (local) { try { const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => !!document.querySelector('meta[name="geo-workspace"]') }); isApp = !!(r && r.result); } catch (e) { isApp = false; } }
   const key = isApp ? appKey(url) : null, on = !!(key && trusted.indexOf(key) >= 0);
