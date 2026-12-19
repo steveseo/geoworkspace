@@ -24,7 +24,9 @@ function save(r, res) {
 self.addEventListener("fetch", function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== self.location.origin) return;
-  if (u.searchParams.has("v")) {
+  /* Trên máy (localhost) đang sửa code mà chưa đổi ?v= → luôn lấy mạng trước để thấy bản vừa sửa */
+  var dev = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(self.location.hostname);
+  if (u.searchParams.has("v") && !dev) {
     e.respondWith(caches.match(r).then(function (m) {
       return m || fetch(r).then(function (res) { save(r, res); return res; });
     }));

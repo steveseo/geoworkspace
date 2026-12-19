@@ -1,0 +1,19 @@
+{
+  "site": "mayxaydungtudong.com",
+  "scope": "Chỉ chứng minh cho website này (máy xây dựng, tiếng Việt). Không suy rộng cho ngành khác (docs 15.6).",
+  "no": [
+    ["gian giao", "380v", "Giàn giáo điện không thuộc máy cắt sắt 380v"],
+    ["dam coc", "380v", "Đầm cóc không thuộc máy cắt sắt 380v"],
+    ["be dai", "380v", "Máy bẻ đai không thuộc máy cắt sắt 380v"],
+    ["uon sat thuy luc", "dam ban", "Máy uốn sắt không thuộc máy đầm bàn"],
+    ["uon thep", "sua may tai cong trinh", "Máy uốn thép không thuộc dịch vụ sửa máy"],
+    ["cho thue may xay dung", "uon sat", "Bài chung về thuê máy xây dựng không thuộc máy uốn sắt"],
+    ["5 mau may cat sat", "cat be tong", "Máy cắt sắt không thuộc động cơ máy cắt bê tông"],
+    ["xe lu rung dat tay", "phu tung xe lu", "Bài máy xe lu không thuộc trang phụ tùng xe lu"],
+    ["phan biet 4", "phu tung may dam coc", "Bài so sánh máy đầm không thuộc trang phụ tùng"],
+    ["8 mau may cat uon thep", "phu tung dong co", "Bài máy cắt uốn không thuộc phụ tùng động cơ"],
+    ["kdt", "phu tung may cat sat", "Bài cung cấp máy cắt uốn không thuộc phụ tùng máy cắt sắt"],
+    ["gt412", "phu tung", "Bài máy GT412 không thuộc trang phụ tùng GT412"]
+  ],
+  "before": { "date": "2026-12-19", "outer": 408, "assigned": 138, "unclear": 58, "orphan": 212, "pillar": 1, "falseMerge": 7 }
+}

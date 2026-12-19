@@ -361,10 +361,17 @@
     if (!el.querySelector(".dmblob")) el.insertAdjacentHTML("afterbegin", '<i class="dmblob b1" aria-hidden="true"></i><i class="dmblob b2" aria-hidden="true"></i><i class="dmblob b3" aria-hidden="true"></i>');
     var put = function (src) { el.style.setProperty("--herobg", 'url("' + src + '")'); el.classList.add("hasimg"); };
     if (heroOk) { if (heroOk.length) put(heroOk[Math.floor(Math.random() * heroOk.length)]); return; }
-    var list = []; for (var n = 1; n <= HERO_MAX; n++) HERO_EXT.forEach(function (x) { list.push("assets/hero/" + n + "." + x); });
-    var found = [], left = list.length;
-    list.forEach(function (src) { var im = new Image(); im.onload = function () { found.push(src); done(); }; im.onerror = done; im.src = src; });
-    function done() { if (--left) return; heroOk = found; if (found.length) heroBg(); }
+    /* 19/12/2026: dò lần lượt 1, 2, 3…; số nào không có ảnh (thử .jpg → .webp → .png) thì dừng → không ảnh chỉ tốn 3 lần hỏi thay vì 36 */
+    if (heroOk === false) return; heroOk = false;
+    var found = [];
+    (function probe(n, i) {
+      if (n > HERO_MAX) { heroOk = found; if (found.length) heroBg(); return; }
+      if (i >= HERO_EXT.length) { heroOk = found; if (found.length) heroBg(); return; }
+      var src = "assets/hero/" + n + "." + HERO_EXT[i], im = new Image();
+      im.onload = function () { found.push(src); probe(n + 1, 0); };
+      im.onerror = function () { probe(n, i + 1); };
+      im.src = src;
+    })(1, 0);
   }
   function dmStat(o) {
     var pct = o.pct == null || isNaN(o.pct) ? null : Math.max(0, Math.min(100, o.pct));
@@ -962,7 +969,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261219v");
+        WK = new Worker("src/worker.js?v=20261219zf");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -1177,7 +1184,7 @@
   var TM_INT = { info: "Thông tin", compare: "So sánh", buy: "Giao dịch", nav: "Điều hướng" };
   var TM_OPT = [["cat", "Core · Danh mục"], ["prod", "Core · Sản phẩm"], ["svc", "Core · Dịch vụ"], ["pillar", "Pillar (bài tổng quan)"], ["cluster", "Cluster (bài con)"], ["other", "Khác (bỏ qua)"]];
   /* 02/12/2026: dòng gọn — chỉ tên bài (rê chuột xem đường dẫn); chỉ ghi chữ khi còn thiếu liên kết */
-  function tmLi(page, ok, okTxt, noTxt, tag) { return '<li class="tmr ' + (ok ? "ok" : "no") + '"><span class="tmdot"></span>' + (tag === "pillar" ? '<span class="tmtag pillar">Pillar</span>' : "") + '<a href="' + esc(page.url) + '" target="_blank" rel="noopener" title="' + esc(page.title + "\n" + page.url) + '">' + esc(tmT(page)) + "</a>" + (ok ? "" : '<span class="tmmiss">' + noTxt + "</span>") + "</li>"; }
+  function tmLi(page, ok, okTxt, noTxt, tag) { return '<li class="tmr ' + (ok ? "ok" : "no") + '"><span class="tmdot"></span>' + (tag === "pillar" ? '<span class="tmtag pillar">Pillar</span>' : tag === "pillarS" ? '<span class="tmtag pillar" title="Máy tự đề xuất, cần bạn duyệt: đánh dấu Pillar trong tab Phân loại trang">Pillar đề xuất</span>' : "") + '<a href="' + esc(page.url) + '" target="_blank" rel="noopener" title="' + esc(page.title + "\n" + page.url) + '">' + esc(tmT(page)) + "</a>" + (ok ? "" : '<span class="tmmiss">' + noTxt + "</span>") + "</li>"; }
   function tmMeta() { var m = (REAL && REAL.meta && REAL.meta.tmap) || {}; m.cls = m.cls || {}; m.dec = m.dec || {}; m.topic = m.topic || {}; return m; }
   /* 10/12/2026 (tmap-15, docs 13.1): chỉ gửi chủ đề/ý định thủ công vào thuật toán; bản lưu đầy đủ giữ kết quả máy lúc sửa */
   function tmManual(m) { var o = {}; Object.keys(m.topic).forEach(function (k) { var r = m.topic[k] || {}; if (r.topic || r.intent) o[k] = { topic: r.topic, intent: r.intent }; }); return o; }
@@ -1208,7 +1215,7 @@
   function tmRun(force) {
     if (isSample || tmBusy) return;
     var st = GEO.Crawler.state() || {}, m = tmMeta(), g = canMeta().gsc || webmGscLike();
-    var stamp = "tmap-16|" + (st.finishedAt || st.startedAt || "") + "|" + hstr(JSON.stringify(m.cls)) + "|" + hstr(JSON.stringify(tmSynGroups(m))) + "|" + hstr(JSON.stringify(tmManual(m))) + "|" + GEO.Algo.tmWsig(m.weights) + "|" + JSON.stringify(m.rules || []) + "|" + (g ? g.at : "") + "|" + REAL.prompts.length;
+    var stamp = "tmap-21|" + (st.finishedAt || st.startedAt || "") + "|" + hstr(JSON.stringify(m.cls)) + "|" + hstr(JSON.stringify(tmSynGroups(m))) + "|" + hstr(JSON.stringify(tmManual(m))) + "|" + GEO.Algo.tmWsig(m.weights) + "|" + JSON.stringify(m.rules || []) + "|" + (g ? g.at : "") + "|" + REAL.prompts.length;
     if (TM && TM.stamp === stamp && !force) return;
     var hit = force ? null : calcHit("tm", stamp); if (hit) { TM = hit; return; }
     tmBusy = true;
@@ -1278,6 +1285,8 @@
   }
   /* 19/12/2026: Có gì mới (docs/PWA-TU-CAP-NHAT.md). list = các bản cần hiện; null = xem lại tất cả */
   function loadChangelog() { return fetch("changelog.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); }
+  /* 19/12/2026: thông báo bảo trì (notices.json) — loại riêng, chỉ hiện trong chuông, không vào thư cập nhật */
+  function loadNotices() { return fetch("notices.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); }
   /* Kiểu "Thư của Geno" (docs/PWA-TU-CAP-NHAT.md): icon theo loại do người dùng chọn */
   var WN_IC = {
     "Mới": ["wk-new", '<path fill="currentColor" d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/><path fill="currentColor" d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'],
@@ -1285,6 +1294,16 @@
     "Loại bỏ": ["wk-rm", '<path fill="currentColor" d="M12 20L3 5h18z"/>'],
     "Sửa lỗi": ["wk-fix", '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/><path d="M17 14l4 4-3 3-4-4"/></g>']
   };
+  /* 19/12/2026: lời chào Geno đa dạng — chọn ngẫu nhiên mỗi lần mở thư (chuỗi có <strong> an toàn, không esc) */
+  var WN_HI = [
+    "Xin chào, mình là <strong>Geno</strong> – trợ lý của GEOXSPACE. Hôm nay tâm trạng bạn thế nào? Geno mang đến cho bạn bản cập nhật mới đây!",
+    "Chào bạn! <strong>Geno</strong> đây. GEOXSPACE vừa có vài điều mới, để Geno khoe với bạn nhé!",
+    "Rất vui được gặp lại bạn! <strong>Geno</strong> vừa thêm vài thứ hay ho cho GEOXSPACE, mời bạn xem nào.",
+    "Chào bạn, <strong>Geno</strong> đây! GEOXSPACE có bản mới rồi, cùng Geno xem có gì nào!",
+    "Hôm nay làm việc vui chứ? <strong>Geno</strong> mang tin mới từ GEOXSPACE đến cho bạn đây!",
+    "Hế lô bạn ơi! <strong>Geno</strong> vừa cập nhật thêm vài tính năng, bạn thử ngay nhé!"
+  ];
+  function wnHi() { return WN_HI[Math.floor(Math.random() * WN_HI.length)]; }
   function wnItems(items) {
     return GEO.Pwa.sortItems(items).map(function (x) {
       var c = WN_IC[x.k] || ["wk-fix", ""];
@@ -1294,29 +1313,164 @@
   function whatsNew(list) {
     (list ? Promise.resolve(list) : loadChangelog()).then(function (L) {
       if (!L || !L.length) { drawer('<div class="crumb">Cài đặt</div><h2 id="dtitle">Có gì mới</h2><p class="muted">Chưa đủ dữ liệu: không đọc được danh sách thay đổi.</p>'); return; }
-      var e = L[0], old = L.slice(1);
+      var e = L[0];
       drawer('<div class="crumb">Cài đặt</div><div class="wnl">' +
-        '<img class="wngeno" src="assets/geno/12-celebration.webp?v=12" alt="" width="96" height="96">' +
+        '<img class="wngeno" src="assets/geno/12-celebration.webp?v=12" alt="" width="72" height="72">' +
         '<div class="wnver">Phiên bản ' + esc(e.gxs || e.v) + (e.date ? " · " + esc(e.date) : "") + "</div>" +
         '<h2 id="dtitle" class="wnh">GEOXSPACE CẬP NHẬT PHIÊN BẢN MỚI!</h2>' +
-        '<p class="wnhi">Xin chào, mình là <strong>Geno</strong> – trợ lý của GEOXSPACE. Hôm nay tâm trạng bạn như nào nè? Geno thì mang đến cho bạn bản cập nhật mới đây!</p>' +
+        '<p class="wnhi">' + wnHi() + "</p>" +
         '<div class="wnsec">Chi tiết bản cập nhật</div>' + wnItems(e.items) +
-        (old.length ? '<details class="wnold"><summary>Các bản trước (' + old.length + ")</summary>" + old.map(function (o) {
-          return '<div class="wnoldv">Phiên bản ' + esc(o.gxs || o.v) + (o.date ? " · " + esc(o.date) : "") + "</div>" + wnItems(o.items);
-        }).join("") + "</details>" : "") +
         '<p class="wnbye">Cảm ơn bạn đã tin tưởng Geno! Chúc bạn một ngày làm việc vui vẻ!</p>' +
         '<div class="wnsig">Thân gửi<strong>Geno</strong></div>' +
-        '<div class="wnft"><button class="btn pri" type="button" data-close>Đã hiểu</button></div></div>');
+        '<div class="wnft"><button class="btn pri" type="button" data-close>Đã hiểu</button></div></div>', "wn");
     });
   }
+  /* 19/12/2026: chuông thông báo dạng danh sách xổ xuống (docs/PWA-TU-CAP-NHAT.md) */
+  function readVers(L, add) {
+    var r; try { r = JSON.parse(pref("readvers") || "null"); } catch (e) { r = null; }
+    if (!Array.isArray(r)) r = GEO.Pwa.readInit(L, pref("seenver"));
+    (add || []).forEach(function (v) { if (r.indexOf(v) < 0) r.push(v); });
+    pref("readvers", JSON.stringify(r)); return r;
+  }
+  function bellDot(L) { var d = $("bellbtn") && $("bellbtn").querySelector(".bdot"); if (d) d.hidden = !GEO.Pwa.unread(L, readVers(L)).length; }
+  var ntfTab = "all", ntfL = [], ntfM = [];
+  var MAINT_IC = '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>';
+  function ntMaint(m) {
+    return '<div class="ntrow maint"><span class="ntav mi"><svg class="ntbadge wk-maint" viewBox="0 0 24 24" aria-hidden="true">' + MAINT_IC + '</svg></span>' +
+      '<span class="nttx"><span class="ntt"><strong>Đang bảo trì</strong>: ' + esc(m.t) + "</span>" +
+      (m.d ? '<span class="ntm2">' + esc(m.d) + "</span>" : "") +
+      (m.date ? '<span class="ntm">' + esc(m.date) + "</span>" : "") + "</span></div>";
+  }
+  function ntfMain(e) {
+    var n = {}; (e.items || []).forEach(function (x) { n[x.k] = (n[x.k] || 0) + 1; });
+    return ["Mới", "Cải thiện", "Loại bỏ", "Sửa lỗi"].reduce(function (b, k) { return (n[k] || 0) > (n[b] || 0) ? k : b; }, "Mới");
+  }
+  function ntfRow(e, isNew) {
+    var it = e.items || [], c = WN_IC[ntfMain(e)] || WN_IC["Mới"];
+    var head = it.slice(0, 2).map(function (x) { return esc(x.t); }).join(", ") + (it.length > 2 ? " và " + (it.length - 2) + " thay đổi khác" : "");
+    return '<button class="ntrow' + (isNew ? " unread" : "") + '" type="button" data-ntv="' + esc(e.v) + '">' +
+      '<span class="ntav"><img src="assets/geno/12-celebration.webp?v=12" alt="" width="44" height="44"><svg class="ntbadge ' + c[0] + '" viewBox="0 0 24 24" aria-hidden="true">' + c[1] + "</svg></span>" +
+      '<span class="nttx"><span class="ntt"><strong>GEOXSPACE ' + esc(e.gxs || e.v) + "</strong>: " + head + ".</span>" +
+      '<span class="ntm">' + esc(e.date || "") + " · " + it.length + " thay đổi</span></span>" +
+      (isNew ? '<span class="ntdot" aria-label="Chưa đọc"></span>' : "") + "</button>";
+  }
+  function ntfPaint() {
+    var box = $("ntfbox"); if (!box) return;
+    var r = readVers(ntfL), un = GEO.Pwa.unread(ntfL, r), old = ntfL.filter(function (e) { return r.indexOf(e.v) >= 0; });
+    var maint = ntfM.length ? '<div class="ntg maint">Bảo trì</div>' + ntfM.map(ntMaint).join("") : "";
+    var body = ntfTab === "unread"
+      ? (un.length ? '<div class="ntg">Mới</div>' + un.map(function (e) { return ntfRow(e, true); }).join("") : '<p class="ntempty">Không có thông báo chưa đọc.</p>')
+      : maint + (un.length ? '<div class="ntg">Mới</div>' + un.map(function (e) { return ntfRow(e, true); }).join("") : "") +
+        (old.length ? '<div class="ntg">Trước đó</div>' + old.map(function (e) { return ntfRow(e, false); }).join("") : "") +
+        (ntfL.length || ntfM.length ? "" : '<p class="ntempty">Chưa đủ dữ liệu: không đọc được danh sách thay đổi.</p>');
+    box.innerHTML = '<div class="nthd"><h2>Thông báo</h2>' + (un.length ? '<button class="ntlink" type="button" data-ntall>Đánh dấu đã đọc</button>' : "") + "</div>" +
+      '<div class="nttabs" role="tablist"><button type="button" role="tab" data-nttab="all" aria-selected="' + (ntfTab === "all") + '">Tất cả</button><button type="button" role="tab" data-nttab="unread" aria-selected="' + (ntfTab === "unread") + '">Chưa đọc' + (un.length ? " (" + un.length + ")" : "") + "</button></div>" +
+      '<div class="ntlist">' + body + "</div>";
+    bellDot(ntfL);
+  }
+  function ntfClose() { var b = $("ntfbox"); if (b) b.remove(); document.removeEventListener("mousedown", ntfOut, true); document.removeEventListener("keydown", ntfEsc, true); if ($("bellbtn")) $("bellbtn").setAttribute("aria-expanded", "false"); }
+  function ntfOut(e) { if (!e.target.closest("#ntfbox,#bellbtn")) ntfClose(); }
+  function ntfEsc(e) { if (e.key === "Escape") { ntfClose(); $("bellbtn").focus(); } }
+  function ntfOpen() {
+    if ($("ntfbox")) { ntfClose(); return; }
+    var box = document.createElement("div"); box.id = "ntfbox"; box.className = "ntf"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Thông báo");
+    var r = $("bellbtn").getBoundingClientRect(); box.style.top = Math.round(r.bottom + 8) + "px"; box.style.right = Math.max(12, Math.round(innerWidth - r.right)) + "px";
+    document.body.appendChild(box); $("bellbtn").setAttribute("aria-expanded", "true");
+    box.onclick = function (e) {
+      var t = e.target.closest("button"); if (!t) return;
+      if (t.dataset.nttab) { ntfTab = t.dataset.nttab; ntfPaint(); }
+      else if (t.hasAttribute("data-ntall")) { readVers(ntfL, ntfL.map(function (x) { return x.v; })); ntfPaint(); }
+      else if (t.dataset.ntv) { var en = ntfL.filter(function (x) { return x.v === t.dataset.ntv; })[0]; readVers(ntfL, [t.dataset.ntv]); bellDot(ntfL); ntfClose(); if (en) whatsNew([en]); }
+    };
+    document.addEventListener("mousedown", ntfOut, true); document.addEventListener("keydown", ntfEsc, true);
+    box.innerHTML = '<p class="ntempty">Đang tải…</p>';
+    Promise.all([loadChangelog(), loadNotices()]).then(function (res) { ntfL = res[0] || []; ntfM = res[1] || []; ntfPaint(); });
+  }
+
+  /* 19/12/2026: ngăn Phát hành — chỉ trên máy (localhost). Soạn mục changelog, xem trước, chép cho Claude đưa lên. */
+  var REL_K = ["Mới", "Cải thiện", "Loại bỏ", "Sửa lỗi"], REL_WEB = "https://steveseo.github.io/geoworkspace/changelog.json";
+  function relDraft(v) {
+    if (v) { pref("reldraft", JSON.stringify(v)); return v; }
+    try { var d = JSON.parse(pref("reldraft") || "null"); if (d && Array.isArray(d.items)) return d; } catch (e) {}
+    return { gxs: "", big: false, items: [{ k: "Mới", t: "", d: "" }] };
+  }
+  function relEntry(d) {
+    var now = new Date(), dd = function (n) { return (n < 10 ? "0" : "") + n; };
+    return { v: "(số ?v= khi đưa lên)", gxs: d.gxs, date: dd(now.getDate()) + "/" + dd(now.getMonth() + 1) + "/" + now.getFullYear(),
+      items: d.items.filter(function (x) { return x.t.trim(); }).map(function (x) { var o = { k: x.k, t: x.t.trim() }; if (x.d.trim()) o.d = x.d.trim(); return o; }) };
+  }
+  function releaseDrawer() {
+    Promise.all([loadChangelog(), fetch(REL_WEB, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (res) {
+      var L = res[0] || [], W = res[1], d = relDraft();
+      var loc = L[0], web = W && W[0];
+      var best = [loc && loc.gxs, web && web.gxs].sort(function (a, b) { return GEO.Pwa.gxsNum(b) - GEO.Pwa.gxsNum(a); })[0];
+      var sug = GEO.Pwa.nextGxs(best, d.big);
+      if (!d.gxs || GEO.Pwa.gxsNum(d.gxs) <= GEO.Pwa.gxsNum(best)) d.gxs = sug;
+      var same = loc && web && loc.v === web.v;
+      function paint() {
+        var filled = d.items.filter(function (x) { return x.t.trim(); }).length;
+        drawer('<div class="crumb">Cài đặt · chỉ trên máy</div><h2 id="dtitle">Phát hành</h2>' +
+          '<p class="muted xs" style="margin:-6px 0 14px">Soạn nội dung bản cập nhật. Khi xong, bấm Sao chép cho Claude rồi dán vào khung chat để đưa lên web.</p>' +
+          '<div class="tbl"><table class="reltbl"><tbody>' +
+          '<tr><th scope="row">Trên máy</th><td>' + (loc ? esc(loc.gxs || "—") + ' <span class="muted xs">' + esc(loc.v) + "</span>" : '<span class="muted">Chưa đủ dữ liệu</span>') + "</td></tr>" +
+          '<tr><th scope="row">Trên web</th><td>' + (web ? esc(web.gxs || "—") + ' <span class="muted xs">' + esc(web.v) + "</span> " + (same ? '<span class="tx-pass xs">Giống trên máy</span>' : '<span class="tx-warn xs">Khác trên máy</span>') : '<span class="muted">Chưa đủ dữ liệu: không đọc được web</span>') + "</td></tr>" +
+          '<tr><th scope="row">Bản nháp</th><td>' + esc(d.gxs) + ' <span class="muted xs">' + filled + " dòng thay đổi</span></td></tr>" +
+          "</tbody></table></div>" +
+          '<h3 class="relh">Soạn bản mới</h3>' +
+          '<div class="relver"><label class="xs muted" for="rel-gxs">Số phiên bản</label><input class="selbox" id="rel-gxs" value="' + esc(d.gxs) + '" style="width:120px">' +
+          '<label class="relbig"><input type="checkbox" id="rel-big"' + (d.big ? " checked" : "") + "> Thay đổi lớn (lên " + esc(GEO.Pwa.nextGxs(best, true)) + ")</label></div>" +
+          '<div class="relrows"><div class="relrow relhead xs muted"><span>Loại</span><span>Tiêu đề</span><span>Giải thích (có thể bỏ trống)</span><span></span></div>' +
+          d.items.map(function (x, i) {
+            return '<div class="relrow"><select class="selbox" data-relk="' + i + '" aria-label="Loại">' + REL_K.map(function (k) { return "<option" + (k === x.k ? " selected" : "") + ">" + k + "</option>"; }).join("") + "</select>" +
+              '<input class="selbox" data-relt="' + i + '" value="' + esc(x.t) + '" placeholder="Ví dụ: Nút chuông thông báo" aria-label="Tiêu đề">' +
+              '<input class="selbox" data-reld="' + i + '" value="' + esc(x.d) + '" placeholder="Một câu cho người dùng hiểu" aria-label="Giải thích">' +
+              '<button class="btn sm" type="button" data-reldel="' + i + '" aria-label="Xóa dòng"' + (d.items.length < 2 ? " disabled" : "") + ">Xóa</button></div>";
+          }).join("") + "</div>" +
+          '<div class="row gap mt"><button class="btn sm" type="button" id="rel-add">+ Thêm dòng</button></div>' +
+          '<div class="row gap mt relact"><button class="btn" type="button" id="rel-prev">Xem trước</button><button class="btn pri" type="button" id="rel-copy">Sao chép cho Claude</button><span class="spacer"></span><button class="btn" type="button" id="rel-clear">Xóa bản nháp</button></div>' +
+          '<h3 class="relh">Lịch sử</h3><div class="tbl"><table><thead><tr><th>Phiên bản</th><th>Ngày</th><th class="num">Thay đổi</th></tr></thead><tbody>' +
+          (L.length ? L.map(function (e) { return "<tr><td>" + esc(e.gxs || e.v) + "</td><td>" + esc(e.date || "") + '</td><td class="num">' + (e.items || []).length + "</td></tr>"; }).join("") : '<tr><td colspan="3" class="muted">Chưa có bản nào</td></tr>') +
+          "</tbody></table></div>");
+        var dp = $("drawer");
+        dp.oninput = function (e) {
+          if (!dp.querySelector(".relrows")) return; /* ngăn khác đang mở */
+          var t = e.target, i;
+          if (t.id === "rel-gxs") d.gxs = t.value.trim();
+          else if ((i = t.dataset.relt) != null) d.items[i].t = t.value;
+          else if ((i = t.dataset.reld) != null) d.items[i].d = t.value;
+          else if ((i = t.dataset.relk) != null) d.items[i].k = t.value;
+          relDraft(d);
+        };
+        dp.onchange = function (e) { if (!dp.querySelector(".relrows")) return; if (e.target.id === "rel-big") { d.big = e.target.checked; d.gxs = GEO.Pwa.nextGxs(best, d.big); relDraft(d); paint(); } else dp.oninput(e); };
+        dp.onclick = function (e) {
+          var t = e.target.closest("button"); if (!t || !dp.querySelector(".relrows")) return;
+          if (t.id === "rel-add") { d.items.push({ k: "Mới", t: "", d: "" }); relDraft(d); paint(); }
+          else if (t.dataset.reldel != null) { d.items.splice(+t.dataset.reldel, 1); relDraft(d); paint(); }
+          else if (t.id === "rel-prev") { var en = relEntry(d); if (!en.items.length) { toast("Chưa có dòng thay đổi nào có tiêu đề."); return; } whatsNew([en].concat(L)); }
+          else if (t.id === "rel-copy") {
+            var en2 = relEntry(d); if (!en2.items.length) { toast("Chưa có dòng thay đổi nào có tiêu đề."); return; }
+            var txt = "Cập nhật GEO Workspace lên web với nội dung changelog sau:\n" + JSON.stringify(en2, null, 2);
+            (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast("Đã chép. Dán vào khung chat với Claude để đưa lên."); }, function () { toast("Không chép được, hãy thử lại."); });
+          }
+          else if (t.id === "rel-clear") { if (!confirm("Xóa bản nháp đang soạn?")) return; pref("reldraft", ""); d = relDraft(); d.gxs = GEO.Pwa.nextGxs(best); paint(); }
+        };
+      }
+      paint();
+    });
+  }
+
   function whatsNewBoot() {
     document.addEventListener("geo-whatsnew", function (ev) { whatsNew(ev.detail || null); });
     var cur = GEO.Pwa && GEO.Pwa.verOf(document.documentElement.outerHTML), seen = pref("seenver");
     if (!cur || seen === cur) return;
+    /* 19/12/2026: ghi nhận theo mục changelog mới nhất (không theo ?v=): đổi số phiên bản mà changelog không có mục mới → không bật lại */
     loadChangelog().then(function (L) {
+      var top = L && L[0] && L[0].v;
+      if (!top || seen === top) { if (top) pref("seenver", top); return; }
       var show = GEO.Pwa.unseen(L, seen);
-      pref("seenver", cur);
-      if (show.length) whatsNew(show);
+      pref("seenver", top);
+      if (show.length) { whatsNew(show); readVers(L, show.map(function (x) { return x.v; })); }
+      bellDot(L);
     });
   }
   /* 05/12/2026: kéo số liệu trực tiếp từ Search Console API (chỉ đọc). Client ID lưu trên máy này, không vào file sao lưu. */
@@ -2645,7 +2799,7 @@
         var k = "link|" + c.core.key, d = m.dec[k] || {}, ck = c.core.key;
         var pil = (c.pillars || []).map(function (P) {
           var KP = paged("tmk|" + ck + "|" + P.page.key, P.kids, 20);
-          return '<div class="tmpil"><ul class="tmlist">' + tmLi(P.page, P.toCore && P.fromCore, "", !P.toCore && !P.fromCore ? "Chưa nối với Core" : !P.toCore ? "Chưa link về Core" : "Core chưa link tới", "pillar") + "</ul>" +
+          return '<div class="tmpil"><ul class="tmlist">' + tmLi(P.page, P.toCore && P.fromCore, "", !P.toCore && !P.fromCore ? "Chưa nối với Core" : !P.toCore ? "Chưa link về Core" : "Core chưa link tới", P.suggest ? "pillarS" : "pillar") + "</ul>" +
             (P.thin ? '<p class="xs muted" style="margin:0 0 4px 18px">Pillar cần mở rộng: ' + [P.page.words < 1500 ? "mới " + P.page.words + " chữ (nên từ 1.500)" : "", (P.page.kids || []).length < 5 ? "mới link tới " + (P.page.kids || []).length + " bài con (nên từ 5)" : ""].filter(Boolean).join(", ") + "</p>" : "") +
             (P.kids.length ? '<ul class="tmlist tmsub">' + KP.items.map(function (x) { return tmLi(x.page, x.linked, "", "Chưa link về Pillar"); }).join("") + "</ul>" + KP.nav : "") + "</div>";
         }).join("");
@@ -2670,7 +2824,10 @@
         '</div><div class="card tmdetail">' + (selC ? detail(selC) : '<p class="muted">Chọn một chủ đề bên trái.</p>') + "</div></div>") +
         (R0.orphan.length ? '<details class="card mt" data-key="tm-orphan"><summary><b>' + R0.orphan.length + " bài chưa gắn được với trang Core nào</b> <span class=\"xs muted\">(chủ đề lệch khỏi trang kiếm tiền, hoặc thiếu trang Core tương ứng)</span></summary>" + plain(R0.orphan, "tmorph") + "</details>" : "") +
         /* 02/12/2026: bài khớp ngang nhau với nhiều trang Core — không chọn đại; bạn tự quyết bài thuộc cụm nào */
-        ((R0.unclear || []).length ? '<details class="card mt" data-key="tm-unclear"><summary><b>' + R0.unclear.length + " bài chưa rõ thuộc chủ đề nào</b> <span class=\"xs muted\">(khớp ngang nhau với nhiều trang Core: nên liên kết về trang danh mục chung)</span></summary>" + plain(R0.unclear, "tmunc") + "</details>" : "");
+        ((R0.unclear || []).length ? '<details class="card mt" data-key="tm-unclear"><summary><b>' + R0.unclear.length + " bài chưa rõ thuộc chủ đề nào</b> <span class=\"xs muted\">(khớp ngang nhau với nhiều trang Core: nên liên kết về trang danh mục chung)</span></summary>" + plain(R0.unclear, "tmunc") + "</details>" : "") +
+        /* 19/12/2026 (v1.1, docs 15.5, 15.2): độ gom cụm dạng khoảng; danh sách tiêu đề khung đã bỏ để bạn kiểm tra */
+        (C0.outer ? '<p class="xs muted mt">Độ gom cụm: <b>' + C0.assignLo + "–" + C0.assignHi + "%</b> bài viết đã gắn vào chủ đề (số cao tính cả " + (R0.unclear || []).length + " bài chưa rõ).</p>" : "") +
+        ((R0.tplHeads || []).length ? '<details class="card mt" data-key="tm-tpl"><summary><b>' + R0.tplHeads.length + " tiêu đề khung giao diện đã bỏ qua</b> <span class=\"xs muted\">(lặp ở thanh bên, chân trang trên nhiều trang: không tính là nội dung bài)</span></summary><ul class=\"tmlist\">" + R0.tplHeads.map(function (h) { return '<li class="tmr"><span class="tmdot" style="background:var(--muted)"></span>' + esc(h.t || h.key) + ' <span class="xs muted">· ' + h.n + " trang</span></li>"; }).join("") + "</ul></details>" : "");
     } else if (tmTab === "check") {
       /* 10/12/2026 (tmap-13): kiểm tra cấp website (docs 11.5) */
       var CK = R0.check || { wrong: [], isolated: [], thin: [], dup: [] }, PK = {}; R0.pages.forEach(function (q) { PK[q.key] = q; });
@@ -7495,7 +7652,14 @@
       pref("theme", dark ? "light" : "dark"); applyThemeIcon(); GEO.Theme.apply(); toast(dark ? "Đã chuyển sang giao diện sáng" : "Đã chuyển sang giao diện tối");
     };
     $("customize").onclick = function () { $("app").classList.remove("mopen"); openThemePanel(); };
-    $("newsbtn").onclick = function () { $("app").classList.remove("mopen"); whatsNew(null); };
+    /* 19/12/2026: nút chuông thông báo (docs/PWA-TU-CAP-NHAT.md) */
+    if ($("bellbtn")) {
+      $("bellbtn").querySelector(".bellic").innerHTML = ic("n_bell");
+      $("bellbtn").setAttribute("aria-haspopup", "dialog"); $("bellbtn").setAttribute("aria-expanded", "false");
+      $("bellbtn").onclick = ntfOpen;
+      loadChangelog().then(bellDot);
+    }
+    if ($("relbtn") && GEO.Pwa.isDev(location.hostname)) { $("relbtn").hidden = false; $("relbtn").onclick = function () { $("app").classList.remove("mopen"); releaseDrawer(); }; }
     whatsNewBoot();
     GEO.Theme.apply(); GEO.Theme.loadImage();
     $("collapse").onclick = function () { $("app").classList.toggle("collapsed"); pref("collapsed", $("app").classList.contains("collapsed") ? "1" : "0"); };

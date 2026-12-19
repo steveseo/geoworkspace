@@ -1,5 +1,16 @@
 [
   {
+    "v": "20261219zd",
+    "gxs": "GXS1.02",
+    "date": "19/12/2026",
+    "items": [
+      { "k": "Mới", "t": "Phân tích Search Console & Analytics", "d": "Cảnh báo các sự kiện đo lường trùng lặp, dự báo lưu lượng truy cập trong 1–3 tháng tới và tự động phân loại ý định từ khóa." },
+      { "k": "Mới", "t": "Ưu tiên hôm nay", "d": "Hiển thị tối đa 4 đầu việc cần xử lý trên trang Tổng quan kèm mức độ ưu tiên (Cao, Vừa, Thấp), hỗ trợ mở nhanh chỉ với một thao tác nhấp." },
+      { "k": "Mới", "t": "Thống kê người dùng từ AI", "d": "Bổ sung số lượng người dùng vào khối AI Visibility, cho phép chuyển đổi trực tiếp giữa dữ liệu Phiên và Người dùng trên biểu đồ." },
+      { "k": "Mới", "t": "Trợ lý vận hành Geno (Beta)", "d": "Trợ lý ảo hiển thị trực tiếp trong ứng dụng với các tư thế tương tác theo ngữ cảnh làm việc. Có thể tùy chỉnh bật/tắt trong Cài đặt." }
+    ]
+  },
+  {
     "v": "20261219t",
     "gxs": "GXS1.01",
     "date": "19/12/2026",

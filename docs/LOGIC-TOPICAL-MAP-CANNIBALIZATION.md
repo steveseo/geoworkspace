@@ -687,3 +687,125 @@ Mã cache: `tmap-16`, `can-8`. Áp cho Topical Map và Cannibalization.
 - Mỗi nhóm: bỏ từ dạng mã model; bỏ từ không có trên website (mọi từ đơn của nó phải có trong tập từ của các trang đã quét); bỏ từ trùng trong nhóm. Còn < 2 từ → loại, ghi lý do.
 - Nhóm trùng hoặc chồng với nhóm đã lưu (chung một từ) → báo "đã có", không lưu đè.
 - Hiện danh sách có ô tích; chỉ nhóm bạn tích mới được lưu. Không có bước tự áp dụng.
+## 15. Topical Map v1.1: chống gộp nhầm, bỏ khung giao diện, Pillar đề xuất (19/12/2026)
+Căn cứ: chạy trên 2.393 trang thật (mayxaydungtudong.com). Đã chốt 6 mục + 3 lưu ý. Phạm vi: web app trên trình duyệt, dữ liệu crawl; không có SERP, GSC, nhiều khách hàng, hàng đợi.
+
+### 15.1 Từ thương mại không dùng để ghép cụm
+- Danh sách `TM_COMM` (đã bỏ dấu): gia, tot, re, giao, nhanh, tan, noi, cong, trinh, chinh, hang, bao, hanh, uy, tin, mien, phi, cung, cap, cho, thue, khuyen, mai, doi, tra, uu, dai, hotline, ngay, chat, luong, dich, vu, tai.
+- Cố ý KHÔNG đưa vào vì bỏ dấu bị trùng nghĩa chủ đề: "ban" (bán/bàn — máy đầm bàn), "nhat" (nhất/Nhật), "cao" (cao áp), "mua".
+- Từ đơn trong danh sách, và cặp từ có cả hai từ trong danh sách, KHÔNG dùng cho: từ đặc trưng `_sig`, từ riêng `_cw`, điểm chữ khi gắn bài vào Core.
+- Không xóa khỏi dữ liệu trang (`set`) và không đổi phân loại ý định (lưu ý 1: tín hiệu chủ đề tách khỏi tín hiệu thương mại).
+- Cặp từ chỉ có một từ thương mại (vd "thue may", "sat 380v") vẫn được tính.
+- Core chỉ toàn từ thương mại → không có từ đặc trưng → chỉ ghép bằng mã model.
+- Từ chủ đề chính: Core có ≥ 2 từ riêng thì bài PHẢI chứa từ chủ đề chính = từ riêng đầu tiên theo thứ tự tên trang (title → H1 → slug) có ở ≤ 1/3 số Core (vd "đầm" của "Máy đầm bàn thủy lực"; website ít Core thì "máy" có ở mọi Core không được chọn). Không còn Core nào thỏa thì dùng từ riêng đầu tiên. Lý do: bài "Máy uốn sắt thủy lực" chung "thủy lực" với đầm bàn; "Tổng hợp máy cắt sắt" chung "tong" (tổng/tông, mất dấu) với "Động cơ máy cắt bê tông".
+- Trang phụ kiện (`_acc`): tên trang có "phụ tùng", "linh kiện", "bo mạch", "phụ kiện".
+  - Từ chủ đề chính của trang phụ kiện đi liền từ riêng kế tiếp → bài phải có CẢ CỤM 2 từ (`_head2`, vd "phụ tùng"). Lý do: bỏ dấu "phù hợp" cũng thành "phu". Chỉ áp cho trang phụ kiện: thử áp cho mọi Core làm tách nhầm (vd "Hướng dẫn sử dụng máy duỗi sắt" mồ côi) → không dùng.
+  - ĐÃ BỎ (19/12/2026): quy tắc "trùng model thì trang phụ kiện nhường trang máy chính". Lý do: (1) đo trên 2.393 trang có hay không có quy tắc đều 0 bài đổi Core; (2) "không phải phụ kiện" chưa chứng minh là trang máy chính. Nhiều Core trùng model ngang điểm → "chưa rõ" theo cơ chế sẵn có.
+  - Danh sách từ phụ kiện là tiếng Việt, ngành thiết bị. Ngành khác không khớp → quy tắc `_head2` không chạy (không làm sai, chỉ không có tác dụng). Mở rộng sau bằng cấu hình theo dự án, không thêm từ vào mã.
+  - Kết quả 2.393 trang: 8 bài đổi Core — 1 sang đúng trang máy chính, 4 bài gộp nhầm vào trang phụ tùng → chưa rõ, 3 bài chưa rõ → mồ côi (không có Core phù hợp). 9 bài GT412: 8 vào danh mục máy duỗi cắt sắt, 1 chưa rõ, 0 vào trang phụ tùng.
+- Đã thử bắt bài chứa đủ mọi từ riêng: hết gộp nhầm nhưng mồ côi tăng 95 → 177 (tách nhầm bài đúng như "Hướng dẫn sử dụng máy duỗi sắt") → không dùng.
+
+### 15.2 Tiêu đề khung giao diện
+- Ứng viên: tiêu đề H2–H6 (chuẩn hóa chữ) có trên ≥ 30% số trang và ≥ 5 trang.
+- Chỉ loại khi có bằng chứng cấu trúc (lưu ý 2): trên một trang, ứng viên nằm trong một dãy ≥ 3 tiêu đề ứng viên liền nhau. Ứng viên đứng trong dãy như vậy trên ≥ 50% số trang có nó → tiêu đề khung.
+- Tiêu đề khung bị bỏ khỏi `heads` trước mọi bước của Topical Map (đếm H2, điểm chủ đề, khoảng trống).
+- Giới hạn đã biết: tiêu đề nội dung phổ biến nằm SÁT khối khung trên mọi trang có nó thì bị tính là khung (không phân biệt được bằng cấu trúc). Vì vậy phải hiện danh sách để người dùng kiểm tra.
+- Kết quả trả về danh sách `tplHeads` (tiêu đề + số trang) để người dùng kiểm tra; không áp dụng khi < 20 trang.
+
+### 15.3 Pillar đề xuất
+- Điều kiện: ≥ 1.000 chữ và ≥ 3 tiêu đề nội dung (H2 + H3, sau khi bỏ khung). Không còn bắt buộc link với bài cùng cụm; link chỉ cộng điểm.
+- Điểm giữ nguyên: giống Core × 10 + link vào × 2 + link ra + min(chữ, 3000)/1000.
+- Máy chỉ ĐỀ XUẤT: Pillar tự chọn có `suggest: true`, giao diện ghi "Pillar đề xuất — cần bạn duyệt". Bạn chọn tay thì `suggest: false`.
+- Pillar chưa link với bài cùng cụm → các link còn thiếu nằm trong việc cần làm như cũ.
+
+### 15.4 Giữ trạng thái "chưa rõ"
+Không đổi: Core thứ hai ≥ 85% điểm, hoặc bằng điểm → "chưa rõ"; không có Core nào đủ điểm → "mồ côi".
+
+### 15.5 Độ gom cụm dạng khoảng
+- Thấp = bài đã gắn / tổng bài viết. Cao = (bài đã gắn + bài chưa rõ) / tổng bài viết.
+- Hiện "x–y%", không hiện một con số. Bài mồ côi không thuộc phần "chưa xác minh".
+
+### 15.6 Kiểm thử hồi quy trên dữ liệu thật
+- `tests/tmap-bench.html` đọc bản sao 2.393 trang trong `dist-test/` (không đưa lên git), so với bộ nhãn `tests/tmap-gold.json`:
+  - `no`: cặp bài – Core KHÔNG được ghép (gộp nhầm đã thấy).
+  - Đếm gộp nhầm (False Merge), bài gắn được, chưa rõ, mồ côi, số Pillar; in trước/sau.
+- Phạm vi chứng minh (lưu ý 3): kết quả chỉ chứng minh cho website này (máy xây dựng, tiếng Việt), không suy rộng cho ngành khác.
+- `tests/edge-cases.js` có ca tổng hợp nhỏ cho 15.1–15.5, chạy cùng bộ kiểm thử chính.
+
+## 16. So khớp có dấu cho ghép cụm Topical Map (đặc tả, 19/12/2026 — CHƯA CODE)
+Mục tiêu: sửa gốc lỗi bỏ dấu (phụ/phù, bàn/bán, tổng/tông) thay vì vá từng từ theo ngành. Không đổi `normalizeVN()` dùng chung.
+
+### 16.1 Hàm `normVNKeep(s)`
+- Unicode NFC; chữ thường; giữ dấu tiếng Việt; "đ" khác "d".
+- Bỏ ký tự đặc biệt GIỐNG `normalizeVN` (ngoặc kép, dấu câu, `| ( ) [ ] { }`), áp cùng bảng viết tắt `ABBR` trên chữ đã bỏ dấu chỉ khi khớp được (không khớp thì giữ nguyên).
+- Gộp khoảng trắng, cắt hai đầu. Tách từ như `tokens()`; bỏ từ 1 ký tự; bỏ số thuần.
+- Từ dừng: danh sách CÓ DẤU riêng `STOP_K` (bản tương ứng của `STOP`). Đã thử so theo bản bỏ dấu: "bàn" bị bỏ vì "ban" = "bạn" trong `STOP` → không dùng. `STOP` cũ giữ nguyên.
+- Không áp bảng viết tắt `ABBR` (chỉ có ở bản bỏ dấu).
+- Hai kiểu đặt dấu thanh về một (kiểu mới): oa/oe/uy cuối âm tiết đặt dấu trên chữ đầu — thuỷ→thủy, hoà→hòa, khoẻ→khỏe; "quý" (qu) giữ nguyên. Lý do: danh mục viết "thuỷ lực", bài viết "thủy lực" → 15 bài gộp nhầm sang trang "Tay cầm máy uốn sắt thủy lực" khi chưa có bước này.
+
+### 16.2 Phạm vi (chỉ bước gắn bài vào Core)
+| Thành phần | Đổi |
+|---|---|
+| Bộ từ trang `kset` | Mới: từ + cặp từ có dấu, CHỈ từ title (đã bỏ đuôi lặp, bỏ thương hiệu) và H1. Slug luôn không dấu nên không đưa vào |
+| `cdf`, `_cw`, `_sig`, `_head`, `_head2`, điểm chữ `tx`, độ phủ `cwHit` | Tính trên `kset` |
+| `TM_COMM` | So bằng bản có dấu: giá, tốt, rẻ, giao, nhanh, tận, nơi, công, trình, chính, hãng, bảo, hành, uy, tín, miễn, phí, cung, cấp, cho, thuê, khuyến, mãi, đổi, trả, ưu, đãi, hotline, ngày, chất, lượng, dịch, vụ, tại. Bỏ được ngoại lệ "bàn/Nhật/cao/mua" |
+| `_acc` | Chuyển sang cấu hình dự án (`opts.accWords`); mặc định giữ 4 từ hiện có để không đổi kết quả |
+| Lọc từ chung > 15% trang | Áp trên `kset` như bộ cũ |
+| Giữ nguyên | `set` cũ (bỏ dấu) và mọi chỗ dùng nó: Pillar (`sim`), xếp sản phẩm vào danh mục, `gset`/điểm chủ đề, khoảng trống, Cannibalization, Keyword, thương hiệu, từ đồng nghĩa, `p.terms` |
+
+### 16.3 Trang viết không dấu
+- Trang "không dấu" = title + H1 không có ký tự tiếng Việt có dấu nào (chỉ chữ ASCII).
+- Khi bài HOẶC Core là trang không dấu → cặp đó so bằng `set` cũ (bỏ dấu) = đúng hành vi hiện nay. Hai trang đều có dấu → chỉ so có dấu.
+- Hệ quả: website tiếng Anh (toàn trang không dấu) KHÔNG đổi kết quả. Lỗi phụ/phù chỉ còn khi một bên viết không dấu.
+- Bài được gắn nhờ so không dấu → ghi bằng chứng "so khớp không dấu" trong `score` để giao diện có thể đánh dấu cần xem (không tự nâng độ tin cậy).
+- Không khôi phục dấu bằng suy đoán. Từ đồng nghĩa (`SY`) đang lưu không dấu → chỉ áp trên `set` cũ trong đợt này.
+
+### 16.4 Dữ liệu
+- `kset` tạo lại từ title/H1 trong dữ liệu quét đã lưu mỗi lần chạy — không cần quét lại. `p.terms` không dùng cho `kset`.
+- Đổi khóa cache Topical Map.
+
+### 16.5 Kiểm thử (viết trước khi code)
+| Nhóm | Ca |
+|---|---|
+| Phân biệt dấu | "phù hợp" không khớp "phụ tùng"; "bán" không khớp "bàn"; "tổng hợp" không khớp "bê tông" |
+| Giữ nghĩa | máy đầm bàn ↔ cách dùng máy đầm bàn; máy bán hàng không vào máy đầm bàn |
+| Không dấu | Core có dấu – bài không dấu gắn được (so cũ); ngược lại; website toàn không dấu = kết quả cũ |
+| Từ thương mại | giá tốt, giao hàng, bảo hành, cho thuê có dấu bị loại; "bàn" không bị loại |
+| Từ riêng | `_head`, `_head2` có dấu; trùng một phần |
+| Mã model | Cùng model khác chủ đề giữ như cũ |
+| Dữ liệu cũ | Trang chỉ có `p.terms` không dấu: không ảnh hưởng ghép cụm |
+| `normVNKeep` | NFC (dấu tổ hợp = dấu dựng sẵn), đ ≠ d, khoảng trắng, ký tự đặc biệt |
+| Hồi quy | edge/plan/seo; bench 2.393 trang: số bài đổi Core, sang chưa rõ, sang mồ côi, gộp nhầm /12 |
+
+### 16.6 Kết quả đo (19/12/2026, 2.393 trang)
+"Cũ" = cùng dữ liệu, bỏ dấu toàn bộ title/H1 (mọi trang thành không dấu → đúng cách so trước mục 16).
+| | Cũ | Mới |
+|---|---|---|
+| Gắn được | 239 | 209 |
+| Chưa rõ | 55 | 61 |
+| Mồ côi | 115 | 139 |
+| Gộp nhầm / 12 cặp nhãn | 0 | 0 |
+93 bài đổi (đọc tay, ước tính): ~24 bài trước gắn SAI vào trang linh kiện (Thanh chỉnh góc, Cò cắt, Giá đỡ, Đèn báo…) → chưa rõ/mồ côi; ~30 bài từ chưa rõ/sai → đúng Core (11 bài đầm cóc vào danh mục đầm cóc, 15 bài cầm tay giữ đúng); ~22 bài trước đúng → chưa rõ/mồ côi (8 bài đầm bàn do website có 3 danh mục đầm bàn chồng nhau — "bàn" nay là từ có nghĩa); ~3 bài mới sai. Kết luận: gắn ít hơn nhưng đúng hơn; phần mất chủ yếu thành "chưa rõ" (người dùng xem), không thành sai.
+
+### 16.7 Kiểm thử đối kháng so không dấu (19/12/2026, theo phản biện ChatGPT)
+Yêu cầu chung: **không gắn nhầm**; mồ côi / chưa rõ được chấp nhận ("thà báo chưa đủ dữ liệu còn hơn gắn sai").
+| Ca | Kết quả |
+|---|---|
+| Khác nghĩa khi bỏ dấu (Máy bàn ↔ Máy bán hàng) | mồ côi |
+| Nhiều từ giống khi bỏ dấu (Bàn gỗ thông ↔ Bán gỗ thông) | mồ côi |
+| Title có dấu + H1 không dấu | vào đúng Core |
+| Title không dấu + H1 có dấu | vào đúng Core |
+| Core có dấu, bài không dấu | mồ côi (so cũ; "ban" là từ dừng cũ = "bạn") |
+| Core không dấu, bài có dấu | mồ côi (như thuật toán cũ) |
+| Core không dấu "May ban" ↔ bài "Máy bán hàng" | mồ côi |
+Kết luận: chưa làm so không dấu theo từng từ — một từ không dấu không tự xác định được nghĩa, không thêm phân biệt; website không dấu chiếm 1/2.393 trang. Xem lại khi có website viết không dấu thật.
+Kiểm tra code theo phản biện: thứ tự `_head` giữ title → H1 (các bước lọc chỉ xóa, không xếp lại; số thuần bị loại nên không có khóa số đẩy lên đầu). Cờ `plain` chỉ dùng khi có đúng một Core thắng; đồng điểm → chưa rõ.
+
+### 16.8 Bước 3 — kiểm định bài đổi kết quả (19/12/2026)
+Trang `tests/tmap-bench.html` có nút **Tải Excel bài thay đổi** (CSV UTF-8).
+- "Trước" = cùng dữ liệu, bỏ dấu toàn bộ title/H1 (cách so trước mục 16); "Sau" = hiện tại.
+- Cột: Nhóm thay đổi · Cần chấm · Bài viết · URL · Core trước · Điểm trước · Core sau · Điểm sau · Từ chủ đề chính (`_head` / `_head2`, dấu ✓ nếu bài có) · Trùng model · Link bài↔Core · So không dấu (`plain`) · Đánh giá (để trống).
+- Tín hiệu tính trên lần chạy hiện tại, với Core sau (nếu không có thì Core trước, lấy theo khóa) — để thấy vì sao bài nay đạt / không đạt. Tên Core lấy bản có dấu.
+- 5 nhóm: chưa rõ → Core, Core → chưa rõ, Core → mồ côi, đổi Core, mồ côi → Core (+ "khác": chưa rõ ↔ mồ côi).
+- Lấy mẫu: nhóm ≤ 10 bài → chấm hết; nhóm > 10 → 10 bài, chọn cố định theo băm URL (tải lại vẫn ra cùng mẫu).
+- Không tự kết luận đúng/sai. Tỉ lệ đúng = đúng / (đúng + sai), tính riêng từng nhóm; "chưa đủ dữ liệu" không tính. Chưa đặt mục tiêu % khi mới có 1 website.

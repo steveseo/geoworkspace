@@ -19,7 +19,21 @@ window.GEO = window.GEO || {};
       return ka - kb || a[1] - b[1];
     }).map(function (p) { return p[0]; });
   }
-  GEO.Pwa = { verOf: verOf, isNewer: isNewer, unseen: unseen, sortItems: sortItems };
+  function gxsNum(s) { var m = /^GXS(\d+)\.(\d{2})$/.exec(String(s || "")); return m ? +m[1] * 100 + +m[2] : 0; }
+  function nextGxs(s, big) {
+    var n = gxsNum(s); if (!n) return "GXS1.00";
+    n = big ? (Math.floor(n / 100) + 1) * 100 : n + 1;
+    var d = n % 100; return "GXS" + Math.floor(n / 100) + "." + (d < 10 ? "0" : "") + d;
+  }
+  function isDev(h) { return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(String(h || "")); }
+  function readInit(list, seen) {
+    var L = (list || []).map(function (x) { return x.v; });
+    if (!seen) return L;
+    var i = L.indexOf(seen);
+    return i < 0 ? L.slice(1) : L.slice(i);
+  }
+  function unread(list, read) { read = read || []; return (list || []).filter(function (x) { return read.indexOf(x.v) < 0; }); }
+  GEO.Pwa = { verOf: verOf, isNewer: isNewer, unseen: unseen, sortItems: sortItems, gxsNum: gxsNum, nextGxs: nextGxs, isDev: isDev, readInit: readInit, unread: unread };
 
   if (!document.querySelector('meta[name="geo-workspace"]') || !/^https?:$/.test(location.protocol)) return;
   /* Đọc số phiên bản lúc kiểm tra: khi pwa.js chạy, thẻ app.js phía sau chưa được đọc */

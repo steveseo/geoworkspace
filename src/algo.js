@@ -673,6 +673,35 @@ window.GEO = window.GEO || {};
     if (pg.length >= 10) { pg.forEach(function (p) { var seen = {}; (p.ldTypes || []).forEach(function (t) { if (!seen[t]) { seen[t] = 1; ldN[t] = (ldN[t] || 0) + 1; } }); }); Object.keys(ldN).forEach(function (t) { if (ldN[t] > pg.length * 0.5 && !PAGE_LD.test(t)) siteLd[t] = 1; }); }
     return siteLd;
   }
+  /* 19/12/2026 (v1.1, docs 15.1): từ thương mại — không dùng để ghép cụm (vẫn giữ trong dữ liệu trang). Không có "ban" (bàn), "nhat" (Nhật), "cao", "mua". */
+  var TM_COMM = {}; "gia tot re giao nhanh tan noi cong trinh chinh hang bao hanh uy tin mien phi cung cap cho thue khuyen mai doi tra uu dai hotline ngay chat luong dich vu tai".split(" ").forEach(function (w) { TM_COMM[w] = 1; });
+  function tmComm(k) { var a = String(k).split(" "); return a.every(function (w) { return !!TM_COMM[w]; }); }
+  /* 19/12/2026 (docs 16.1): chuẩn hóa GIỮ DẤU — chỉ dùng cho bước gắn bài vào Core. NFC, chữ thường, đ ≠ d, bỏ ký tự đặc biệt như normalizeVN */
+  /* docs 16.1: hai kiểu đặt dấu thanh (thuỷ/thủy, hoà/hòa, khoẻ/khỏe) → kiểu mới: oa/oe/uy cuối âm tiết đặt dấu trên chữ đầu; "quý" giữ nguyên */
+  function vnTone(s) { var T = "([\\u0300\\u0301\\u0303\\u0309\\u0323])"; return s.normalize("NFD").replace(new RegExp("(?<!q)o([ae])" + T + "(?![\\p{L}\\p{M}])", "gu"), "o$2$1").replace(new RegExp("(?<!q)uy" + T + "(?![\\p{L}\\p{M}])", "gu"), "u$1y").normalize("NFC"); }
+  function normVNKeep(s) { return vnTone(String(s || "").normalize("NFC").toLowerCase()).replace(/[“”"'`’]/g, " ").replace(/[,;:!?()\[\]{}|]/g, " ").replace(/[^\p{L}\p{N}\s\/.-]/gu, " ").replace(/\.(\s|$)/g, " ").replace(/\s+/g, " ").trim(); }
+  /* docs 16.2: từ thương mại có dấu — "bàn", "Nhật", "cao", "mua" không cần ngoại lệ nữa vì có dấu đã phân biệt */
+  var TM_COMM_K = {}; "giá tốt rẻ giao nhanh tận nơi công trình chính hãng bảo hành uy tín miễn phí cung cấp cho thuê khuyến mãi đổi trả ưu đãi hotline ngày chất lượng dịch vụ tại".split(" ").forEach(function (w) { TM_COMM_K[w] = 1; });
+  function tmCommK(k) { var a = String(k).split(" "); return a.every(function (w) { return !!TM_COMM_K[w]; }); }
+  /* docs 16.1: từ dừng CÓ DẤU (bản tương ứng của STOP) — so theo bản bỏ dấu làm mất "bàn" vì "ban" = "bạn" */
+  var STOP_K = "và là của có cho các những một như thì ở tại với đến từ về trong khi được bị để hay hoặc nào gì này đó kia rằng nếu mà cũng còn nhiều ít rất quá làm sẽ đã đang chưa không nên cần thế hơn nhất bạn tôi chúng ta mình họ nó".split(" ");
+  var TM_ACC = ["phụ tùng", "linh kiện", "bo mạch", "phụ kiện"]; /* docs 16.2: mặc định; dự án đổi bằng opts.accWords */
+  /* 19/12/2026 (v1.1, docs 15.2): tiêu đề khung giao diện — có trên ≥ 30% (≥ 5) trang VÀ nằm trong khối ≥ 3 tiêu đề lặp khác nhau liền nhau trên ≥ 50% số trang có nó */
+  function tmTplHeads(pg) {
+    var res = { keys: {}, list: [] }; if (pg.length < 20) return res;
+    var nk = function (h) { return normalizeVN(decodeEnt(String(h[1] || ""))).trim(); };
+    var df = {}, orig = {}; pg.forEach(function (p) { var s = {}; (p.heads || []).forEach(function (h) { if (h[0] >= 2) { var k = nk(h); if (k && !s[k]) { s[k] = 1; df[k] = (df[k] || 0) + 1; if (!orig[k]) orig[k] = decodeEnt(String(h[1])).trim(); } } }); });
+    var lim = Math.max(5, pg.length * 0.3), cand = {}; Object.keys(df).forEach(function (k) { if (df[k] >= lim) cand[k] = 1; });
+    var inRun = {};
+    pg.forEach(function (p) {
+      var run = [], seen = {};
+      function flush() { var d = {}; run.forEach(function (k) { d[k] = 1; }); if (Object.keys(d).length >= 3) Object.keys(d).forEach(function (k) { if (!seen[k]) { seen[k] = 1; inRun[k] = (inRun[k] || 0) + 1; } }); run = []; }
+      (p.heads || []).forEach(function (h) { var k = h[0] >= 2 ? nk(h) : ""; if (cand[k]) run.push(k); else flush(); }); flush();
+    });
+    Object.keys(cand).forEach(function (k) { if ((inRun[k] || 0) >= df[k] * 0.5) { res.keys[k] = 1; res.list.push({ key: k, t: orig[k], n: df[k] }); } });
+    res.list.sort(function (a, b) { return b.n - a.n; });
+    return res;
+  }
   function topicMap(pages, opts) {
     opts = opts || {}; var cls = opts.cls || {};
     /* 02/12/2026 (tmap-2): bỏ tên thương hiệu theo CẢ CỤM (không xóa từng từ — "Máy xây dựng…" từng làm mất "máy", "xây", "dựng") */
@@ -692,29 +721,42 @@ window.GEO = window.GEO || {};
     var hkMap = {}; pg.forEach(function (p) { var k = tmKey(p.finalUrl || p.url); hkMap[tmHostKey(p.finalUrl || p.url)] = k; if (p.url) { var h0 = tmHostKey(p.url); if (!hkMap[h0]) hkMap[h0] = k; } });
     canUrl = function (u) { return hkMap[tmHostKey(u)] || tmKey(u); };
     pg = denoiseHints(pg); /* khử nhiễu productHint toàn site trước khi phân loại */
+    var tplH = tmTplHeads(pg);
+    if (tplH.list.length) pg = pg.map(function (p) { return Object.assign({}, p, { heads: (p.heads || []).filter(function (h) { return !(h[0] >= 2 && tplH.keys[normalizeVN(decodeEnt(String(h[1] || ""))).trim()]); }) }); });
     /* 08/12/2026: schema khung = khối schema có NỘI DUNG giống hệt (cùng mã băm) trên ≥ 3 trang và ≥ 50% số trang mang loại đó.
        Chỉ bỏ ở trang có đúng khối lặp đó; Product riêng của từng trang sản phẩm (nội dung khác nhau) vẫn là tín hiệu.
        Dữ liệu quét cũ chưa có mã băm: dùng quy tắc > 50% số trang như trước, nhưng không áp cho loại gắn với từng trang (Product, Article, FAQ, HowTo). */
     var siteLd = tmTemplateLd(pg);
     var aff = titleAffixes(pg.map(function (p) { return decodeEnt(p.title); })); /* bỏ đuôi/đầu title lặp (vd "- Máy Xây Dựng Siêu Việt") */
+    /* 19/12/2026 (docs 16.2): từ có dấu từ title + H1 (slug luôn không dấu nên không dùng); bỏ cụm thương hiệu so theo bản bỏ dấu; từ dừng theo danh sách có dấu STOP_K */
+    var brandTok = brandPh.map(function (b) { return b.split(" "); });
+    function kTerms(s) {
+      var tk = normVNKeep(s).split(/[\s\/.-]+/).filter(Boolean), st = tk.map(function (w) { return stripMarks(w).toLowerCase(); }), drop = {};
+      brandTok.forEach(function (b) { for (var i = 0; i + b.length <= st.length; i++) { var ok = true; for (var j = 0; j < b.length; j++) if (st[i + j] !== b[j]) { ok = false; break; } if (ok) for (var j2 = 0; j2 < b.length; j2++) drop[i + j2] = 1; } });
+      return tk.filter(function (w, i) { return !drop[i] && w.length > 1 && STOP_K.indexOf(w) < 0 && !/^\d+$/.test(w); });
+    }
     var info = pg.map(function (p) {
       var u = canUrl(p.finalUrl || p.url), path = canPath(p.finalUrl || p.url), slug = (path.split("/").filter(Boolean).slice(-1)[0] || "").replace(/[-_]+/g, " ");
       var t = terms(noBrand([stripAffix(decodeEnt(p.title), aff), decodeEnt((p.h1text || []).join(" ")), slug].join(" "))).filter(function (w) { return !/^\d+$/.test(w); });
       var set = {}; t.forEach(function (w) { set[w] = 1; }); for (var i = 0; i + 1 < t.length; i++) set[t[i] + " " + t[i + 1]] = 2;
       var models = t.filter(function (w) { return MODEL_RE.test(w) && !UNIT_RE.test(w); });
+      var ktxt = [stripAffix(decodeEnt(p.title), aff), decodeEnt((p.h1text || []).join(" "))].join(" "), kt = kTerms(ktxt), kset = {};
+      kt.forEach(function (w) { kset[w] = 1; }); for (var ki = 0; ki + 1 < kt.length; ki++) kset[kt[ki] + " " + kt[ki + 1]] = 2;
+      /* docs 16.3: trang không dấu = title + H1 không có chữ nào ngoài ASCII */
+      var noMark = !/[^\x00-\x7f]/.test(ktxt);
       var links = {}; (p.links || []).forEach(function (l) { links[canUrl(l)] = 1; });
       /* 09/12/2026: link trong nội dung chính (bỏ menu, thanh bên, chân trang) cho điểm Pillar; dữ liệu quét cũ chưa có thì dùng mọi link */
       var blinks = links; if (Array.isArray(p.bodyLinks)) { blinks = {}; p.bodyLinks.forEach(function (l) { blinks[canUrl(l)] = 1; }); }
       var auto = tmClass(p, siteLd), isCat = p.pageType === "collection" || /\/(collections?|danh-muc|category|categories)(\/|$)/i.test(path);
       /* 02/12/2026 (tmap-4): loại chi tiết — cat (Core danh mục), prod (Core sản phẩm), svc (Core dịch vụ), pillar, cluster, other, home */
-      var h2 = (p.heads || []).filter(function (h) { return h[0] === 2; }).length;
+      var h2 = (p.heads || []).filter(function (h) { return h[0] === 2; }).length, h23 = (p.heads || []).filter(function (h) { return h[0] === 2 || h[0] === 3; }).length;
       var kind = auto === "core" ? (isCat ? "cat" : SVC_RE.test(path) && !/\/products?\//i.test(path) && p.pageType !== "product" ? "svc" : "prod") : auto === "outer" ? "cluster" : auto; /* Pillar chọn sau, theo từng chủ đề */
       /* 04/12/2026: quy tắc người dùng tự đặt: đường dẫn chứa chuỗi → loại (đứng trước dự đoán, đứng sau sửa tay từng trang) */
       var lp = path; try { lp = decodeURIComponent(path); } catch (e) { } lp = String(lp).toLowerCase();
       for (var ri = 0; ri < (opts.rules || []).length; ri++) { var ru = opts.rules[ri]; if (ru && ru.p && lp.indexOf(String(ru.p).toLowerCase()) >= 0) { kind = ru.c; break; } }
       var saved = cls[u]; if (saved === "core") saved = /^(cat|prod|svc)$/.test(kind) ? kind : "prod"; else if (saved === "outer") saved = /^(pillar|cluster)$/.test(kind) ? kind : "cluster";
       var k2 = saved || kind;
-      return { url: p.finalUrl || p.url, key: u, title: decodeEnt(p.title), short: stripAffix(decodeEnt(p.title), aff) || decodeEnt(p.title), h1: decodeEnt((p.h1text || [])[0]), words: p.words || 0, h2: h2, set: set, models: models, links: links, blinks: blinks, crumbs: (p.crumbs || []).map(canUrl), auto: kind, kind: k2, cls: /^(cat|prod|svc)$/.test(k2) ? "core" : /^(pillar|cluster)$/.test(k2) ? "outer" : k2, cat: k2 === "cat", manual: !!saved };
+      return { url: p.finalUrl || p.url, key: u, title: decodeEnt(p.title), short: stripAffix(decodeEnt(p.title), aff) || decodeEnt(p.title), h1: decodeEnt((p.h1text || [])[0]), words: p.words || 0, h2: h2, h23: h23, set: set, kset: kset, noMark: noMark, models: models, links: links, blinks: blinks, crumbs: (p.crumbs || []).map(canUrl), auto: kind, kind: k2, cls: /^(cat|prod|svc)$/.test(k2) ? "core" : /^(pillar|cluster)$/.test(k2) ? "outer" : k2, cat: k2 === "cat", manual: !!saved };
     });
     /* Từ/cụm có trên > 15% số trang là từ chung của website, không dùng để ghép cụm */
     if (info.length >= 20) {
@@ -722,6 +764,9 @@ window.GEO = window.GEO || {};
       /* giữ lại từ có trong tên trang danh mục (vd "xe lu", "máy đầm cóc") — đó là chủ đề, không phải từ chung */
       var keepW = {}; info.forEach(function (x) { if (x.cat) Object.keys(x.set).forEach(function (k) { keepW[k] = 1; }); });
       var lim = info.length * 0.15; info.forEach(function (x) { Object.keys(x.set).forEach(function (k) { if (df[k] > lim && !keepW[k]) delete x.set[k]; }); });
+      /* docs 16.2: lọc như trên cho bộ từ có dấu */
+      var kdf = {}, keepK = {}; info.forEach(function (x) { Object.keys(x.kset).forEach(function (k) { kdf[k] = (kdf[k] || 0) + 1; if (x.cat) keepK[k] = 1; }); });
+      info.forEach(function (x) { Object.keys(x.kset).forEach(function (k) { if (kdf[k] > lim && !keepK[k]) delete x.kset[k]; }); });
     }
     function sim(a, b) { var sa = Object.keys(a.set), bi = 0, uni = 0; sa.forEach(function (k) { if (b.set[k]) { if (a.set[k] === 2) bi++; else uni++; } }); var inter = bi + uni, all = sa.length + Object.keys(b.set).length - inter; return { j: all ? inter / all : 0, bi: bi, uni: uni }; }
     var core = info.filter(function (x) { return x.cls === "core"; }), outer = info.filter(function (x) { return x.cls === "outer"; });
@@ -735,33 +780,53 @@ window.GEO = window.GEO || {};
        (≥ 2 điểm) và bài không phải loại dẫn link tới hàng loạt trang Core (menu, thanh bên). */
     var cdf = {}; core.forEach(function (c) { Object.keys(c.set).forEach(function (k) { cdf[k] = (cdf[k] || 0) + 1; }); });
     var cMax = Math.max(2, core.length / 3);
-    core.forEach(function (c) { var m = Infinity; Object.keys(c.set).forEach(function (k) { if (c.set[k] === 1 && cdf[k] < m) m = cdf[k]; }); c.minDf = m; });
+    /* 19/12/2026 (v1.1, docs 15.1): từ đặc trưng, từ riêng và điểm chữ bỏ qua từ thương mại */
+    core.forEach(function (c) { var m = Infinity; Object.keys(c.set).forEach(function (k) { if (c.set[k] === 1 && !tmComm(k) && cdf[k] < m) m = cdf[k]; }); c.minDf = m; });
     var coreKeys = {}; core.forEach(function (c) { coreKeys[c.key] = 1; });
-    /* 10/12/2026 (tốc độ): tính sẵn theo từng Core những gì không phụ thuộc bài — kết quả không đổi */
+    /* 19/12/2026 (docs 16.2): bộ đếm Core cho từ có dấu */
+    var kcdf = {}; core.forEach(function (c) { Object.keys(c.kset).forEach(function (k) { kcdf[k] = (kcdf[k] || 0) + 1; }); });
+    /* docs 15.1 + 16.2: từ riêng, từ đặc trưng, từ chủ đề chính (+ cụm 2 từ) tính trên một bộ từ S với bộ đếm D và danh sách từ thương mại cm */
+    function tmPrep(S, D, cm) {
+      var ks = Object.keys(S), m = Infinity; ks.forEach(function (k) { if (S[k] === 1 && !cm(k) && D[k] < m) m = D[k]; });
+      var cw = ks.filter(function (k) { return S[k] !== 2 && D[k] <= cMax && !cm(k); });
+      var sig = ks.filter(function (k) { return S[k] === 1 && D[k] === m && !cm(k); });
+      /* từ chủ đề chính = từ riêng đầu tiên theo thứ tự tên trang có ở ≤ 1/3 số Core (website ít Core: "máy" có ở mọi Core không được chọn) */
+      var head = cw.filter(function (k) { return D[k] <= Math.max(1, core.length / 3); })[0] || cw[0];
+      /* trang phụ kiện: từ chủ đề chính đi liền từ riêng kế tiếp → bắt cả cụm 2 từ */
+      var hi = cw.indexOf(head), nx = hi >= 0 ? cw[hi + 1] : null;
+      return { S: S, D: D, cm: cm, cw: cw, sig: sig, head: head, head2: nx && S[head + " " + nx] === 2 ? head + " " + nx : null };
+    }
+    var accW = (opts.accWords || TM_ACC).map(function (w) { return normalizeVN(w); }).filter(Boolean);
     core.forEach(function (c) {
-      var ks = Object.keys(c.set);
-      c._cw = ks.filter(function (k) { return c.set[k] !== 2 && cdf[k] <= cMax; });
-      c._sig = ks.filter(function (k) { return c.set[k] === 1 && cdf[k] === c.minDf; });
+      c._P = tmPrep(c.set, cdf, tmComm); c._K = tmPrep(c.kset, kcdf, tmCommK);
+      c._cw = c._P.cw; c._sig = c._P.sig; c._head = c._P.head; c._head2 = c._P.head2;
+      /* trang phụ tùng / linh kiện / bo mạch / phụ kiện (docs 16.2: danh sách cấu hình theo dự án) */
+      var sn = " " + normalizeVN(c.short || c.title || "") + " "; c._acc = accW.some(function (w) { return sn.indexOf(" " + w + " ") >= 0; });
     });
     function pick(o, list, minSc) {
-      var best = [], top = 0, second = 0, nav =Object.keys(o.links).filter(function (k) { return coreKeys[k]; }).length > 5, ok = Object.keys(o.set);
+      var best = [], top = 0, second = 0, plainTop = false, nav =Object.keys(o.links).filter(function (k) { return coreKeys[k]; }).length > 5;
       list.forEach(function (cl) {
         var C = cl.core;
+        /* docs 16.3: bài hoặc Core viết không dấu → so bằng bộ từ bỏ dấu (cách cũ); cả hai có dấu → chỉ so có dấu */
+        var plain = o.noMark || C.noMark, Q = plain ? C._P : C._K, OS = plain ? o.set : o.kset;
         var md = o.models.length && o.models.some(function (m) { return C.models.indexOf(m) >= 0; }) ? 4 : 0;
         /* 10/12/2026 (tmap-11): bài phải có ít nhất một tín hiệu nhận diện của Core: cùng mã model, hoặc chứa từ đặc trưng nhất của Core
            (từ của Core có ở ít trang Core nhất) — từ chung ngành hàng như "máy xúc" không đủ (docs 10.2) */
-        if (!md && !C._sig.some(function (k) { return o.set[k]; })) return;
-        var tx = 0; ok.forEach(function (k) { if (C.set[k] && cdf[k] <= cMax) tx += C.set[k] === 2 ? 2 : 1; });
+        if (!md && !Q.sig.some(function (k) { return OS[k]; })) return;
+        var tx = 0; Object.keys(OS).forEach(function (k) { if (Q.S[k] && Q.D[k] <= cMax && !Q.cm(k)) tx += Q.S[k] === 2 ? 2 : 1; });
         /* bài phải nói tới ≥ một nửa số từ riêng của trang Core (vd thiếu "phụ tùng" thì không thuộc "Phụ tùng máy cắt sắt") */
-        var cw = C._cw;
+        var cw = Q.cw;
         /* 09/12/2026: Core có 2–3 từ riêng → bài phải có ít nhất 2 từ (50% của 2 từ chỉ là 1 từ, vd "máy xúc mini" ăn theo "vận hành máy xúc"); từ 4 từ → 50% */
-        var cwHit = cw.filter(function (k) { return o.set[k]; }).length;
+        var cwHit = cw.filter(function (k) { return OS[k]; }).length;
         if (cw.length >= 2 && (cw.length <= 3 ? cwHit < 2 : cwHit / cw.length < 0.5)) tx = 0;
+        /* 19/12/2026 (v1.1, docs 15.1): bài phải có từ chủ đề chính của Core = từ riêng đứng đầu tên trang (vd "đầm" của "Máy đầm bàn thủy lực") */
+        var hasHead = !!OS[C._acc && Q.head2 || Q.head];
+        if (cw.length >= 2 && !hasHead) tx = 0;
         var sc = tx + md + (tx + md >= 2 && !nav ? (o.links[cl.core.key] ? 3 : 0) + (cl.core.links[o.key] ? 2 : 0) : 0);
         if (sc < minSc) return;
-        if (sc > top) { second = Math.max(second, top); top = sc; best = [cl]; } else if (sc === top) best.push(cl); else second = Math.max(second, sc);
+        if (sc > top) { second = Math.max(second, top); top = sc; best = [cl]; plainTop = plain; } else if (sc === top) best.push(cl); else second = Math.max(second, sc);
       });
-      return { best: best, sc: top, second: second };
+      return { best: best, sc: top, second: second, plain: plainTop };
     }
     var cats = clusters.filter(function (cl) { return cl.core.cat; }), prods = clusters.filter(function (cl) { return !cl.core.cat; });
     /* 10/12/2026 (tmap-15, docs 13.2): kết luận thủ công về chủ đề đặt bài vào nhánh bạn chọn; máy vẫn chấm riêng (pt.machine) */
@@ -774,13 +839,13 @@ window.GEO = window.GEO || {};
       if (!r.best.length) r = pick(o, prods, 4);
       /* 10/12/2026: Core thứ hai đạt ≥ 85% điểm Core cao nhất → chưa đủ rõ, để bạn xem */
       if (r.best.length === 1 && r.second >= r.sc * 0.85) unclear.push(o);
-      else if (r.best.length === 1) r.best[0].outer.push({ page: o, linked: !!o.links[r.best[0].core.key], score: r.sc });
+      else if (r.best.length === 1) r.best[0].outer.push({ page: o, linked: !!o.links[r.best[0].core.key], score: r.sc, plain: !!r.plain }); /* docs 16.3: plain = gắn nhờ so không dấu */
       else if (r.best.length > 1) unclear.push(o); else orphan.push(o);
     });
     /* Cây trong mỗi cụm: Core → Pillar → Cluster.
        02/12/2026 (tmap-5): Pillar chọn THEO CHỦ ĐỀ — mỗi chủ đề tối đa một Pillar tự đoán: bài bao quát nhất (giống trang Core nhất),
-       được các bài cùng chủ đề dẫn link tới nhiều nhất, dẫn link tới nhiều bài cùng chủ đề, dài. Phải có ≥ 1.000 chữ, ≥ 3 H2 và có link (một chiều trở lên) với ≥ min(3, n−1) bài cùng chủ đề.
-       Điểm = link vào×2 + link ra + min(chữ, 4000)/500 + độ giống trang Core×6.
+       được các bài cùng chủ đề dẫn link tới nhiều nhất, dẫn link tới nhiều bài cùng chủ đề, dài. Từ 19/12/2026 (v1.1): ≥ 1.000 chữ và ≥ 3 tiêu đề H2/H3 nội dung; link chỉ cộng điểm; máy chỉ đề xuất (suggest).
+       Điểm = độ giống trang Core×10 + link vào×2 + link ra + min(chữ, 3000)/1000.
        Bạn chọn tay Pillar thì giữ nguyên. Khi chủ đề có một Pillar, mọi bài còn lại là Cluster của Pillar đó. */
     clusters.forEach(function (cl) {
       var core = cl.core, arts = cl.outer.map(function (x) { return x.page; });
@@ -790,9 +855,8 @@ window.GEO = window.GEO || {};
         arts.forEach(function (p) {
           if (p.manual) return;
           var sib = arts.filter(function (x) { return x !== p; }), out = sib.filter(function (x) { return p.blinks[x.key]; }).length, inn = sib.filter(function (x) { return x.blinks[p.key]; }).length;
-          /* 08/12/2026: số bài KHÁC NHAU có link với p (chiều nào cũng được) ≥ min(3, n−1) — cụm đúng 3 bài vẫn chọn được Pillar */
-          var nb = sib.filter(function (x) { return p.blinks[x.key] || x.blinks[p.key]; }).length;
-          if (p.words < 1000 || p.h2 < 3 || nb < Math.min(3, arts.length - 1)) return;
+          /* 19/12/2026 (v1.1, docs 15.3): đếm H2 + H3 nội dung (đã bỏ khung); link với bài cùng cụm không còn bắt buộc, chỉ cộng điểm. Máy chỉ đề xuất. */
+          if (p.words < 1000 || p.h23 < 3) return;
           /* 10/12/2026 (tmap-11): độ giống Core × 10 → link → số chữ (tối đa 3 điểm, trước đây 8) — số chữ không quyết định (docs 10.2) */
           var sc = sim(p, core).j * 10 + inn * 2 + out + Math.min(p.words, 3000) / 1000;
           if (sc > bestS) { bestS = sc; bestP = p; }
@@ -800,7 +864,7 @@ window.GEO = window.GEO || {};
         if (bestP) bestP.kind = bestP.auto = "pillar";
       }
       var pil = cl.outer.filter(function (x) { return x.page.kind === "pillar"; }), kids = cl.outer.filter(function (x) { return x.page.kind !== "pillar"; });
-      cl.pillars = pil.map(function (x) { var p = x.page, sibOut = arts.filter(function (y) { return y !== p && p.blinks[y.key]; }).length; p.kids = arts.filter(function (y) { return y !== p && p.blinks[y.key]; }); return { page: p, toCore: !!p.links[core.key], fromCore: !!core.links[p.key], kids: [], thin: p.words < PILLAR_WORDS || sibOut < PILLAR_LINKS }; });
+      cl.pillars = pil.map(function (x) { var p = x.page, sibOut = arts.filter(function (y) { return y !== p && p.blinks[y.key]; }).length; p.kids = arts.filter(function (y) { return y !== p && p.blinks[y.key]; }); return { page: p, suggest: !p.manual, toCore: !!p.links[core.key], fromCore: !!core.links[p.key], kids: [], thin: p.words < PILLAR_WORDS || sibOut < PILLAR_LINKS }; });
       cl.direct = [];
       kids.forEach(function (x) {
         var best = null, top = -1;
@@ -898,7 +962,10 @@ window.GEO = window.GEO || {};
     var kc = function (k) { return info.filter(function (x) { return x.kind === k; }).length; };
     var counts = { core: core.length, outer: outer.length, cat: kc("cat"), prod: kc("prod"), svc: kc("svc"), pillar: kc("pillar"), cluster: kc("cluster"), needPillar: clusters.filter(function (c) { return c.needPillar; }).length, home: info.filter(function (x) { return x.cls === "home"; }).length, other: info.filter(function (x) { return x.cls === "other"; }).length };
     counts.review = Object.keys(tp.pt).filter(function (k) { return tp.pt[k].review; }).length;
-    return { pages: info, clusters: clusters, orphan: orphan, unclear: unclear, gaps: gaps.slice(0, 200), counts: counts, pt: tp.pt, check: tp.check, manualGone: manualGone };
+    /* 19/12/2026 (v1.1, docs 15.5): độ gom cụm dạng khoảng */
+    var nOut = outer.length, nUnc = unclear.length, nAsg = nOut - nUnc - orphan.length;
+    counts.assignLo = nOut ? Math.round(nAsg / nOut * 100) : 0; counts.assignHi = nOut ? Math.round((nAsg + nUnc) / nOut * 100) : 0;
+    return { pages: info, clusters: clusters, orphan: orphan, unclear: unclear, gaps: gaps.slice(0, 200), counts: counts, pt: tp.pt, check: tp.check, manualGone: manualGone, tplHeads: tplH.list };
   }
   /* ---------- 10/12/2026 (tmap-13): điểm chủ đề, ý định, độ tin cậy, chủ đề phụ, kiểm tra cấp website (docs mục 11) ----------
      Lớp bổ sung, không đổi cây Core → Pillar → Cluster. info[i] tương ứng pg[i]. */
@@ -1885,5 +1952,5 @@ window.GEO = window.GEO || {};
     entityConsistency: entityConsistency, listRank: listRank, findBrand: findBrand, misconceptionCandidates: misconceptionCandidates,
     bm25Index: bm25Index, bm25Query: bm25Query, promptMatch: promptMatch, auditDiff: auditDiff, crawlSnapshot: crawlSnapshot, crawlDiff: crawlDiff, issuePriority: issuePriority, topTerms: topTerms, geoScore: geoScore, affiliateCheck: affiliateCheck, schemaTypeCheck: schemaTypeCheck, denoiseHints: denoiseHints, cannibalization: cannibalization, synCandidates: synCandidates, synPrompt: synPrompt, synParse: synParse, canAccuracy: canAccuracy, tmAccuracy: tmAccuracy, tmSuggestW: tmSuggestW, tmWsig: tmWsig, TM_W: TM_W, parseGscCsv: parseGscCsv, topicMap: topicMap, decodeEnt: decodeEnt,
     /* chỉ để kiểm thử (tests/edge-cases.html) */
-    _t: { idf: function (N, df) { return Math.round(idf(N, df) * 100) / 100; }, intentOf: intentOf, kwIntent: kwIntent, tmQuery: tmQuery, tmKey: tmKey, tmHostKey: tmHostKey, tmTemplateLd: tmTemplateLd, titleAffixes: titleAffixes, isModel: function (w) { return MODEL_RE.test(w) && !UNIT_RE.test(w); } } };
+    _t: { idf: function (N, df) { return Math.round(idf(N, df) * 100) / 100; }, intentOf: intentOf, kwIntent: kwIntent, tmQuery: tmQuery, tmComm: tmComm, tmCommK: tmCommK, normVNKeep: normVNKeep, tmKey: tmKey, tmHostKey: tmHostKey, tmTemplateLd: tmTemplateLd, titleAffixes: titleAffixes, isModel: function (w) { return MODEL_RE.test(w) && !UNIT_RE.test(w); } } };
 })();

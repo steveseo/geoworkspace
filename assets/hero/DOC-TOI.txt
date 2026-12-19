@@ -1,3 +1,4 @@
 Bỏ ảnh nền khung chào Tổng quan vào đây, đặt tên 1.jpg, 2.jpg ... 12.jpg (hoặc .webp, .png).
+Đánh số liền nhau, bắt đầu từ 1: ứng dụng dò 1, 2, 3... và dừng ở số đầu tiên không có ảnh (thiếu số 2 thì ảnh 3 trở đi không được dùng).
 Mỗi lần mở Tổng quan, ứng dụng chọn ngẫu nhiên một ảnh. Nên dùng ảnh ngang, rộng khoảng 1600px, dưới 400 KB.
 Không có ảnh thì khung chào giữ nền họa tiết.

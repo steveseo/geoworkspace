@@ -113,7 +113,7 @@
   function catalog(kb) { kb = kb || G.GenoKB || []; var GR = kb.GROUPS || G.GenoKB && G.GenoKB.GROUPS || {}; return Object.keys(GR).map(function (g) { return { g: g, name: GR[g], items: kb.filter(function (e) { return e.g === g; }).map(function (e) { return e.q; }) }; }).filter(function (x) { return x.items.length; }); }
   /* khen khi dùng lâu: mốc 60/120/180 phút, mỗi mốc 1 lần/ngày */
   /* 16/12/2026 (docs/TRO-LY-GENO.md): bỏ khen theo mốc 60/120/180 phút — khen theo kết quả + nhắc nghỉ 90 phút */
-  var WIN_T = { p1: "Hết việc P1 rồi 🎉 Những việc gấp nhất đã xong, giỏi quá!", three: "Xong 3 việc rồi, nhanh gọn ghê! 👏", quick: "Tạo hôm nay, xong luôn hôm nay. Nhanh ghê!" };
+  var WIN_T = { p1: "Hết việc P1 rồi. Những việc gấp nhất đã xong, giỏi quá!", three: "Xong 3 việc rồi, nhanh gọn ghê!", quick: "Tạo hôm nay, xong luôn hôm nay. Nhanh ghê!" };
   function wins(prev, now, seen, today) {
     var S = seen && seen.d === today ? { d: today, n: seen.n || 0, said: (seen.said || []).slice() } : { d: today, n: 0, said: [] };
     if (!prev || !now) return { list: [], seen: S };
@@ -123,7 +123,7 @@
     if (nw.length && prev.p1Open > 0 && now.p1Open === 0 && !has("p1")) C.push({ key: "p1", text: WIN_T.p1 });
     if (S.n >= 3 && !has("three")) C.push({ key: "three", text: WIN_T.three });
     if (nw.some(function (id) { return (now.created || {})[id] === today; }) && !has("quick")) C.push({ key: "quick", text: WIN_T.quick });
-    if (prev.score != null && now.score != null && now.score > prev.score) C.push({ key: "score", text: "Điểm GEO lên " + prev.score + " → " + now.score + "! 🎉" });
+    if (prev.score != null && now.score != null && now.score > prev.score) C.push({ key: "score", text: "Điểm GEO lên " + prev.score + " → " + now.score + "!" });
     var pick = C[0]; if (pick && pick.key !== "score") S.said.push(pick.key);
     C.forEach(function (x) { if (x !== pick && x.key !== "score" && !has(x.key)) S.said.push(x.key); }); /* gộp: không khen dồn lần sau */
     return { list: pick ? [pick] : [], seen: S };
@@ -149,18 +149,18 @@
   function taskFrom(id, r) { if (!ACT[id] || !r || !r.text || /^(Chưa|Không có|Dự án mẫu)/.test(r.text)) return null; return { title: "Geno: " + ACT[id], description: r.text }; }
   /* 18/12/2026 (docs/TRO-LY-GENO.md): hỏi thăm, an ủi, chúc — người dùng làm thứ Hai – thứ Bảy, nghỉ Chủ nhật */
   var CARE = {
-    morning: ["Chào buổi sáng! Hôm nay bạn thấy sao? Uống ly nước rồi bắt đầu nhé ☀️", "Sáng nay trời đẹp không bạn? Chúc một ngày làm việc nhẹ nhàng!", "Chào buổi sáng! Ăn sáng chưa đó? Có sức rồi mới làm tốt được nha.", "Ngày mới vui vẻ nhé! Mình ở đây nếu bạn cần gì."],
-    late: ["Khuya rồi đó, đừng thức muộn quá nha 🌙", "Muộn rồi bạn ơi, việc còn lại để mai làm cũng được mà.", "Làm khuya vất vả quá. Nhớ nghỉ sớm để mai còn tỉnh táo nhé!"],
-    back: ["Lâu rồi không gặp, nhớ bạn ghê! Mọi thứ vẫn ổn chứ?", "Bạn quay lại rồi! Mấy hôm nay bận lắm hả? Mình cùng xem lại tình hình nhé.", "Chào mừng trở lại! Mong mấy ngày qua của bạn đều suôn sẻ 🌷"],
-    rest: ["Hôm nay ngày nghỉ mà vẫn ghé à? Xem nhanh rồi nghỉ ngơi nhé ☕", "Chủ nhật rồi, đừng làm nhiều quá nha. Đi chơi chút cho khỏe!", "Ngày nghỉ mà chăm quá! Nhớ dành thời gian cho bản thân nữa nhé."],
-    week: ["Tuần mới may mắn, nhiều click nhé! 🍀", "Chào tuần mới! Chúc bạn một tuần làm việc thuận lợi.", "Đầu tuần rồi, mình cùng cố gắng nha! Chúc mọi việc suôn sẻ 💪"],
-    eve: ["Mai nghỉ rồi! Làm nốt việc rồi thư giãn nha 🎉", "Chiều thứ Bảy rồi, cố thêm chút nữa là được nghỉ!", "Sắp tới ngày nghỉ rồi, chúc bạn có một ngày nghỉ thật vui!"],
-    comfort_drop: ["Số liệu lên xuống là chuyện thường. Mình cùng xem nguyên nhân từ từ nhé 💪", "Đừng lo quá, giảm một chút chưa chắc là vấn đề lớn đâu.", "Không sao, cứ kiểm tra từng bước là sẽ tìm ra thôi."],
+    morning: ["Chào buổi sáng! Hôm nay bạn thấy sao? Uống ly nước rồi bắt đầu nhé!", "Sáng nay trời đẹp không bạn? Chúc một ngày làm việc nhẹ nhàng!", "Chào buổi sáng! Ăn sáng chưa đó? Có sức rồi mới làm tốt được nha.", "Ngày mới vui vẻ nhé! Mình ở đây nếu bạn cần gì."],
+    late: ["Khuya rồi đó, đừng thức muộn quá nha.", "Muộn rồi bạn ơi, việc còn lại để mai làm cũng được mà.", "Làm khuya vất vả quá. Nhớ nghỉ sớm để mai còn tỉnh táo nhé!"],
+    back: ["Lâu rồi không gặp, nhớ bạn ghê! Mọi thứ vẫn ổn chứ?", "Bạn quay lại rồi! Mấy hôm nay bận lắm hả? Mình cùng xem lại tình hình nhé.", "Chào mừng trở lại! Mong mấy ngày qua của bạn đều suôn sẻ."],
+    rest: ["Hôm nay ngày nghỉ mà vẫn ghé à? Xem nhanh rồi nghỉ ngơi nhé.", "Chủ nhật rồi, đừng làm nhiều quá nha. Đi chơi chút cho khỏe!", "Ngày nghỉ mà chăm quá! Nhớ dành thời gian cho bản thân nữa nhé."],
+    week: ["Tuần mới may mắn, nhiều click nhé!", "Chào tuần mới! Chúc bạn một tuần làm việc thuận lợi.", "Đầu tuần rồi, mình cùng cố gắng nha! Chúc mọi việc suôn sẻ."],
+    eve: ["Mai nghỉ rồi! Làm nốt việc rồi thư giãn nha!", "Chiều thứ Bảy rồi, cố thêm chút nữa là được nghỉ!", "Sắp tới ngày nghỉ rồi, chúc bạn có một ngày nghỉ thật vui!"],
+    comfort_drop: ["Số liệu lên xuống là chuyện thường. Mình cùng xem nguyên nhân từ từ nhé.", "Đừng lo quá, giảm một chút chưa chắc là vấn đề lớn đâu.", "Không sao, cứ kiểm tra từng bước là sẽ tìm ra thôi."],
     comfort_err: ["Không sao đâu, thử lại lần nữa là được thôi!", "Lỗi nhỏ thôi, bạn đừng nản nha.", "Chuyện thường mà, mình thử lại nhé!"],
     comfort_busy: ["Hơi nhiều việc dồn lại nhỉ. Làm từng bài một thôi, không vội.", "Việc nhiều thật, nhưng bạn làm được mà! Bắt đầu từ bài dễ nhất nhé.", "Đừng áp lực quá, xong từng bài là nhẹ dần thôi."],
-    luck: ["Chúc lần này suôn sẻ! 🍀", "Chúc may mắn nha!", "Mong mọi thứ chạy trơn tru!"]
+    luck: ["Chúc lần này suôn sẻ!", "Chúc may mắn nha!", "Mong mọi thứ chạy trơn tru!"]
   };
-  var HOLI_T = { newyear: "Chúc mừng năm mới! Chúc website của bạn bay cao 🚀", tet: "Chúc mừng năm mới! Năm mới an khang, mọi việc như ý 🧧", "30/4": "Lễ 30/4 vui vẻ! Nghỉ ngơi thật đã nhé 🎉", "2/9": "Chúc mừng Quốc khánh 2/9! Nghỉ lễ vui vẻ nhé 🇻🇳", noel: "Giáng sinh an lành! Chúc bạn và gia đình thật vui 🎄" };
+  var HOLI_T = { newyear: "Chúc mừng năm mới! Chúc website của bạn bay cao.", tet: "Chúc mừng năm mới! Năm mới an khang, mọi việc như ý.", "30/4": "Lễ 30/4 vui vẻ! Nghỉ ngơi thật đã nhé!", "2/9": "Chúc mừng Quốc khánh 2/9! Nghỉ lễ vui vẻ nhé.", noel: "Giáng sinh an lành! Chúc bạn và gia đình thật vui." };
   var TET = ["2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03"];
   function holiday(ds) {
     var md = String(ds).slice(5, 10), t = Date.parse(String(ds).slice(0, 10));
@@ -208,7 +208,7 @@
       if (!down) return; down = false;
       if (moved) { el.classList.remove("drag"); var r = el.getBoundingClientRect(); store("pos", { x: r.left, y: r.top }); anim("wobble"); if (chat && !chat.hidden) placeChat(); return; }
       if (el.classList.contains("min")) { el.classList.remove("min"); store("min", false); anim("pop"); return; }
-      if (cur === "sleepy" && pose(area, st) === "sleepy" && !(st.ev && st.ev.until > Date.now())) { touch(st, Date.now(), true); refresh(); show("<p>Mình dậy rồi! 😊</p>", 3000); return; }
+      if (cur === "sleepy" && pose(area, st) === "sleepy" && !(st.ev && st.ev.until > Date.now())) { touch(st, Date.now(), true); refresh(); show("<p>Mình dậy rồi!</p>", 3000); return; }
       if (chat && !chat.hidden) closeChat(); else open();
     });
   }

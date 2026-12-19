@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kiểm thử hồi quy Topical Map trên dữ liệu thật</title>
+<style>
+body{font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif;margin:24px;color:#111}
+h1{font-size:20px;margin:0 0 4px}
+table{border-collapse:collapse;margin-top:12px}
+th,td{border:1px solid #ddd;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#f5f5f5}
+.ok{color:#15803d;font-weight:600}.no{color:#b91c1c;font-weight:600}
+.muted{color:#666}
+</style>
+</head>
+<body>
+<h1>Kiểm thử hồi quy Topical Map trên dữ liệu thật (docs 15.6)</h1>
+<div class="muted">Cần bản sao website trong <code>dist-test/site/</code> (không đưa lên git). Nhãn: <code>tests/tmap-gold.json</code>.</div>
+<div id="st">Đang phân tích…</div>
+<div id="out"></div>
+<script src="../src/platform.js?v=227"></script>
+<script src="../src/algo.js?v=227"></script>
+<script src="../src/diag.js?v=227"></script>
+<script src="../src/analyzer.js?v=227"></script>
+<script src="../src/crw.js?v=227"></script>
+<script src="../src/modes.js?v=227"></script>
+<script>
+(async function () {
+  var st = document.getElementById("st"), out = document.getElementById("out");
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  try {
+    var gold = await (await fetch("tmap-gold.json", { cache: "no-store" })).json();
+    var ir = await fetch("../dist-test/site/index.json"); if (!ir.ok) { st.textContent = "Không có dữ liệu trong dist-test/site/ — bỏ qua."; return; }
+    var idx = await ir.json(), robots = await (await fetch("../dist-test/site/robots.txt")).text();
+    var load = async function (u, o) {
+      if (o && o.robots) return { status: 200, text: robots, contentType: "text/plain", finalUrl: u, chain: [200] };
+      var e = idx[u] || idx[u.replace(/\/$/, "")]; if (!e) return { status: 404, text: "", contentType: "text/html", finalUrl: u, chain: [404] };
+      var t = await (await fetch("../dist-test/site/html/" + e.file)).text();
+      return { status: e.status, text: t, contentType: "text/html", finalUrl: e.final || u, chain: [e.status] };
+    };
+    var A = GEO.Analyzer.make(load), urls = Object.keys(idx), pages = [], i = 0;
+    async function w() { while (i < urls.length) { var u = urls[i++]; try { var r = await A.page(u, {}); r.url = r.url || u; pages.push(r); } catch (e) { } if (i % 200 === 0) st.textContent = "Đang phân tích " + i + "/" + urls.length; } }
+    await Promise.all([w(), w(), w(), w(), w(), w()]);
+    window._pg = pages;
+    var t0 = performance.now();
+    var res = GEO.Algo.topicMap(pages, { brandWords: ["siêu việt", "máy xây dựng siêu việt"] }); window._tm = res;
+    var ms = Math.round(performance.now() - t0);
+    var N = function (s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d").toLowerCase(); };
+    var fm = [];
+    res.clusters.forEach(function (c) { c.outer.forEach(function (o) { gold.no.forEach(function (b) { if (N(o.page.title).indexOf(b[0]) >= 0 && N(c.core.title).indexOf(b[1]) >= 0) fm.push([o.page.title, c.core.title, b[2]]); }); }); });
+    var asg = res.clusters.reduce(function (a, c) { return a + c.outer.length; }, 0);
+    var sug = res.clusters.reduce(function (a, c) { return a + (c.pillars || []).filter(function (p) { return p.suggest; }).length; }, 0);
+    var now = { outer: res.counts.outer, assigned: asg, unclear: res.unclear.length, orphan: res.orphan.length, pillar: res.counts.pillar, falseMerge: fm.length };
+    window._bench = { now: now, fm: fm, sug: sug, range: [res.counts.assignLo, res.counts.assignHi], tpl: res.tplHeads, ms: ms };
+    var B = gold.before;
+    var rows = [["Bài viết", "outer"], ["Gắn được vào cụm", "assigned"], ["Chưa rõ", "unclear"], ["Mồ côi", "orphan"], ["Pillar (đề xuất)", "pillar"], ["Gộp nhầm đã biết (False Merge)", "falseMerge"]];
+    st.innerHTML = pages.length + " trang · Topical Map " + ms + " ms · Độ gom cụm <b>" + res.counts.assignLo + "–" + res.counts.assignHi + "%</b> · " + esc(gold.scope);
+    out.innerHTML = "<table><tr><th>Chỉ số</th><th>Trước (" + esc(B.date) + ")</th><th>Sau</th></tr>" + rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + B[r[1]] + "</td><td><b>" + now[r[1]] + "</b></td></tr>"; }).join("") + "</table>" +
+      "<p class=\"" + (fm.length ? "no" : "ok") + "\">" + (fm.length ? fm.length + " gộp nhầm còn lại" : "Không còn gộp nhầm nào trong bộ nhãn") + "</p>" +
+      (fm.length ? "<ul>" + fm.map(function (x) { return "<li>" + esc(x[0]) + " → " + esc(x[1]) + "</li>"; }).join("") + "</ul>" : "") +
+      "<p><button id=\"dl\">Tải Excel bài thay đổi</button> <span id=\"dlst\" class=\"muted\"></span></p>" +
+      "<h3>Tiêu đề khung giao diện bị bỏ (" + res.tplHeads.length + ")</h3><ul>" + res.tplHeads.map(function (h) { return "<li>" + esc(h.key) + " <span class=muted>×" + h.n + "</span></li>"; }).join("") + "</ul>";
+    /* docs 16.8: xuất bài thay đổi giữa cách so cũ (bỏ dấu toàn bộ) và hiện tại */
+    document.getElementById("dl").onclick = function () {
+      var sm = function (x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D"); };
+      var old = GEO.Algo.topicMap(pages.map(function (p) { return Object.assign({}, p, { title: sm(p.title), h1text: (p.h1text || []).map(sm) }); }), { brandWords: ["siêu việt", "máy xây dựng siêu việt"] });
+      var snap = function (r) { var m = {}; r.clusters.forEach(function (c) { c.outer.forEach(function (o) { m[o.page.key] = { core: c.core, sc: o.score, plain: o.plain }; }); }); r.unclear.forEach(function (p) { m[p.key] = { st: "chưa rõ" }; }); r.orphan.forEach(function (p) { m[p.key] = { st: "mồ côi" }; }); return m; };
+      var a = snap(old), b = snap(res), pg = {}, cNow = {}; res.pages.forEach(function (p) { pg[p.key] = p; }); res.clusters.forEach(function (c) { cNow[c.core.key] = c.core; });
+      var lab = function (x) { return x.core ? "Core" : x.st; };
+      var grp = function (x, y) { var p = lab(x), q = lab(y); return p === "Core" && q === "Core" ? "đổi Core" : p === "Core" || q === "Core" ? p + " → " + q : "khác (" + p + " → " + q + ")"; };
+      var hash = function (s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+      var rows = Object.keys(b).filter(function (k) { return a[k] && (a[k].core ? a[k].core.key : a[k].st) !== (b[k].core ? b[k].core.key : b[k].st); }).map(function (k) {
+        /* tín hiệu luôn tính trên lần chạy hiện tại (Core cũ lấy theo khóa) để thấy vì sao bài nay đạt / không đạt */
+        var x = a[k], y = b[k], o = pg[k] || {}, C = y.core || (x.core && cNow[x.core.key]), sig = ["", "", "", ""];
+        if (C) {
+          var plain = o.noMark || C.noMark, Q = plain ? C._P : C._K, S = plain ? o.set : o.kset, hd = C._acc && Q.head2 || Q.head;
+          sig = [(hd || "") + (hd ? (S && S[hd] ? " ✓" : " ✗") : ""), (o.models || []).some(function (m) { return (C.models || []).indexOf(m) >= 0; }) ? "có" : "", [(o.links || {})[C.key] ? "bài→Core" : "", (C.links || {})[k] ? "Core→bài" : ""].filter(Boolean).join(", "), plain ? "có" : ""];
+        }
+        return { g: grp(x, y), k: k, t: o.title || k, x: x, y: y, sig: sig };
+      });
+      var by = {}; rows.forEach(function (r) { (by[r.g] = by[r.g] || []).push(r); });
+      Object.keys(by).forEach(function (g) { var L = by[g]; if (L.length <= 10) L.forEach(function (r) { r.need = 1; }); else L.slice().sort(function (p, q) { return hash(p.k) - hash(q.k); }).slice(0, 10).forEach(function (r) { r.need = 1; }); });
+      var nm = function (v) { return v.core ? ((pg[v.core.key] || cNow[v.core.key] || v.core).title || v.core.key) : "(" + v.st + ")"; };
+      var q = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+      rows.sort(function (p, r) { return p.g.localeCompare(r.g) || (r.need || 0) - (p.need || 0); });
+      var head = ["Nhóm thay đổi", "Cần chấm", "Bài viết", "URL", "Core trước", "Điểm trước", "Core sau", "Điểm sau", "Từ chủ đề chính (✓ bài có)", "Trùng model", "Link", "So không dấu", "Đánh giá: đúng / sai / chưa đủ dữ liệu"];
+      var csv = "\ufeff" + [head].concat(rows.map(function (r) { return [r.g, r.need ? "x" : "", r.t, r.k, nm(r.x), r.x.sc == null ? "" : r.x.sc, nm(r.y), r.y.sc == null ? "" : r.y.sc].concat(r.sig, [""]); })).map(function (r) { return r.map(q).join(","); }).join("\r\n");
+      window._csv = csv;
+      var u = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), el = document.createElement("a"); el.href = u; el.download = "tmap-bai-thay-doi.csv"; document.body.appendChild(el); el.click(); el.remove();
+      document.getElementById("dlst").textContent = rows.length + " bài thay đổi · " + rows.filter(function (r) { return r.need; }).length + " bài cần chấm";
+    };
+  } catch (e) { st.textContent = "Lỗi: " + e.message; }
+})();
+</script>
+</body>
+</html>

@@ -234,12 +234,13 @@
   });
 
   /* ---------- 09/12/2026: C1 (link nội dung cho Pillar) và Nghiên cứu từ khóa ---------- */
-  t("1.4", "Link chỉ nằm ở menu (không có trong bodyLinks) → không đủ làm Pillar", 0, function () {
+  /* 19/12/2026 (v1.1, docs 15.3): link không còn là điều kiện Pillar → vẫn đề xuất, nhưng link menu không tính là link tới bài con */
+  t("1.4", "Link chỉ nằm ở menu (không có trong bodyLinks) → chỉ là Pillar đề xuất, 0 bài con được link", [1, true, 0], function () {
     var L = [D + "/blog/bao-duong-may-cat-sat", D + "/blog/loi-may-cat-sat"];
     var r = A.topicMap([pg("/danh-muc/may-cat-sat", { t: "Máy cắt sắt" }),
       pg("/blog/huong-dan-may-cat-sat", { t: "Hướng dẫn máy cắt sắt", w: 1200, h2: 3, l: L, x: { bodyLinks: [] } }),
       pg("/blog/bao-duong-may-cat-sat", { t: "Bảo dưỡng máy cắt sắt", x: { bodyLinks: [] } }), pg("/blog/loi-may-cat-sat", { t: "Lỗi máy cắt sắt", x: { bodyLinks: [] } })], {});
-    return r.clusters[0].pillars.length;
+    var P = r.clusters[0].pillars; return [P.length, !!(P[0] && P[0].suggest), P[0] ? P[0].page.kids.length : -1];
   });
   t("1.4", "Link nằm trong nội dung (bodyLinks) → chọn được Pillar", 1, function () {
     var L = [D + "/blog/bao-duong-may-cat-sat", D + "/blog/loi-may-cat-sat"];
@@ -469,6 +470,122 @@
     return { ok: r.ok.filter(function (g) { return !g.dup; }).map(function (g) { return g.words; }).slice(0, 1), bad: r.bad.length, dup: r.ok.filter(function (g) { return g.dup; }).length };
   });
   t("14.3", "Prompt có danh sách ứng viên và yêu cầu JSON", true, function () { var s = A.synPrompt({ words: ["bảo dưỡng"], pairs: [["bảo dưỡng", "bảo trì"]] }, { name: "X", domain: "ex.vn" }); return /bảo dưỡng/.test(s) && /"words"/.test(s); });
+
+  /* ---------- 15. v1.1 (19/12/2026) ---------- */
+  t("15.1", "Từ thương mại: từ đơn và cặp toàn từ thương mại bị loại; cặp lẫn từ chủ đề, 'ban', 'nhat' giữ", [true, true, false, false, false, false], function () {
+    return ["nhanh", "cong trinh", "thue may", "sat 380v", "ban", "nhat"].map(T.tmComm);
+  });
+  t("15.1", "Bài chỉ chung đuôi quảng cáo (giao nhanh tận nơi) với Core → mồ côi, không gộp nhầm", [0, 1], function () {
+    var r = A.topicMap([pg("/danh-muc/may-cat-sat", { t: "Máy cắt sắt giao nhanh tận nơi" }), pg("/danh-muc/may-han", { t: "Máy hàn" }), pg("/blog/giao-nhanh-tan-noi", { t: "Giao nhanh tận nơi trong ngày" })], {});
+    var c = r.clusters.filter(function (c) { return /may-cat-sat/.test(c.core.key); })[0]; return [c.outer.length, r.orphan.length];
+  });
+  t("15.1", "Máy đầm bàn: 'bàn' là từ chủ đề → bài vẫn gắn đúng", 1, function () {
+    var r = A.topicMap([pg("/danh-muc/may-dam-ban", { t: "Máy đầm bàn" }), pg("/danh-muc/may-dam-coc", { t: "Máy đầm cóc" }), pg("/blog/cach-dung-may-dam-ban", { t: "Cách dùng máy đầm bàn" })], {});
+    return r.clusters.filter(function (c) { return /dam-ban/.test(c.core.key); })[0].outer.length;
+  });
+  var tplPages = function (extra) { return many(24, function (i) { return pg("/blog/bai-" + i, { t: "Bài số " + i + " chủ đề " + i, x: { heads: [[1, "Bài " + i]].concat(i <= 10 ? [[2, "Câu hỏi thường gặp"]] : []).concat([[2, "Phần riêng " + i]]).concat([[3, "Hotline 0348"], [3, "Đổi trả miễn phí"], [3, "Chính sách hậu mãi"]]) } }); }).concat(extra || []); };
+  t("15.2", "Khối 3 tiêu đề lặp liền nhau trên mọi trang → tiêu đề khung; tiêu đề phổ biến đứng riêng (Câu hỏi thường gặp, 10/24 trang) → giữ", ["chinh sach hau mai", "doi tra mien phi", "hotline 0348"], function () {
+    return A.topicMap(tplPages(), {}).tplHeads.map(function (h) { return h.key; }).sort();
+  });
+  t("15.2", "Tiêu đề giống nhau lặp ('x','x','x') không tính là khối khung", 0, function () {
+    return A.topicMap(many(24, function (i) { return pg("/blog/b-" + i, { t: "Bài " + i, h2: 3 }); }), {}).tplHeads.length;
+  });
+  t("15.3", "Pillar không có link qua lại với bài cùng cụm vẫn được ĐỀ XUẤT (suggest) khi đủ chữ + 3 tiêu đề H2/H3", [1, true], function () {
+    var h = { heads: [[3, "Cấu tạo"], [3, "Cách chọn"], [3, "Bảo dưỡng"]] };
+    var r = A.topicMap([pg("/danh-muc/may-cat-sat", { t: "Máy cắt sắt" }), pg("/danh-muc/may-han", { t: "Máy hàn" }),
+      pg("/blog/tong-quan-may-cat-sat", { t: "Tổng quan máy cắt sắt", w: 1500, x: h }), pg("/blog/loi-may-cat-sat", { t: "Lỗi máy cắt sắt" }), pg("/blog/gia-may-cat-sat", { t: "Giá máy cắt sắt" })], {});
+    var c = r.clusters.filter(function (c) { return /may-cat-sat/.test(c.core.key); })[0]; return [c.pillars.length, !!(c.pillars[0] && c.pillars[0].suggest)];
+  });
+  t("15.3", "Pillar chọn tay → không phải đề xuất", false, function () {
+    var r = A.topicMap([pg("/danh-muc/may-cat-sat", { t: "Máy cắt sắt" }), pg("/danh-muc/may-han", { t: "Máy hàn" }), pg("/blog/tong-quan-may-cat-sat", { t: "Tổng quan máy cắt sắt" }), pg("/blog/loi-may-cat-sat", { t: "Lỗi máy cắt sắt" })], { cls: { "https://ex.vn/blog/tong-quan-may-cat-sat": "pillar" } });
+    var c = r.clusters.filter(function (c) { return /may-cat-sat/.test(c.core.key); })[0]; return c.pillars[0].suggest;
+  });
+  t("15.1", "Từ chủ đề chính theo tên trang, bỏ từ có ở mọi Core ('máy'): Core 'Máy đầm bàn thủy lực' → bài 'Máy uốn sắt thủy lực bàn giao' không gắn", 0, function () {
+    var r = A.topicMap([pg("/danh-muc/may-dam-ban", { t: "Máy đầm bàn thủy lực", h1: "Thủy lực đầm bàn" }), pg("/danh-muc/may-uon", { t: "Máy uốn" }), pg("/blog/may-uon-sat-thuy-luc", { t: "Máy uốn sắt thủy lực bàn giao" })], {});
+    return r.clusters.filter(function (c) { return /dam-ban/.test(c.core.key); })[0].outer.length;
+  });
+  t("15.1", "Cụm hỗn hợp 'giá máy xúc': bài vẫn gắn vào Máy xúc", 1, function () {
+    var r = A.topicMap([pg("/danh-muc/may-xuc", { t: "Máy xúc giá tốt" }), pg("/danh-muc/may-han", { t: "Máy hàn" }), pg("/blog/gia-may-xuc", { t: "Giá máy xúc mới nhất" })], {});
+    return r.clusters.filter(function (c) { return /may-xuc/.test(c.core.key); })[0].outer.length;
+  });
+  t("15.2", "H1 xen giữa ngắt khối: 3 tiêu đề lặp bị H1 chia đôi → không phải khung", 0, function () {
+    return A.topicMap(many(24, function (i) { return pg("/blog/c-" + i, { t: "Bài " + i, x: { heads: [[3, "Hotline"], [3, "Đổi trả"], [1, "Bài " + i], [3, "Hậu mãi"]] } }); }), {}).tplHeads.length;
+  });
+  t("15.3", "Pillar chọn tay ở Phân loại trang: page.manual = true, máy không đề xuất Pillar khác", [1, false], function () {
+    var h = { heads: [[3, "A"], [3, "B"], [3, "C"]] };
+    var r = A.topicMap([pg("/danh-muc/may-cat-sat", { t: "Máy cắt sắt" }), pg("/danh-muc/may-han", { t: "Máy hàn" }), pg("/blog/tong-quan-may-cat-sat", { t: "Tổng quan máy cắt sắt", w: 2000, x: h }), pg("/blog/loi-may-cat-sat", { t: "Lỗi máy cắt sắt" }), pg("/blog/gia-may-cat-sat", { t: "Giá máy cắt sắt" })], { cls: { "https://ex.vn/blog/loi-may-cat-sat": "pillar" } });
+    var c = r.clusters.filter(function (c) { return /may-cat-sat/.test(c.core.key); })[0]; return [c.pillars.length, c.pillars[0].suggest];
+  });
+  t("15.5", "Ba nhóm đã gắn / chưa rõ / mồ côi không trùng và đủ toàn bộ bài viết", true, function () {
+    var r = A.topicMap([pg("/danh-muc/may-cat", { t: "Máy cắt" }), pg("/danh-muc/may-han", { t: "Máy hàn" }), pg("/blog/a", { t: "Lỗi máy cắt" }), pg("/blog/b", { t: "Máy cắt máy hàn" }), pg("/blog/c", { t: "Du lịch" })], {});
+    var k = []; r.clusters.forEach(function (c) { c.outer.forEach(function (x) { k.push(x.page.key); }); }); r.unclear.concat(r.orphan).forEach(function (p) { k.push(p.key); });
+    return k.length === r.counts.outer && new Set(k).size === k.length;
+  });
+  var gt = function (extra, art) { var r = A.topicMap([pg("/danh-muc/may-han", { t: "Máy hàn" }), pg("/danh-muc/may-xuc", { t: "Máy xúc" })].concat(extra.map(function (e) { return pg(e[0], { t: e[1] }); }), [pg("/blog/bai", { t: art })]), {});
+    var w = r.clusters.filter(function (c) { return c.outer.some(function (o) { return /\/blog\/bai$/.test(o.page.key); }); })[0]; return w ? w.core.key.replace(D, "") : r.unclear.length ? "chưa rõ" : "mồ côi"; };
+  /* 19/12/2026: bỏ quy tắc "ưu tiên trang máy chính" (không đổi gì trên 2.393 trang, suy luận chưa đủ căn cứ) → không đủ bằng chứng thì chưa rõ */
+  t("15.1", "GT412, chỉ trùng model, có trang máy + trang phụ tùng ngang điểm → chưa rõ (không tự suy đoán)", "chưa rõ", function () {
+    return gt([["/san-pham/may-duoi-sat-gt412", "Máy duỗi sắt GT412"], ["/san-pham/phu-tung-gt412", "Phụ tùng máy duỗi sắt GT412"]], "Thuê máy GT412 tại Bình Dương");
+  });
+  t("15.1", "GT412, bài có 'phụ tùng' → vẫn vào trang phụ tùng", "/san-pham/phu-tung-gt412", function () {
+    return gt([["/san-pham/may-duoi-sat-gt412", "Máy duỗi sắt GT412"], ["/san-pham/phu-tung-gt412", "Phụ tùng máy duỗi sắt GT412"]], "Thay phụ tùng máy GT412");
+  });
+  t("15.1", "GT412, chỉ có trang phụ tùng → giữ cách chấm cũ (vào trang phụ tùng)", "/san-pham/phu-tung-gt412", function () {
+    return gt([["/san-pham/phu-tung-gt412", "Phụ tùng máy duỗi sắt GT412"]], "Thuê máy GT412 tại Bình Dương");
+  });
+  t("15.1", "Hai trang máy chính cùng model → giữ cách chấm cũ (ngang điểm → chưa rõ)", "chưa rõ", function () {
+    return gt([["/san-pham/may-duoi-sat-gt412", "Máy duỗi sắt GT412"], ["/san-pham/may-cat-sat-gt412", "Máy cắt sắt GT412"]], "Thuê máy GT412 tại Bình Dương");
+  });
+  t("15.1", "Không trùng model → không ảnh hưởng: bài máy duỗi sắt vào trang máy duỗi sắt", "/san-pham/may-duoi-sat-gt412", function () {
+    return gt([["/san-pham/may-duoi-sat-gt412", "Máy duỗi sắt GT412"], ["/san-pham/phu-tung-gt412", "Phụ tùng máy duỗi sắt GT412"]], "Cách dùng máy duỗi sắt an toàn");
+  });
+  t("15.1", "Trang phụ tùng: 'phù hợp' (bỏ dấu = 'phu') không thay cho cụm 'phụ tùng'", "mồ côi", function () {
+    return gt([["/danh-muc/phu-tung-xe-lu", "Phụ tùng xe lu"]], "Xe lu phù hợp công trình nhỏ");
+  });
+  /* ---------- 16. So khớp có dấu cho ghép cụm (19/12/2026) ---------- */
+  t("16.1", "normVNKeep: dấu tổ hợp = dựng sẵn, Đ→đ, gộp khoảng trắng, bỏ ký tự đặc biệt", ["máy", "đầm", "máy đầm", true], function () {
+    return [T.normVNKeep("Ma\u0301y"), T.normVNKeep("ĐẦM"), T.normVNKeep("  Máy | đầm!! "), T.normVNKeep("đá") !== T.normVNKeep("da")];
+  });
+  t("16.1", "normVNKeep: hai kiểu dấu thanh về một (thuỷ=thủy, hoà=hòa, khoẻ=khỏe, Thuỷ lực); 'quý', 'hoàng', 'thuyền' giữ nguyên", ["thủy", "hòa", "khỏe", "thủy lực", "quý", "hoàng", "thuyền"], function () {
+    return ["thuỷ", "hoà", "khoẻ", "Thuỷ lực", "quý", "hoàng", "thuyền"].map(T.normVNKeep);
+  });
+  var one = function (cores, art, l) { var r = A.topicMap(cores.map(function (c) { return pg(c[0], { t: c[1] }); }).concat([pg("/blog/bai", { t: art, l: l || [] })]), {});
+    var w = r.clusters.filter(function (c) { return c.outer.some(function (o) { return /\/blog\/bai$/.test(o.page.key); }); })[0]; return w ? w.core.key.replace(D, "") : r.unclear.length ? "chưa rõ" : "mồ côi"; };
+  t("16.2", "bán ≠ bàn: 'Bán gỗ thông' không vào danh mục 'Bàn gỗ'", "mồ côi", function () { return one([["/danh-muc/ban-go", "Bàn gỗ"], ["/danh-muc/ghe-nhua", "Ghế nhựa"]], "Bán gỗ thông giá sỉ"); });
+  t("16.2", "tổng ≠ tông: 'Tổng hợp cắt mini' không vào 'Cắt bê tông' (bỏ dấu thì khớp 'cat' + 'tong' + link → thuật toán cũ gắn nhầm)", "mồ côi", function () { return one([["/danh-muc/cat-be-tong", "Cắt bê tông"], ["/danh-muc/han-thep", "Hàn thép"]], "Tổng hợp cắt mini", [D + "/danh-muc/cat-be-tong"]); });
+  t("16.2", "Giữ nghĩa: 'Cách dùng bàn gỗ' vào 'Bàn gỗ'", "/danh-muc/ban-go", function () { return one([["/danh-muc/ban-go", "Bàn gỗ"], ["/danh-muc/ghe-nhua", "Ghế nhựa"]], "Cách lau bàn gỗ"); });
+  t("16.3", "Bài viết không dấu vẫn vào Core có dấu (so theo cách cũ), có ghi 'so không dấu'", ["/danh-muc/may-dam-ban", true], function () {
+    var r = A.topicMap([pg("/danh-muc/may-dam-ban", { t: "Máy đầm bàn" }), pg("/danh-muc/may-han", { t: "Máy hàn" }), pg("/blog/cach-dung", { t: "Cach dung may dam ban" })], {});
+    var c = r.clusters.filter(function (c) { return c.outer.length; })[0]; return [c ? c.core.key.replace(D, "") : null, !!(c && c.outer[0].plain)];
+  });
+  t("16.3", "Core không dấu – bài có dấu vẫn gắn được", "/danh-muc/may-dam-ban", function () { return one([["/danh-muc/may-dam-ban", "May dam ban"], ["/danh-muc/may-han", "May han"]], "Cách dùng máy đầm bàn"); });
+  t("16.3", "Website tiếng Anh (không dấu): ghép như cũ", "/category/mini-excavator", function () { return one([["/category/mini-excavator", "Mini excavator"], ["/category/welder", "Welding machine"]], "Mini excavator maintenance tips"); });
+  t("16.2", "Từ thương mại có dấu: giá tốt, cho thuê bị loại; bàn, thuê máy không", [true, true, false, false], function () { return ["giá tốt", "cho thuê", "bàn", "thuê máy"].map(T.tmCommK); });
+  t("16.4", "Dữ liệu cũ: từ nổi bật thân bài (p.terms không dấu) không làm bài vào Core", "mồ côi", function () {
+    var r = A.topicMap([pg("/danh-muc/ban-go", { t: "Bàn gỗ" }), pg("/danh-muc/ghe-nhua", { t: "Ghế nhựa" }), pg("/blog/bai", { t: "Mẹo trang trí phòng", x: { terms: [["ban_go", 9], ["ban", 9], ["go", 9]] } })], {});
+    return r.clusters.some(function (c) { return c.outer.length; }) ? "vào" : r.unclear.length ? "chưa rõ" : "mồ côi";
+  });
+  /* docs 16.7: kiểm thử đối kháng (ChatGPT 19/12/2026) — yêu cầu chung: không gắn nhầm; mồ côi/chưa rõ được chấp nhận */
+  var oneH = function (cores, ti, h1) { var mk = function (p, t, h) { return { url: D + p, finalUrl: D + p, finalStatus: 200, title: t, h1text: [h || t], words: 300, heads: [], links: [], ldTypes: [] }; };
+    var r = A.topicMap(cores.map(function (c) { return mk(c[0], c[1]); }).concat([mk("/blog/bai", ti, h1)]), {});
+    if (r.unclear.length) return "chưa rõ"; var c = r.clusters.filter(function (c) { return c.outer.length; })[0]; return c ? c.core.key.replace(D, "") : "mồ côi"; };
+  var BG = [["/danh-muc/ban-go", "Bàn gỗ"], ["/danh-muc/ghe-nhua", "Ghế nhựa"]];
+  t("16.7", "Khác nghĩa khi bỏ dấu: 'Máy bán hàng tự động' không vào 'Máy bàn'", "mồ côi", function () { return oneH([["/dm/may-ban", "Máy bàn"], ["/dm/may-han", "Máy hàn"]], "Máy bán hàng tự động"); });
+  t("16.7", "Nhiều từ giống khi bỏ dấu: 'Bán gỗ thông' không vào 'Bàn gỗ thông'", "mồ côi", function () { return oneH([["/dm/ban-go-thong", "Bàn gỗ thông"], ["/dm/ghe-nhua", "Ghế nhựa"]], "Bán gỗ thông giá tốt"); });
+  t("16.7", "Title có dấu, H1 không dấu → vẫn vào đúng Core (title đủ tín hiệu)", "/danh-muc/ban-go", function () { return oneH(BG, "Cách lau bàn gỗ", "Cach lau ban go"); });
+  t("16.7", "Title không dấu, H1 có dấu → vẫn vào đúng Core", "/danh-muc/ban-go", function () { return oneH(BG, "Cach lau ban go", "Cách lau bàn gỗ"); });
+  t("16.7", "Core có dấu, bài không dấu → so cũ; 'ban' là từ dừng cũ → mồ côi (giới hạn cũ, không gắn nhầm)", "mồ côi", function () { return oneH(BG, "Cach lau ban go"); });
+  t("16.7", "Core không dấu, bài có dấu → so cũ → mồ côi như thuật toán cũ", "mồ côi", function () { return oneH([["/danh-muc/ban-go", "Ban go"], ["/danh-muc/ghe-nhua", "Ghe nhua"]], "Cách lau bàn gỗ"); });
+  t("16.7", "Core không dấu 'May ban', bài 'Máy bán hàng' → không gắn nhầm", "mồ côi", function () { return oneH([["/dm/may-ban", "May ban"], ["/dm/may-han", "May han"]], "Máy bán hàng tự động"); });
+  t("15.5", "Không có bài viết → 0–0; toàn bộ mồ côi → 0–0 (không chia cho 0)", [[0, 0], [0, 0]], function () {
+    var a = A.topicMap([pg("/danh-muc/may-cat", { t: "Máy cắt" })], {}), b = A.topicMap([pg("/danh-muc/may-cat", { t: "Máy cắt" }), pg("/blog/du-lich", { t: "Du lịch Đà Lạt" })], {});
+    return [[a.counts.assignLo, a.counts.assignHi], [b.counts.assignLo, b.counts.assignHi]];
+  });
+  t("15.5", "Độ gom cụm dạng khoảng: thấp = đã gắn/tổng, cao = (đã gắn + chưa rõ)/tổng", [50, 75], function () {
+    var r = A.topicMap([pg("/danh-muc/may-cat", { t: "Máy cắt" }), pg("/danh-muc/may-han", { t: "Máy hàn" }),
+      pg("/blog/loi-may-cat", { t: "Lỗi máy cắt" }), pg("/blog/meo-may-han", { t: "Mẹo máy hàn" }), pg("/blog/so-sanh", { t: "Máy cắt máy hàn" }), pg("/blog/du-lich", { t: "Du lịch Đà Lạt" })], {});
+    return [r.counts.assignLo, r.counts.assignHi];
+  });
 
   var cs = function (arts) { return A.topicMap([pg("/danh-muc/may-cat-sat", { t: "Máy cắt sắt" }), pg("/danh-muc/may-han", { t: "Máy hàn" })].concat(arts.map(function (a) { return pg(a[0], { t: a[1] }); })), {}); };
   t("11.4", "Hai bài cùng ý định, chung từ riêng (bảo dưỡng) → một chủ đề phụ 2 bài; bài lẻ không thành chủ đề phụ", [1, 2], function () {
@@ -939,6 +1056,18 @@
   t("PWA", "Có gì mới: đã xem bản mới nhất → không hiện", 0, function () { return GEO.Pwa.unseen(CL, "c").length; });
   t("PWA", "Có gì mới: bản đã xem không có trong danh sách → chỉ bản mới nhất", ["c"], function () { return GEO.Pwa.unseen(CL, "zz").map(function (e) { return e.v; }); });
   t("PWA", "Có gì mới: người mới (chưa xem bản nào) → không hiện", 0, function () { return GEO.Pwa.unseen(CL, null).length; });
+  var CL3 = [{ v: "c" }, { v: "b" }, { v: "a" }];
+  t("PWA", "readInit: chưa xem bản nào → mọi bản đã đọc", ["c", "b", "a"], function () { return GEO.Pwa.readInit(CL3, null); });
+  t("PWA", "readInit: đã xem b → b, a đã đọc", ["b", "a"], function () { return GEO.Pwa.readInit(CL3, "b"); });
+  t("PWA", "readInit: seenver lạ → mọi bản trừ mới nhất", ["b", "a"], function () { return GEO.Pwa.readInit(CL3, "zz"); });
+  t("PWA", "unread: đã đọc b, a → còn c", ["c"], function () { return GEO.Pwa.unread(CL3, ["b", "a"]).map(function (x) { return x.v; }); });
+  t("PWA", "unread: danh sách rỗng/null → []", 0, function () { return GEO.Pwa.unread(null, null).length; });
+  t("PWA", "nextGxs: GXS1.01 → GXS1.02", "GXS1.02", function () { return GEO.Pwa.nextGxs("GXS1.01"); });
+  t("PWA", "nextGxs: GXS1.99 → GXS2.00", "GXS2.00", function () { return GEO.Pwa.nextGxs("GXS1.99"); });
+  t("PWA", "nextGxs: thay đổi lớn GXS1.05 → GXS2.00", "GXS2.00", function () { return GEO.Pwa.nextGxs("GXS1.05", true); });
+  t("PWA", "nextGxs: rỗng/sai → GXS1.00", ["GXS1.00", "GXS1.00"], function () { return [GEO.Pwa.nextGxs(""), GEO.Pwa.nextGxs("abc")]; });
+  t("PWA", "gxsNum: GXS1.05 → 105, sai → 0", [105, 0], function () { return [GEO.Pwa.gxsNum("GXS1.05"), GEO.Pwa.gxsNum(null)]; });
+  t("PWA", "isDev: localhost/127.0.0.1 có, github.io không", [true, true, false], function () { return [GEO.Pwa.isDev("localhost"), GEO.Pwa.isDev("127.0.0.1"), GEO.Pwa.isDev("steveseo.github.io")]; });
   t("PWA", "Sắp mục: Mới → Cải thiện → Loại bỏ → Sửa lỗi, cùng loại giữ thứ tự, loại lạ cuối", ["a", "c", "e", "d", "b", "f"], function () {
     return GEO.Pwa.sortItems([{ k: "Mới", t: "a" }, { k: "Sửa lỗi", t: "b" }, { k: "Mới", t: "c" }, { k: "Khác", t: "f" }, { k: "Cải thiện", t: "e" }, { k: "Loại bỏ", t: "d" }]).map(function (x) { return x.t; });
   });
