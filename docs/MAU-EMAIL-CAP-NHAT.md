@@ -1,6 +1,7 @@
 # Mẫu email thông báo bản mới
 
 Dùng khi ra bản có thay đổi đáng kể. Nội dung lấy từ mục mới nhất của `changelog.json`.
+Bản HTML có logo và nút bấm: `docs/email/mau-email-cap-nhat.html` (bảng + style nội dòng, hiện đúng trên Gmail/Outlook; logo lấy từ link app). Cách gửi bằng Gmail: mở file bằng Chrome → Ctrl+A → Ctrl+C → dán vào khung soạn thư Gmail.
 Gửi bằng email riêng của app. Gửi nhiều người: dùng **BCC** để không lộ email của nhau.
 
 ---
