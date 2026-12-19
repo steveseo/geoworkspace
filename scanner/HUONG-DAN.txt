@@ -1,0 +1,44 @@
+﻿MÁY QUÉT GEO (Cloudflare Worker, miễn phí) — hướng dẫn tạo một lần
+
+Máy quét tải trang công khai của website (robots.txt, sitemap, HTML) thay cho tiện ích. Mọi phân tích làm trong
+trình duyệt, nên kết quả giống hệt khi dùng tiện ích (trừ phần cần đọc JavaScript).
+
+PHIÊN BẢN 1.4 (09/12/2026): thêm chức năng lấy gợi ý tìm kiếm Google cho trang Keyword Research (POST /suggest, chỉ gọi tới suggestqueries.google.com). Nếu đang dùng bản 1.3, dán lại code scanner/worker.js mới (bước 4–5) rồi Deploy; khóa ACCESS_KEY giữ nguyên. Trang Keyword Research cần máy quét này kể cả khi đã cài tiện ích.
+
+PHIÊN BẢN 1.3: khóa truy cập ACCESS_KEY BẮT BUỘC; máy quét chỉ còn chức năng tải trang (/fetch). Nếu đã tạo bản cũ,
+hãy dán lại code mới (bước 4–5), đặt ACCESS_KEY, rồi Deploy. Nếu đã cài tiện ích GEO Workspace Helper thì không cần máy quét này.
+
+KHÓA TRUY CẬP (BẮT BUỘC từ bản 1.3): trong Cloudflare, mở Worker > Settings > Variables and Secrets > Add,
+chọn loại "Secret", đặt tên ACCESS_KEY, giá trị là một chuỗi bí mật bạn tự nghĩ (ít nhất 12 ký tự, ví dụ ghép 3–4 từ
+ngẫu nhiên và số). Dán cùng chuỗi đó vào ô "Khóa truy cập" trong ứng dụng. Chưa đặt khóa thì máy quét từ chối tải trang
+và ứng dụng báo "Máy quét chưa đặt khóa truy cập". Mở địa chỉ Worker trên trình duyệt: thấy "keyConfigured":true là đã đặt đúng.
+
+CÁCH TẠO (khoảng 5 phút)
+1. Mở https://dash.cloudflare.com và đăng ký tài khoản miễn phí (chỉ cần email).
+2. Ở menu trái chọn "Workers & Pages" > bấm "Create" > chọn "Create Worker" (mẫu "Hello World").
+3. Đặt tên, ví dụ: geo-scanner. Bấm "Deploy".
+4. Bấm "Edit code". Xóa toàn bộ code mẫu bên trái.
+5. Mở file scanner/worker.js (trong thư mục ứng dụng) bằng Notepad, chọn tất cả (Ctrl+A), sao chép (Ctrl+C),
+   dán vào ô code của Cloudflare (Ctrl+V). Bấm "Deploy".
+6. Sao chép địa chỉ Worker, dạng https://geo-scanner.<tên-tài-khoản>.workers.dev
+   Mở địa chỉ đó trên trình duyệt: thấy {"ok":true,...} là máy quét đã chạy.
+7. Đặt khóa ACCESS_KEY (mục KHÓA TRUY CẬP ở trên), bấm Deploy lại nếu Cloudflare yêu cầu.
+8. Trong ứng dụng: GEO Audit > "Kiểm tra tự động" > Nguồn tải trang > chọn "Máy quét Cloudflare" > dán địa chỉ vào ô
+   "Địa chỉ máy quét" và khóa vào ô "Khóa truy cập".
+
+CHI PHÍ VÀ GIỚI HẠN
+- Bản miễn phí của Cloudflare Workers cho khoảng 100.000 lượt gọi mỗi ngày; mỗi lần quét dùng 1 lượt.
+- Mỗi lượt gọi tải một trang (kèm robots.txt nếu chưa có trong bộ nhớ đệm, tối đa 6 bước chuyển hướng),
+  mỗi tài nguyên tối đa 1,5 MB, chờ tối đa 10 giây.
+- Máy quét không đọc được nội dung do JavaScript tạo ra (chỉ đọc HTML trả về).
+- Quét toàn site: mỗi trang là 1 lượt gọi (khoảng 100.000 trang mỗi ngày với bản miễn phí).
+- Từ bản 1.2 máy quét chỉ tải trang (không phân tích) nên rất ít tốn thời gian xử lý; giới hạn 10 ms CPU của bản
+  miễn phí gần như không còn ảnh hưởng. Chưa đo trên Cloudflare thật.
+
+AN TOÀN
+- Máy quét tôn trọng robots.txt với tên "GEOWorkspaceScanner"; trang bị chặn thì không đọc.
+- Từ chối địa chỉ nội bộ, địa chỉ IP trực tiếp, cổng lạ. Trả HTML gốc về đúng ứng dụng có khóa để phân tích trên máy bạn.
+- Không có mật khẩu trong code. Khóa ACCESS_KEY bắt buộc nên người khác biết địa chỉ Worker cũng không dùng ké được.
+  Nếu không dùng nữa, xóa Worker trong Cloudflare.
+- Không chặn được hoàn toàn kiểu tấn công đổi DNS (DNS rebinding) trên Workers; vì vậy máy quét chỉ đọc trang
+  công khai và không có quyền gì trong mạng nội bộ của bạn.

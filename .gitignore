@@ -1,0 +1,11 @@
+# Chỉ đưa phần app lên GitHub Pages (docs/PWA-TU-CAP-NHAT.md)
+.claude/
+dist-test/
+tham-khao-app/
+mau-thu/
+HANDOFF.md
+CLAUDE.md
+PLAN-DESIGN.md
+Tạo bản test.txt
+Mo GEO Workspace.bat
+*.zip

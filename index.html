@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="geo-workspace" content="1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; connect-src *; frame-src https://accounts.google.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>GEO Intelligence Workspace</title>
+<link rel="icon" type="image/png" href="assets/favicon.png?v=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2F6BFF">
+<link rel="stylesheet" href="assets/styles.css?v=20261219r">
+</head>
+<body>
+<div id="bootfail" style="font:16px/1.6 Arial,sans-serif;max-width:640px;margin:60px auto;padding:24px 28px;border:2px solid #B45309;border-radius:12px;background:#FFF7ED;color:#3B2410">
+  <h1 style="font-size:22px;margin:0 0 10px">Ứng dụng chưa chạy được</h1>
+  <p style="margin:0 0 10px">Trình duyệt không tải được các file đi kèm (thư mục <b>assets</b> và <b>src</b>). Nguyên nhân thường gặp nhất: bạn đang mở <b>index.html</b> ngay trong file zip mà chưa giải nén.</p>
+  <ol style="margin:0 0 10px;padding-left:22px">
+    <li>Đóng trang này.</li>
+    <li>Chuột phải vào file <b>geo-workspace-mvp.zip</b> › chọn <b>Giải nén tất cả</b> (Extract All) › chọn một thư mục cố định, ví dụ <b>Tài liệu\GEO-Workspace</b>.</li>
+    <li>Mở thư mục vừa giải nén, kiểm tra có đủ: <b>index.html</b>, thư mục <b>assets</b>, <b>src</b>, <b>extension</b>, <b>scanner</b>.</li>
+    <li>Bấm đúp <b>index.html</b> (mở bằng Chrome hoặc Edge).</li>
+  </ol>
+  <p style="margin:0;color:#7A4A1D;font-size:14px">Nếu đã giải nén mà vẫn thấy thông báo này: nhấn F12, chọn thẻ Console, chụp màn hình những dòng chữ đỏ gửi lại.</p>
+</div>
+<div id="bgimg" hidden aria-hidden="true"><div id="bgover"></div></div>
+<section id="welcome" class="welcome" hidden>
+  <div class="box" id="w-main">
+    <div class="logo" data-ic="logo"></div>
+    <h1>GEO Intelligence Workspace</h1>
+    <p class="lead">Kiểm tra GEO cho một website: audit có bằng chứng, hồ sơ thương hiệu, theo dõi AI nhắc đến bạn ra sao, và kế hoạch xử lý. Dữ liệu nằm ngay trong trình duyệt của bạn.</p>
+    <div class="acts">
+      <button class="btn pri" id="start-create" type="button">Tạo dự án <span data-ic="exit"></span></button>
+      <button class="btn" id="start-sample" type="button">Xem dự án mẫu <span data-ic="exit"></span></button>
+      <button class="btn" id="start-restore" type="button">Mở bản sao lưu (.json) <span data-ic="exit"></span></button>
+    </div>
+    <div id="w-projects" hidden></div>
+    <p class="note" id="w-ro" hidden>Ứng dụng đang mở ở một tab khác. Hãy dùng tab đó, hoặc đóng tab đó rồi tải lại trang này.</p>
+    <p class="note" id="w-err" hidden></p>
+    <p class="foot">Dữ liệu chỉ nằm trong trình duyệt này trên máy này. Xóa dữ liệu duyệt web có thể làm mất dự án; trình duyệt hoặc máy khác sẽ không có dữ liệu. Ứng dụng không đồng bộ lên mạng.</p>
+  </div>
+  <form class="box" id="w-create" hidden novalidate>
+    <div class="logo" data-ic="logo"></div>
+    <h1>Tạo dự án</h1>
+    <p class="lead">Chỉ cần tên dự án và website. Các thông tin khác điền sau cũng được.</p>
+    <div class="fld"><label for="c-name">Tên dự án <span class="req">*</span></label><input id="c-name" autocomplete="off" placeholder="Ví dụ: Website công ty ABC"><div class="ferr" id="c-name-err" hidden></div></div>
+    <div class="fld"><label for="c-domain">Website <span class="req">*</span></label><input id="c-domain" autocomplete="off" placeholder="tenmien.vn"><div class="hint">Không cần gõ https://</div><div class="ferr" id="c-domain-err" hidden></div></div>
+    <div class="fld"><label for="c-industry">Lĩnh vực</label><input id="c-industry" autocomplete="off" placeholder="Ví dụ: Xây dựng"></div>
+    <div class="fld"><label for="c-market">Thị trường</label><input id="c-market" autocomplete="off" placeholder="Ví dụ: Việt Nam"></div>
+    <p class="note" id="c-error" hidden></p>
+    <div style="display:flex;gap:10px;margin-top:6px"><button class="btn pri" id="c-submit" type="submit">Tạo dự án</button><button class="btn" id="c-cancel" type="button">Quay lại</button></div>
+  </form>
+</section>
+
+<div id="shell" hidden style="height:100%">
+<div class="app" id="app">
+  <aside class="side" aria-label="Điều hướng chính">
+    <div class="brand"><img class="gxlogo" src="assets/logo-geoxspace-icon.png" alt="" width="48" height="32"><b class="gxname">GEO<span>X</span>SPACE</b><small class="brandsub">Optimize Your Workspace</small></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sideacct" id="sideacct"></div>
+    <div class="sidefoot">
+      <div class="sfrow">
+      <button class="sidebtn setbtn" id="setbtn" type="button" aria-expanded="false" aria-controls="setmenu"><span data-ic="settings"></span><span class="lbl">Cài đặt</span></button>
+      <button class="sidebtn sfic" type="button" data-guide title="Hướng dẫn sử dụng" aria-label="Hướng dẫn sử dụng"><span data-ic="info"></span><span class="lbl">Hướng dẫn</span></button>
+      <button class="sidebtn sfic collapse-btn" id="collapse" type="button" title="Thu gọn menu" aria-label="Thu gọn hoặc mở rộng menu"><span class="collapse-ico" data-ic="panel"></span><span class="lbl">Thu gọn</span></button>
+      </div>
+      <div class="setmenu" id="setmenu" hidden>
+      <button class="sidebtn" id="theme" type="button"><span id="themeico"></span><span class="lbl" id="themelbl">Nền tối</span></button>
+      <button class="sidebtn" id="customize" type="button"><span data-ic="palette"></span><span class="lbl">Tùy chỉnh</span></button>
+      <button class="sidebtn" id="genobtn" type="button"><span id="genoico"></span><span class="lbl" id="genolbl">Trợ lý Geno</span></button>
+      </div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="iconbtn menubtn" id="menu" type="button" aria-label="Mở menu" data-ic="menu"></button>
+      <button class="topproj" id="projbtn" type="button" title="Thông tin dự án"><div class="av" id="projav" aria-hidden="true"></div><div class="n" id="projname"></div><div class="d" id="projdomain"></div><span class="pchev" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></button>
+      <h1 id="pagetitle"></h1>
+      <span class="spacer"></span>
+      <button class="topsearch" id="gsearch" type="button" aria-label="Tìm nhanh (Ctrl+K)" title="Tìm tiêu chí, trang đã quét, khu vực"><span data-ic="search"></span><span class="lbl">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
+      <button class="iconbtn topfocus" id="focusbtn" type="button" aria-pressed="false" aria-label="Chế độ tập trung: tắt hiệu ứng và ảnh nền" title="Chế độ tập trung: tắt hiệu ứng và ảnh nền" data-ic="focus"></button>
+      <span class="savestate" id="savestate" role="status" aria-live="polite"></span>
+      <button class="iconbtn toptheme" id="topthemebtn" type="button" aria-label="Đổi nền sáng/tối" title="Đổi nền sáng/tối"></button>
+      <button class="topav" id="avbtn" type="button" aria-label="Tự động hóa" title="Tự động hóa: lịch quét, lấy số liệu và báo cáo tự động"><span id="avtxt"></span></button>
+    </header>
+    <div class="banner bad" id="failbar" hidden role="alert"></div>
+    <div class="banner" id="robar" hidden><span><b>Chỉ xem.</b> Dự án đang được mở ở một tab khác. Thay đổi chỉ làm được ở tab đó.</span><button class="btn sm" id="ro-take" type="button">Làm việc ở tab này</button></div>
+    <div class="banner" id="samplebar"><span><b>Dữ liệu mẫu.</b> Chỉ để xem cách dùng; không được lưu, không xuất Excel, không sao lưu.</span><button class="btn sm" id="exit-sample" type="button">Thoát dự án mẫu</button></div>
+    <main class="content" id="view" tabindex="-1"></main>
+  </div>
+</div>
+</div>
+<div class="drawer" id="drawer" hidden></div>
+<input type="file" id="restore-file" accept=".json,application/json" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="src/projects.js?v=20261219r"></script>
+<script src="src/sample.js?v=20261219r"></script>
+<script src="src/db.js?v=20261219r"></script>
+<script src="src/leaves.js?v=20261219r"></script>
+<script src="src/theme.js?v=20261219r"></script>
+<script src="src/criteria.js?v=20261219r"></script>
+<script src="src/shortnames.js?v=20261219r"></script>
+<script src="src/plain.js?v=20261219r"></script>
+<script src="src/save.js?v=20261219r"></script>
+<script src="src/backup.js?v=20261219r"></script>
+<script src="src/autocheck.js?v=20261219r"></script>
+<script src="src/lighthouse.js?v=20261219r"></script>
+<script src="src/aiprompt.js?v=20261219r"></script>
+<script src="src/platform.js?v=20261219r"></script>
+<script src="src/algo.js?v=20261219r"></script>
+  <script src="src/diag.js?v=20261219r"></script>
+<script src="src/rules.js?v=20261219r"></script>
+<script src="src/analyzer.js?v=20261219r"></script>
+<script src="src/fetcher.js?v=20261219r"></script>
+<script src="src/crawler.js?v=20261219r"></script>
+<script src="src/judge.js?v=20261219r"></script>
+<script src="src/autopilot.js?v=20261219r"></script>
+<script src="src/methods.js?v=20261219r"></script>
+<script src="src/explorer.js?v=20261219r"></script>
+<script src="src/rival.js?v=20261219r"></script>
+<script src="src/crw.js?v=20261219r"></script>
+<script src="src/crwplus.js?v=20261219r"></script>
+<script src="src/entsetup.js?v=20261219r"></script>
+<script src="src/profiles.js?v=20261219r"></script>
+<script src="src/extsrc.js?v=20261219r"></script>
+<script src="src/webm.js?v=20261219r"></script>
+<script src="src/gsc.js?v=20261219r"></script>
+<script src="src/excel.js?v=20261219r"></script>
+<script src="src/seo-engine.js?v=20261219r"></script>
+<script src="src/modes.js?v=20261219r"></script>
+<script src="src/content.js?v=20261219r"></script>
+<script src="src/geno-kb.js?v=20261219r"></script><script src="src/geno-data.js?v=20261219r"></script><script src="src/geno.js?v=20261219r"></script>
+<script src="src/pwa.js?v=20261219r"></script>
+<script src="src/app.js?v=20261219r"></script>
+</body>
+</html>

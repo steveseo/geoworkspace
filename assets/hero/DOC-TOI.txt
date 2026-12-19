@@ -1,0 +1,3 @@
+Bỏ ảnh nền khung chào Tổng quan vào đây, đặt tên 1.jpg, 2.jpg ... 12.jpg (hoặc .webp, .png).
+Mỗi lần mở Tổng quan, ứng dụng chọn ngẫu nhiên một ảnh. Nên dùng ảnh ngang, rộng khoảng 1600px, dưới 400 KB.
+Không có ảnh thì khung chào giữ nền họa tiết.

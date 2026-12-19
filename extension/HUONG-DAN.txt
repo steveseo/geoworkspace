@@ -1,0 +1,51 @@
+TIỆN ÍCH GEO WORKSPACE HELPER (Chrome / Edge) — cài một lần, khoảng 2 phút
+
+Tác dụng: cho ứng dụng đọc trang công khai của website đang kiểm tra (robots.txt, sitemap, HTML) ngay trên máy bạn.
+Không cần Cloudflare, không giới hạn số trang, đọc được cả trang dùng JavaScript (React, Vue…).
+
+CÀI ĐẶT
+1. Mở trang tiện ích: gõ chrome://extensions (Chrome) hoặc edge://extensions (Edge) vào thanh địa chỉ.
+2. Bật "Chế độ dành cho nhà phát triển" (Developer mode), ở góc trên bên phải (Edge: cột bên trái).
+3. Bấm "Tải tiện ích đã giải nén" (Load unpacked), chọn thư mục "extension" nằm trong thư mục ứng dụng.
+4. Bấm "Chi tiết" (Details) của GEO Workspace Helper, bật "Cho phép truy cập URL tệp" (Allow access to file URLs).
+   Bước này cần vì ứng dụng mở bằng file index.html trên máy.
+   Cũng trong trang Chi tiết, mục "Quyền truy cập vào trang web" (Site access): chọn "Trên tất cả các trang web"
+   (On all sites). Nếu để "Khi nhấp chuột" (On click) hoặc "Trên các trang web cụ thể", tiện ích không tải được trang.
+5. Tải lại trang ứng dụng (F5).
+6. KẾT NỐI (bắt buộc từ bản 1.8, làm một lần): đang mở trang ứng dụng, bấm biểu tượng GEO Workspace Helper trên thanh
+   công cụ › bấm "Kết nối với trang này". Trong "Kiểm tra tự động", khung "Nguồn tải trang" hiện "Đã kết nối".
+   Nếu chuyển thư mục ứng dụng sang chỗ khác (hoặc giải nén bản mới vào thư mục khác) thì kết nối lại một lần.
+
+AN TOÀN VÀ QUYỀN
+- Tiện ích xin quyền đọc mọi website vì website cần kiểm tra là do bạn chọn. Nó chỉ tải trang khi ứng dụng yêu cầu,
+  ứng dụng chỉ quét tên miền của dự án (và các link sameAs khi kiểm tra), và tôn trọng robots.txt.
+- Tiện ích không gửi dữ liệu đi đâu khác, không đọc cookie hay mật khẩu (tải trang ở chế độ không kèm cookie).
+- Chế độ "Đọc cả nội dung do JavaScript tạo ra" mở trang trong một tab ẩn rồi đóng lại; trang có thể ghi vào lịch sử duyệt web.
+  Từ bản 1.8, tab này không gửi cookie và không nhận cookie mới: trang được đọc như khách chưa đăng nhập.
+
+BẢO VỆ (bản 1.8)
+- Chỉ trang ứng dụng bạn đã bấm "Kết nối" mới dùng được tiện ích. File HTML lạ tải về hay trang web khác chạy trên máy
+  (localhost) không thể nhờ tiện ích tải trang. Chrome tự ghi địa chỉ trang gửi yêu cầu nên không giả mạo được.
+- Tiện ích từ chối địa chỉ nội bộ: máy này (localhost, 127.x), mạng LAN (192.168.x, 10.x, 172.16–31.x), modem, máy in,
+  tên máy không có dấu chấm, .local… Kiểm tra cả địa chỉ IP thật sau khi tải (chống tên miền công khai trỏ vào mạng nội bộ)
+  và mọi bước chuyển hướng.
+- Ngắt kết nối: mở trang ứng dụng › bấm biểu tượng tiện ích › "Ngắt kết nối".
+- Mã nguồn nằm ngay trong thư mục này (manifest.json, background.js, bridge.js) để bạn hoặc người khác kiểm tra.
+- Gỡ: vào chrome://extensions, bấm "Xóa" ở GEO Workspace Helper.
+
+CHẶN MÃ ĐO LƯỜNG (bản 1.5)
+- Khi đọc JavaScript, tiện ích mở trang trong một cửa sổ riêng và chặn mã đo lường, quảng cáo phổ biến chỉ trong
+  cửa sổ đó, nên không tạo lượt xem ảo. Chrome bạn dùng hằng ngày không bị ảnh hưởng.
+- Chrome sẽ hỏi thêm quyền "chặn nội dung" khi cập nhật lên 1.5: đây là quyền dùng cho việc chặn này.
+
+KIỂM TRA NHANH (bản 1.3)
+- Bấm biểu tượng GEO Workspace Helper trên thanh công cụ (ghim từ biểu tượng mảnh ghép nếu chưa thấy).
+  Bảng trạng thái cho biết: bộ chạy nền, quyền đọc trang web, quyền truy cập URL tệp. Mục nào có dấu ! thì làm
+  theo hướng dẫn ngay dưới mục đó, rồi tải lại trang ứng dụng (F5).
+- Trong trang tiện ích, dòng "trình chạy dịch vụ (Không hoạt động)" khi rảnh là BÌNH THƯỜNG: Chrome tự cho tiện ích
+  nghỉ để tiết kiệm bộ nhớ và tự đánh thức khi ứng dụng cần.
+- Mỗi khi cập nhật hoặc tải lại tiện ích, phải tải lại trang ứng dụng (F5).
+
+GHI CHÚ
+- Chrome có thể hiện cảnh báo về tiện ích ở chế độ nhà phát triển khi khởi động; đây là bình thường với tiện ích tự cài.
+- Phải để trình duyệt mở trong lúc quét.

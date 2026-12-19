@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>GEO Workspace Helper</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--pri:#16845B;--pri-2:#0F6B49;--pri-l:#E8F5EF;--bg:#F6F8F7;--sur:#fff;--ink:#202A25;--mut:#6E7A73;--line:#E3E9E5;--err:#B91C1C;--err-l:#FDECEC;--wait:#9AA3A0}
+@media (prefers-color-scheme:dark){:root{--pri:#45B889;--pri-2:#5CCB9D;--pri-l:#1C3A2D;--bg:#111714;--sur:#19221D;--ink:#E8F0EB;--mut:#A0ADA5;--line:#2D3932;--err:#F28B82;--err-l:#3B1E1C;--wait:#6F7A74}}
+*{box-sizing:border-box}
+body{margin:0;width:360px;font:13px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:center;gap:11px;padding:14px 16px;background:linear-gradient(135deg,#1A9467,#0F6B49);color:#fff}
+header img{width:34px;height:34px;border-radius:9px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+header b{display:block;font-size:14px;letter-spacing:-.01em}
+header small{opacity:.8;font-size:11.5px}
+main{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.state{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--sur);border:1px solid var(--line)}
+.state .dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--wait);box-shadow:0 0 0 4px color-mix(in srgb,var(--wait) 22%,transparent)}
+.state.ok{border-color:color-mix(in srgb,var(--pri) 45%,var(--line));background:var(--pri-l)}
+.state.ok .dot{background:var(--pri);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 25%,transparent)}
+.state.bad{border-color:color-mix(in srgb,var(--err) 45%,var(--line));background:var(--err-l)}
+.state.bad .dot{background:var(--err);box-shadow:0 0 0 4px color-mix(in srgb,var(--err) 25%,transparent)}
+.state b{display:block;font-size:14px}
+.state span{color:var(--mut);font-size:12px}
+.list{background:var(--sur);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:flex;gap:11px;align-items:flex-start;padding:11px 14px}
+.row+.row{border-top:1px solid var(--line)}
+.ic{width:22px;height:22px;border-radius:7px;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;background:var(--wait);margin-top:1px}
+.ok .ic{background:var(--pri)}.bad .ic{background:var(--err)}
+.t{font-weight:600}
+.h{color:var(--mut);font-size:12px;margin-top:1px}
+.h b{color:var(--ink)}
+.acts{display:flex;gap:8px}
+button{flex:1;padding:9px 10px;border-radius:9px;font:600 12.5px/1.2 inherit;cursor:pointer;border:1px solid transparent}
+button.pri{background:var(--pri);color:#fff}
+@media (prefers-color-scheme:dark){button.pri{color:#0E1612}}
+button.pri:hover{background:var(--pri-2)}
+button.sec{background:var(--sur);color:var(--ink);border-color:var(--line)}
+button.sec:hover{border-color:var(--pri)}
+button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.foot{color:var(--mut);font-size:11.5px;text-align:center}
+</style></head>
+<body>
+<header><img src="icons/icon48.png" alt=""><div><b>GEO Workspace Helper</b><small id="ver">Tiện ích tải trang cho GEO Workspace</small></div></header>
+<main>
+<div class="state" id="sum"><span class="dot"></span><div><b id="sum-t">Đang kiểm tra…</b><span id="sum-h">Vui lòng chờ một chút</span></div></div>
+<div class="list">
+<div class="row wait" id="r-sw"><span class="ic">…</span><div><div class="t">Bộ chạy nền</div><div class="h" id="h-sw">Đang kiểm tra…</div></div></div>
+<div class="row wait" id="r-site"><span class="ic">…</span><div><div class="t">Quyền đọc trang web</div><div class="h" id="h-site">Đang kiểm tra…</div></div></div>
+<div class="row wait" id="r-file"><span class="ic">…</span><div><div class="t">Quyền truy cập URL tệp</div><div class="h" id="h-file">Đang kiểm tra…</div></div></div>
+<div class="row wait" id="r-pair"><span class="ic">…</span><div style="flex:1"><div class="t">Kết nối với trang ứng dụng</div><div class="h" id="h-pair">Đang kiểm tra…</div><div class="acts" id="pair-acts" style="margin-top:8px" hidden><button class="pri" id="pair">Kết nối với trang này</button><button class="sec" id="unpair" hidden>Ngắt kết nối</button></div></div></div>
+</div>
+<div class="acts"><button class="pri" id="open">Mở cài đặt tiện ích</button><button class="sec" id="reload">Tải lại tiện ích</button></div>
+<div class="foot">Sửa xong, tải lại trang ứng dụng (F5) nếu vẫn báo chưa thấy tiện ích.</div>
+</main>
+<script src="popup.js"></script>
+</body></html>
