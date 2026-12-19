@@ -969,7 +969,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261219zl");
+        WK = new Worker("src/worker.js?v=20261219zm");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -4501,13 +4501,22 @@
       (usingExt ? "" :
         '<div class="kv2"><div class="fld"><label for="ac-scan">Địa chỉ máy quét</label><input id="ac-scan" value="' + esc(m.scanner_url || "") + '" placeholder="https://geo-scanner.ten-cua-ban.workers.dev" autocomplete="off"' + dis + "></div>" +
         '<div class="fld"><label for="ac-skey">Khóa truy cập (bắt buộc, giống ACCESS_KEY trên Cloudflare)</label><input id="ac-skey" type="password" value="' + esc(m.scanner_key || "") + '" autocomplete="new-password"' + dis + "></div></div>") +
-      (v ? "" : extDiag()) + (v ? "" : '<details class="guide"><summary>Cài tiện ích GEO Workspace Helper (khuyên dùng)</summary><div class="gp"><p>1. Mở trang tiện ích: gõ <b>chrome://extensions</b> (Chrome) hoặc <b>edge://extensions</b> (Edge) vào thanh địa chỉ.<br>2. Bật <b>Chế độ dành cho nhà phát triển</b> (Developer mode).<br>3. Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục <b>extension</b> trong thư mục ứng dụng.<br>4. Bấm <b>Chi tiết</b> của tiện ích GEO Workspace Helper, bật <b>Cho phép truy cập URL tệp</b> (Allow access to file URLs).<br>5. Tải lại trang ứng dụng. Xem thêm extension/HUONG-DAN.txt.</p></div></details>' +
+      (v ? "" : extDiag()) + (v ? "" : extGuide() +
         '<details class="guide"><summary>Hoặc tạo máy quét Cloudflare</summary><div class="gp"><p>1. Đăng ký tại dash.cloudflare.com. 2. “Workers &amp; Pages” › “Create” › “Create Worker”, đặt tên, Deploy. 3. “Edit code”, dán toàn bộ file <b>scanner/worker.js</b>, Deploy. 4. Dán địa chỉ dạng https://ten.tai-khoan.workers.dev vào ô trên. Chi tiết: scanner/HUONG-DAN.txt.</p></div></details>') + "</div>";
   }
+  /* Hướng dẫn cài tiện ích, tự đổi theo nơi mở app: bản web (steveseo.github.io) hay bản file trên máy */
+  function extGuide() {
+    var onFile = location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    var steps = onFile
+      ? "1. Mở <b>chrome://extensions</b> (Chrome) hoặc <b>edge://extensions</b> (Edge).<br>2. Bật <b>Chế độ dành cho nhà phát triển</b> (Developer mode).<br>3. Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục <b>extension</b> trong thư mục ứng dụng.<br>4. Bấm <b>Chi tiết</b>, bật <b>Cho phép truy cập URL tệp</b> (Allow access to file URLs); mục <b>Quyền truy cập trang web</b> chọn <b>Trên tất cả các trang web</b>.<br>5. Tải lại trang (F5) › bấm biểu tượng tiện ích › <b>Kết nối với trang này</b>."
+      : "1. Tải thư mục tiện ích: vào <b>github.com/steveseo/geoworkspace</b> › <b>Code ▸ Download ZIP</b> › giải nén, lấy thư mục <b>extension</b>.<br>2. Mở <b>chrome://extensions</b> (Chrome) hoặc <b>edge://extensions</b> (Edge), bật <b>Chế độ dành cho nhà phát triển</b>.<br>3. Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục <b>extension</b>.<br>4. Bấm <b>Chi tiết</b> › mục <b>Quyền truy cập trang web</b> chọn <b>Trên tất cả các trang web</b> (bản web không cần quyền URL tệp).<br>5. Tải lại trang (F5) › bấm biểu tượng tiện ích › <b>Kết nối với trang này</b>.";
+    return '<details class="guide"><summary>Cài tiện ích GEO Workspace Helper (khuyên dùng)</summary><div class="gp"><p>' + steps + "</p></div></details>";
+  }
   function extDiag() {
-    var proto = location.protocol;
-    if (proto !== "file:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname))
-      return '<div class="note">' + ic("info") + "<span><b>Bản xem nhanh trên claude.ai không dùng được tiện ích.</b> Hãy giải nén file zip và mở <b>index.html</b> trên máy bằng Chrome hoặc Edge.</span></div>";
+    var proto = location.protocol, host = location.hostname;
+    var onFile = proto === "file:" || /^(localhost|127\.0\.0\.1)$/.test(host), onWeb = host === "steveseo.github.io";
+    if (!onFile && !onWeb)
+      return '<div class="note">' + ic("info") + "<span><b>Trang này không dùng được tiện ích.</b> Hãy mở bản web <b>steveseo.github.io/geoworkspace</b> hoặc file <b>index.html</b> trên máy bằng Chrome/Edge, rồi cài tiện ích.</span></div>";
     return '<div class="note" style="display:block">' + ic("info") + " <b>Chưa thấy tiện ích?</b> Bấm biểu tượng <b>GEO Workspace Helper</b> trên thanh công cụ Chrome (hình mảnh ghép nếu chưa ghim) để xem tiện ích đang thiếu quyền gì. Hoặc kiểm tra lần lượt:<ol style=\"margin:6px 0 8px 18px;padding:0\">" +
       "<li>Mở <b>chrome://extensions</b> (Edge: <b>edge://extensions</b>): GEO Workspace Helper phải đang <b>bật</b> và không có nút đỏ “Lỗi”.</li>" +
       "<li>Bấm <b>Chi tiết</b> của tiện ích, bật <b>Cho phép truy cập vào các URL của tệp</b> (Allow access to file URLs).</li>" +
