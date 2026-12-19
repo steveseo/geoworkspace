@@ -2,6 +2,17 @@
 
 Dùng khi ra bản có thay đổi đáng kể. Nội dung lấy từ mục mới nhất của `changelog.json`.
 Bản HTML có logo và nút bấm: `docs/email/mau-email-cap-nhat.html` (bảng + style nội dòng, hiện đúng trên Gmail/Outlook; logo lấy từ link app). Cách gửi bằng Gmail: mở file bằng Chrome → Ctrl+A → Ctrl+C → dán vào khung soạn thư Gmail.
+Các mẫu HTML trong `docs/email/` (nội dung trong mẫu là ví dụ, sửa theo bản thật):
+
+| File | Dùng khi | Bé Geno |
+|---|---|---|
+| mau-email-cap-nhat.html | Bản mới thông thường | Celebration |
+| mau-email-ban-lon.html | Tính năng lớn | Super |
+| mau-email-sua-loi.html | Sửa lỗi, cải thiện | Tech-bot |
+| mau-email-nhac-sao-luu.html | Nhắc sao lưu hằng tháng | Postman |
+
+Ảnh bé: `assets/email/geno-*.png` (PNG vì Outlook không đọc WebP).
+
 Gửi từ genoxspace@gmail.com, tên người gửi **Geno từ GEOXSPACE** (GEOXSPACE là tên app, Geno là trợ lý gửi thư); chữ ký cuối thư: Geno – trợ lý của GEOXSPACE. Gửi nhiều người: dùng **BCC** để không lộ email của nhau.
 
 ---
