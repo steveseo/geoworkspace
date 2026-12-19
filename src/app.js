@@ -969,7 +969,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261219zk");
+        WK = new Worker("src/worker.js?v=20261219zl");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -7126,8 +7126,6 @@
     if (!v) return { ok: false, msg: "Hãy nhập website, ví dụ tenmien.vn" };
     try { var u = new URL(/^https?:\/\//.test(v) ? v : "https://" + v); v = u.hostname.replace(/^www\./, ""); } catch (e) { return { ok: false, msg: "Website chưa đúng dạng, ví dụ tenmien.vn" }; }
     if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(v) && !/^xn--/.test(v)) return { ok: false, msg: "Website chưa đúng dạng, ví dụ tenmien.vn" };
-    /* 10/12/2026: bản test (GEO.hostBlocked chỉ có trong src/edition.js) không cho tạo dự án / thêm tên miền trong danh sách chặn */
-    if (GEO.hostBlocked && GEO.hostBlocked(v)) return { ok: false, msg: "Bản dùng thử không hỗ trợ website này." };
     return { ok: true, value: v };
   }
   function makeReal(p, acts) {

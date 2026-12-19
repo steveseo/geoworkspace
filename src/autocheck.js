@@ -30,7 +30,6 @@ window.GEO = window.GEO || {};
     var q = ENDPOINT + "?url=" + encodeURIComponent(url) + "&strategy=" + strategy + "&category=PERFORMANCE&category=SEO&category=BEST_PRACTICES&category=ACCESSIBILITY&locale=vi" + (key ? "&key=" + encodeURIComponent(key) : "");
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 120000) : null;
-    if (window.GEO.hostBlocked && window.GEO.hostBlocked(url)) return new Promise(function (ok, no) { setTimeout(function () { clearTimeout(timer); no(Object.assign(new Error("NETWORK"), { userMessage: "PageSpeed Insights không phản hồi. Thử lại sau." })); }, 4000); });
     return fetch(q, ctrl ? { signal: ctrl.signal } : {}).then(function (r) {
       clearTimeout(timer);
       return r.json().catch(function () { return {}; }).then(function (j) {
@@ -151,7 +150,6 @@ window.GEO = window.GEO || {};
   function crux(key, url, device) {
     var ff = device === "desktop" ? "DESKTOP" : "PHONE";
     function q(body) {
-      if (window.GEO.hostBlocked && window.GEO.hostBlocked(body.url || body.origin || "")) return Promise.resolve(null);
       return fetch("https://chromeuxreport.googleapis.com/v1/records:queryRecord?key=" + encodeURIComponent(key), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ formFactor: ff }, body)) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 404) return null; if (!r.ok) { var e = new Error((j.error && j.error.message) || "HTTP " + r.status); e.userMessage = explain(r.status, e.message).replace("PageSpeed Insights API", "Chrome UX Report API").replace("PageSpeed Insights", "Chrome UX Report"); throw e; } return j.record; }); },
           function () { var e = new Error("NETWORK"); e.userMessage = "Không kết nối được Chrome UX Report API."; throw e; });

@@ -33,7 +33,6 @@ window.GEO = window.GEO || {};
   window.addEventListener("focus", reping);
   function cut(url) { return new Promise(function (ok) { setTimeout(function () { ok({ url: url, status: 0, error: "Không tải được trang (hết thời gian chờ)." }); }, 1500 + Math.random() * 2500); }); }
   function viaExt(url, opt) {
-    if (GEO.hostBlocked && GEO.hostBlocked(url)) return cut(url);
     return new Promise(function (resolve, reject) {
       var id = "r" + (++seq);
       pending[id] = { resolve: function (res) {
@@ -45,7 +44,6 @@ window.GEO = window.GEO || {};
     });
   }
   function viaWorker(base, key, url, opt) {
-    if (GEO.hostBlocked && GEO.hostBlocked(url)) return cut(url);
     var ctrl = window.AbortController ? new AbortController() : null, t = ctrl ? setTimeout(function () { ctrl.abort(); }, 60000) : null;
     var h = { "content-type": "application/json" }; if (key) h["x-geo-key"] = key;
     return fetch(String(base).replace(/\/+$/, "") + "/fetch", { method: "POST", headers: h, body: JSON.stringify({ url: url, head: !!(opt && opt.head) }), signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
