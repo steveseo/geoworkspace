@@ -969,7 +969,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261219zn");
+        WK = new Worker("src/worker.js?v=20261219zo");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -4610,9 +4610,12 @@
         '<textarea id="ac-sm" rows="2" autocomplete="off" placeholder="https://tenmien.vn/duong-dan/sitemap.xml" style="width:100%;margin-top:6px"' + (run ? " disabled" : "") + ">" + esc((REAL.meta || {}).sitemap_extra || "") + "</textarea>" +
         '<div class="xs muted">Chỉ cần khi website không khai sitemap trong robots.txt và không đặt ở /sitemap.xml. Mỗi dòng một địa chỉ. Máy vẫn đọc robots.txt như thường.</div></details>' +
       srcForm(run, true) + depthPicker(run) +
-      '<div class="kv3"><div class="fld"><label for="cr-mode">Phạm vi</label><select id="cr-mode"' + (run ? " disabled" : "") + ">" + opt([["full", "Toàn bộ"], ["quick", "Nhanh"], ["group", "Theo nhóm trang"]], AC.crMode || "full") + "</select></div>" +
-      '<div class="fld"><label for="cr-limit">Tối đa (Nhanh)</label><input id="cr-limit" type="number" min="10" step="10" value="' + (AC.crLimit || 500) + '"' + (run ? " disabled" : "") + "></div>" +
-      '<div class="fld"><label for="cr-per">Trang mỗi nhóm</label><input id="cr-per" type="number" min="5" step="5" value="' + (AC.crPer || 30) + '"' + (run ? " disabled" : "") + "></div></div>" +
+      '<div class="kv2"><div class="fld"><label for="cr-mode">Phạm vi</label><select id="cr-mode"' + (run ? " disabled" : "") + ">" + opt([["full", "Toàn bộ"], ["quick", "Nhanh"], ["group", "Theo nhóm trang"]], AC.crMode || "full") + "</select></div>" +
+      ((AC.crMode || "full") === "quick"
+        ? '<div class="fld"><label for="cr-limit">Tối đa (số trang)</label><input id="cr-limit" type="number" min="10" step="10" value="' + (AC.crLimit || 500) + '"' + (run ? " disabled" : "") + "></div>"
+        : (AC.crMode || "full") === "group"
+        ? '<div class="fld"><label for="cr-per">Trang mỗi nhóm</label><input id="cr-per" type="number" min="5" step="5" value="' + (AC.crPer || 30) + '"' + (run ? " disabled" : "") + "></div>"
+        : '<div class="fld"><label>Số lượng</label><div class="xs muted" style="padding-top:8px">Lấy toàn bộ trang, không giới hạn số lượng.</div></div>') + "</div>" +
       '<p class="xs muted" style="margin:0 0 10px">Tốc độ quét chọn ở thẻ “Kiểm tra tự động (CRW-01 → 07)”, nhóm Crawlability.</p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (run ? '<button class="btn" type="button" data-crpause>Tạm dừng</button>' : '<button class="btn pri" type="button" data-crstart>Bắt đầu quét mới</button>' + (c && c.status === "paused" ? '<button class="btn" type="button" data-crresume>Tiếp tục quét</button>' : "")) +
       (c && c.done && !run ? '<button class="btn" type="button" data-cragg>Tổng hợp gợi ý</button>' : c && c.done && run ? '<button class="btn" type="button" data-cragg="partial">Xem gợi ý tạm</button>' : "") + "</div>" +
@@ -4625,7 +4628,11 @@
     AC.crPace = ($("crw-pace") || {}).value || (REAL.meta || {}).crawl_pace || "balanced"; /* 12/12/2026: tốc độ chỉ chọn ở thẻ quét */
     try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
     var dpk = document.querySelector('input[name="cr-depth"]:checked'); if (dpk) AC.crDepth = dpk.value;
-    AC.url = url; AC.crMode = $("cr-mode").value; AC.crLimit = Math.max(10, +$("cr-limit").value || 500); AC.crPer = Math.max(5, +$("cr-per").value || 30); AC.items = null; AC.error = "";
+    AC.url = url; AC.crMode = $("cr-mode").value;
+    var _lim = $("cr-limit"), _per = $("cr-per");
+    if (_lim) AC.crLimit = Math.max(10, +_lim.value || 500); else if (!AC.crLimit) AC.crLimit = 500;
+    if (_per) AC.crPer = Math.max(5, +_per.value || 30); else if (!AC.crPer) AC.crPer = 30;
+    AC.items = null; AC.error = "";
     var c = GEO.Crawler.state();
     /* 11/12/2026: phạm vi Toàn bộ → lần quét gộp (CRW + toàn site); phạm vi lấy mẫu giữ như cũ */
     if (AC.crMode === "full") { saveSrcFields().then(function () { closeDrawer(); runCRW(false, AC.crDepth); }); return; }
@@ -8069,6 +8076,7 @@
       if (el.dataset && el.dataset.wz && WZ) { var pth2 = el.dataset.wz; wzSet(pth2, pth2 === "multi" ? el.value === "true" : el.value); if (el.tagName === "SELECT" && (pth2 === "multi" || pth2 === "org.kind")) { if (pth2 === "multi" && WZ.multi && !WZ.branches.length) WZ.branches.push(newBranch()); openSetup(); } return; }
       if (el.dataset && el.dataset.wzck && WZ) { wzSet(el.dataset.wzck, el.checked); openSetup(); return; }
       if (id === "src-prov") { saveSrcFields().then(openAutoCheck); return; }
+      if (id === "cr-mode") { var _cl = $("cr-limit"), _cp = $("cr-per"); if (_cl) AC.crLimit = Math.max(10, +_cl.value || 500); if (_cp) AC.crPer = Math.max(5, +_cp.value || 30); AC.crMode = el.value; openAutoCheck(); return; }
       if (el.name === "cr-depth") { AC.crDepth = el.value; document.querySelectorAll("label.depthopt").forEach(function (l) { l.classList.toggle("on", !!l.querySelector("input:checked")); }); return; }
       if (id === "crw-auto") { var dv = +el.value; R.setMeta("crw_auto_days", dv).then(function () { REAL.meta.crw_auto_days = dv; toast(dv ? "Sẽ tự kiểm tra lại khi lần chạy trước cũ hơn " + dv + " ngày" : "Đã tắt tự kiểm tra lại"); }); return; }
       if (id === "crw-js") { if (el.checked) { el.checked = false; openJsConsent(); } else R.setMeta("crw_js_enabled", null).then(function () { REAL.meta.crw_js_enabled = null; toast("Đã tắt đọc JavaScript"); }); return; }
