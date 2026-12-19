@@ -962,7 +962,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261219r");
+        WK = new Worker("src/worker.js?v=20261219s");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -1275,6 +1275,29 @@
         toast("Đã nhập: " + r.got.map(function (k) { return L[k] || k; }).join(", ") + (r.errs.length ? " (lỗi: " + r.errs.join("; ") + ")" : ""));
         rerender();
       });
+  }
+  /* 19/12/2026: Có gì mới (docs/PWA-TU-CAP-NHAT.md). list = các bản cần hiện; null = xem lại tất cả */
+  function loadChangelog() { return fetch("changelog.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); }
+  function whatsNew(list) {
+    (list ? Promise.resolve(list) : loadChangelog()).then(function (L) {
+      var K = { "Mới": "tx-pass", "Cải thiện": "wnk-i", "Sửa lỗi": "tx-warn" };
+      var body = L.length ? L.map(function (e) {
+        return '<div class="wnv"><div class="wnd">Phiên bản ' + esc(e.date || e.v) + '</div>' + (e.items || []).map(function (x) {
+          return '<div class="wni"><span class="wnk ' + (K[x.k] || "muted") + '">' + esc(x.k) + '</span><span>' + esc(x.t) + "</span></div>";
+        }).join("") + "</div>";
+      }).join("") : '<p class="muted">Chưa đủ dữ liệu: không đọc được danh sách thay đổi.</p>';
+      drawer('<div class="crumb">Cài đặt</div><h2 id="dtitle">Có gì mới</h2><p class="muted xs" style="margin:-6px 0 14px">Những thay đổi trong các lần cập nhật gần đây. Dữ liệu của bạn được giữ nguyên.</p>' + body +
+        '<div class="row gap mt"><button class="btn pri" type="button" data-close>Đã hiểu</button></div>');
+    });
+  }
+  function whatsNewBoot() {
+    var cur = GEO.Pwa && GEO.Pwa.verOf(document.documentElement.outerHTML), seen = pref("seenver");
+    if (!cur || seen === cur) return;
+    loadChangelog().then(function (L) {
+      var show = GEO.Pwa.unseen(L, seen);
+      pref("seenver", cur);
+      if (show.length) whatsNew(show);
+    });
   }
   /* 05/12/2026: kéo số liệu trực tiếp từ Search Console API (chỉ đọc). Client ID lưu trên máy này, không vào file sao lưu. */
   var gscSites = null, gscBusy = "", gscErr = "";
@@ -7452,6 +7475,8 @@
       pref("theme", dark ? "light" : "dark"); applyThemeIcon(); GEO.Theme.apply(); toast(dark ? "Đã chuyển sang giao diện sáng" : "Đã chuyển sang giao diện tối");
     };
     $("customize").onclick = function () { $("app").classList.remove("mopen"); openThemePanel(); };
+    $("newsbtn").onclick = function () { $("app").classList.remove("mopen"); whatsNew(null); };
+    whatsNewBoot();
     GEO.Theme.apply(); GEO.Theme.loadImage();
     $("collapse").onclick = function () { $("app").classList.toggle("collapsed"); pref("collapsed", $("app").classList.contains("collapsed") ? "1" : "0"); };
     $("menu").onclick = function () { $("app").classList.toggle("mopen"); };

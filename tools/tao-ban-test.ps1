@@ -21,7 +21,7 @@ if (-not $MotFile -and -not $MatKhau) {
   if (Test-Path $dist) { Get-ChildItem $dist | Remove-Item -Recurse -Force }
   $pkg = Join-Path $dist 'geo-workspace-mvp'
   New-Item -ItemType Directory -Force $pkg | Out-Null
-  foreach ($x in 'index.html', 'manifest.json', 'sw.js', 'README.txt', 'assets', 'src', 'extension', 'scanner') { Copy-Item -Recurse (Join-Path $root $x) $pkg }
+  foreach ($x in 'index.html', 'manifest.json', 'sw.js', 'changelog.json', 'README.txt', 'assets', 'src', 'extension', 'scanner') { Copy-Item -Recurse (Join-Path $root $x) $pkg }
   Remove-Item (Join-Path $pkg 'src\gsc.js')
   Copy-Item (Join-Path $root 'tools\edition-test.js') (Join-Path $pkg 'src\edition.js')
   $ix = Join-Path $pkg 'index.html'

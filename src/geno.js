@@ -21,6 +21,7 @@
     if (st.idleSince && now - st.idleSince >= IDLE) return "sleepy";
     return POSES[st.cur] ? st.cur : "original";
   }
+  function touch(st, now, onGeno) { now = now || Date.now(); if (!onGeno && st.idleSince && now - st.idleSince >= IDLE) return false; st.idleSince = now; return true; }
   function greet(h) { return h < 11 ? "Chào buổi sáng!" : h < 14 ? "Chào buổi trưa!" : h < 18 ? "Chào buổi chiều!" : "Chào buổi tối!"; }
   function tips(f) {
     f = f || {}; var out = [];
@@ -31,7 +32,7 @@
     return out.slice(0, 3);
   }
   function canNudge(n, last, now) { return (n || 0) < 3 && (!last || (now || Date.now()) - last >= 90000); }
-  function src(p) { return "assets/geno/" + (POSES[p] || POSES.original) + ".webp?v=11"; }
+  function src(p) { return "assets/geno/" + (POSES[p] || POSES.original) + ".webp?v=12"; }
 
   /* ---------- Khung chat: việc đang xử lý (docs/TRO-LY-GENO.md) ---------- */
   function jobsApply(list, a, now) {
@@ -190,7 +191,7 @@
     var pos = store("pos"); if (pos) place(pos.x, pos.y);
     if (store("min")) el.classList.add("min");
     drag(); setInterval(refresh, 15000); setInterval(useTick, 60000); setInterval(winTick, 15000);
-    ["pointerdown", "keydown", "wheel"].forEach(function (t) { document.addEventListener(t, function () { var was = pose(area, st) === "sleepy"; st.idleSince = Date.now(); if (was) refresh(); }, { passive: true }); });
+    ["pointerdown", "keydown", "wheel"].forEach(function (t) { document.addEventListener(t, function () { touch(st, Date.now(), false); }, { passive: true }); });
     bub.addEventListener("click", function (e) {
       var b = e.target.closest("[data-ggo],[data-gmin],[data-gx],[data-gjobs]"); if (!b) return;
       if (b.hasAttribute("data-ggo")) { location.hash = b.dataset.ggo; hide(); }
@@ -207,6 +208,7 @@
       if (!down) return; down = false;
       if (moved) { el.classList.remove("drag"); var r = el.getBoundingClientRect(); store("pos", { x: r.left, y: r.top }); anim("wobble"); if (chat && !chat.hidden) placeChat(); return; }
       if (el.classList.contains("min")) { el.classList.remove("min"); store("min", false); anim("pop"); return; }
+      if (cur === "sleepy" && pose(area, st) === "sleepy" && !(st.ev && st.ev.until > Date.now())) { touch(st, Date.now(), true); refresh(); show("<p>Mình dậy rồi! 😊</p>", 3000); return; }
       if (chat && !chat.hidden) closeChat(); else open();
     });
   }
@@ -346,7 +348,7 @@
   }
   var API = {
     ON: function () { return ON; }, readOn: readOn,
-    setOn: function (v) { ON = !!v; try { localStorage.setItem("geno-on", JSON.stringify(ON)); } catch (e) { /* bỏ qua */ } if (area0 !== null) API.update(area0, facts0); }, POSES: POSES, RAND: RAND, nextPick: nextPick, pose: pose, greet: greet, tips: tips, canNudge: canNudge, src: src, dueList: dueList, brief: brief, taskFrom: taskFrom, ACT: ACT, CARE: CARE, careLine: careLine, careOf: careOf, holiday: holiday, setAdd: function (fn) { ADD = fn; },
+    setOn: function (v) { ON = !!v; try { localStorage.setItem("geno-on", JSON.stringify(ON)); } catch (e) { /* bỏ qua */ } if (area0 !== null) API.update(area0, facts0); }, POSES: POSES, RAND: RAND, nextPick: nextPick, pose: pose, greet: greet, tips: tips, canNudge: canNudge, src: src, dueList: dueList, brief: brief, taskFrom: taskFrom, ACT: ACT, CARE: CARE, careLine: careLine, careOf: careOf, touch: touch, holiday: holiday, setAdd: function (fn) { ADD = fn; },
     /* app gọi sau mỗi lần vẽ trang */
     update: function (a, f) {
       area0 = a; facts0 = f; if (!ON) { if (el) { el.hidden = true; hide(); closeChat(); } return; } mount(); if (!el) return; el.hidden = false; if (!st.cur || (greeted && a !== area)) { if (greeted) hide(); var r = nextPick(store("bag"), store("last")); st.cur = r.pose; store("bag", r.bag); store("last", r.pose); } area = a || "overview"; facts = f || {}; if (f && f.pid && f.pid !== pid) { pid = f.pid; msgs = null; alertFor(pid); } draw(); var T = tips(facts); st.calm = T[0].mood === "calm"; refresh();

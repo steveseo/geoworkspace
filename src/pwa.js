@@ -5,7 +5,14 @@ window.GEO = window.GEO || {};
   "use strict";
   function verOf(html) { var m = /src\/app\.js\?v=([\w.-]+)/.exec(String(html || "")); return m ? m[1] : null; }
   function isNewer(cur, got) { return !!(cur && got && cur !== got); }
-  GEO.Pwa = { verOf: verOf, isNewer: isNewer };
+  /* Có gì mới: list mới nhất ở đầu; seen rỗng (người mới) → không hiện */
+  function unseen(list, seen) {
+    if (!seen || !Array.isArray(list) || !list.length) return [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) { if (list[i].v === seen) return out; out.push(list[i]); }
+    return list.slice(0, 1);
+  }
+  GEO.Pwa = { verOf: verOf, isNewer: isNewer, unseen: unseen };
 
   if (!document.querySelector('meta[name="geo-workspace"]') || !/^https?:$/.test(location.protocol)) return;
   /* Đọc số phiên bản lúc kiểm tra: khi pwa.js chạy, thẻ app.js phía sau chưa được đọc */

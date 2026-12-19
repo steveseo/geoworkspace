@@ -17,6 +17,14 @@ Người dùng chọn cách A: đưa app lên web (GitHub Pages / Cloudflare Pag
 - Dữ liệu (localStorage, IndexedDB) và API key vẫn chỉ ở máy người dùng; cập nhật không xóa dữ liệu.
 - Dữ liệu nằm theo tên miền: dữ liệu ở `localhost` không tự sang tên miền mới → dùng Sao lưu / Khôi phục để chuyển.
 
+## Có gì mới (19/12/2026)
+- `changelog.json` (thư mục gốc): mảng, bản mới nhất ở đầu: `{ "v": "<số phiên bản>", "date": "dd/mm/yyyy", "items": [{ "k": "Mới" | "Cải thiện" | "Sửa lỗi", "t": "lời thường" }] }`.
+- Mỗi lần ra bản: thêm một mục vào đầu file, `v` = số `?v=` mới.
+- `GEO.Pwa.unseen(list, seen)`: các bản mới hơn bản đã xem (dừng khi gặp `seen`); `seen` không có trong danh sách → chỉ bản mới nhất; `seen` rỗng (người mới) → không hiện, chỉ ghi nhận.
+- Sau khi tải lại: nếu có bản chưa xem → hiện khung "Có gì mới" một lần (ngăn bên phải, nút Đã hiểu); ghi `geo-ui-seenver`.
+- Xem lại: Cài đặt → Có gì mới (mọi bản, mới nhất ở trên).
+- Nhãn loại chỉ là chữ màu, không viền/nền.
+
 ## Đã đưa lên (19/12/2026)
 - Kho công khai `steveseo/geoworkspace`, nhánh `main`, GitHub Pages: https://steveseo.github.io/geoworkspace/
 - `.gitignore` loại: `.claude`, `dist-test`, `tham-khao-app`, `mau-thu`, `HANDOFF.md`, `CLAUDE.md`, `PLAN-DESIGN.md`, file .bat, zip.

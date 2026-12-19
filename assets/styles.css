@@ -1,4 +1,4 @@
-/* GEO Intelligence Workspace — Design system
+﻿/* GEO Intelligence Workspace — Design system
    Màu, chữ, khoảng cách đều là biến: đổi ở đây là cả ứng dụng đổi theo. */
 :root{
   --primary:#16845B;--primary-strong:#0F6B49;--primary-light:#E8F5EF;--on-primary:#FFFFFF;
@@ -4341,3 +4341,8 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 
 /* Thanh báo bản mới (PWA) */
 .updbar{position:fixed;right:24px;bottom:24px;z-index:70;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:0 6px 24px rgba(15,23,42,.12);font-size:var(--fs-sm)}
+/* Có gì mới */
+.wnv{padding:12px 0;border-top:1px solid var(--line)}.wnv:first-of-type{border-top:0;padding-top:0}
+.wnd{font-weight:600;font-size:14px;margin-bottom:8px}
+.wni{display:grid;grid-template-columns:72px 1fr;gap:10px;font-size:13px;line-height:1.5;padding:3px 0}
+.wnk{font-weight:500}.wnk-i{color:var(--neutral)}

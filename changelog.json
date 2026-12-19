@@ -1,0 +1,12 @@
+[
+  {
+    "v": "20261219s",
+    "date": "19/12/2026",
+    "items": [
+      { "k": "Mới", "t": "Cài GEO Workspace như một ứng dụng trên máy tính (biểu tượng Cài đặt trên thanh địa chỉ Chrome)." },
+      { "k": "Mới", "t": "Tự báo khi có phiên bản mới: bấm Tải lại là xong, dữ liệu giữ nguyên." },
+      { "k": "Mới", "t": "Khung Có gì mới sau mỗi lần cập nhật; xem lại ở Cài đặt → Có gì mới." },
+      { "k": "Cải thiện", "t": "Ứng dụng có địa chỉ cố định trên mạng, dùng được ở mọi máy." }
+    ]
+  }
+]

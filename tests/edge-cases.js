@@ -934,6 +934,12 @@
   t("PWA", "Không có app.js?v= → null (không báo bản mới)", null, function () { return GEO.Pwa.verOf("<html></html>"); });
   t("PWA", "Bản mới khác bản đang chạy → báo; giống hoặc thiếu → không", [true, false, false], function () { var P = GEO.Pwa; return [P.isNewer("a", "b"), P.isNewer("a", "a"), P.isNewer("a", null)]; });
 
+  var CL = [{ v: "c" }, { v: "b" }, { v: "a" }];
+  t("PWA", "Có gì mới: đã xem bản a → hiện c, b", ["c", "b"], function () { return GEO.Pwa.unseen(CL, "a").map(function (e) { return e.v; }); });
+  t("PWA", "Có gì mới: đã xem bản mới nhất → không hiện", 0, function () { return GEO.Pwa.unseen(CL, "c").length; });
+  t("PWA", "Có gì mới: bản đã xem không có trong danh sách → chỉ bản mới nhất", ["c"], function () { return GEO.Pwa.unseen(CL, "zz").map(function (e) { return e.v; }); });
+  t("PWA", "Có gì mới: người mới (chưa xem bản nào) → không hiện", 0, function () { return GEO.Pwa.unseen(CL, null).length; });
+
   C.forEach(function (c, i) {
     var act, pass;
     try { act = c[3](); pass = JSON.stringify(act) === JSON.stringify(c[2]); } catch (e) { act = "LỖI: " + e.message; pass = false; }

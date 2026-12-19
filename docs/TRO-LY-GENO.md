@@ -20,7 +20,7 @@ Không còn bảng bé theo trang. Mọi trang dùng chung túi 47 bé (trừ Sl
 ## Ưu tiên tư thế (`pose(area, st, now)`)
 1. Đang chạy việc (`st.busy`): Tech-bot.
 2. Sự kiện còn hiệu lực: good → Celebration, done → Super, bad → Original kèm lắc buồn.
-3. Không thao tác ≥ 3 phút: Sleepy.
+3. Không thao tác ≥ 3 phút: Sleepy. Đã ngủ thì thao tác khác trong app (bấm, gõ, cuộn) không đánh thức; chỉ bấm vào Geno mới thức (đổi bé, nói "Mình dậy rồi!", không mở khung chat ở lần bấm đó). Ảnh 07-sleepy không có chữ zzz; chữ z bay là hiệu ứng CSS.
 4. Còn lại: bé ngẫu nhiên đang có (`st.cur`, lấy từ túi khi đổi trang).
 ## Lời nhắc (`tips(facts)`)
 Lấy từ dữ liệu đang có, theo thứ tự: link bị gỡ (→ Backlinks, mood bad) · bài quá hạn (→ Bảng bài viết, bad) · việc cần làm (→ Action Plan) · không có gì gấp (cozy). Tối đa 3 mục.
