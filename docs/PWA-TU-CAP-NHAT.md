@@ -18,7 +18,7 @@ Người dùng chọn cách A: đưa app lên web (GitHub Pages / Cloudflare Pag
 - Dữ liệu nằm theo tên miền: dữ liệu ở `localhost` không tự sang tên miền mới → dùng Sao lưu / Khôi phục để chuyển.
 
 ## Đã đưa lên (19/12/2026)
-- Kho công khai `stevesieuviet/geo-workspace`, nhánh `main`, GitHub Pages: https://stevesieuviet.github.io/geo-workspace/
+- Kho công khai `stevesieuviet/geoworkspace`, nhánh `main`, GitHub Pages: https://stevesieuviet.github.io/geoworkspace/
 - `.gitignore` loại: `.claude`, `dist-test`, `tham-khao-app`, `mau-thu`, `HANDOFF.md`, `CLAUDE.md`, `PLAN-DESIGN.md`, file .bat, zip.
 - Ra bản mới: đổi phiên bản 3 chỗ → `git add -A` → `git commit` → `git push`. Khoảng 1 phút sau, app đang mở báo "Có phiên bản mới".
 
