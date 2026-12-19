@@ -1,15 +1,36 @@
-/* Service worker GEO Workspace (docs/PWA-TU-CAP-NHAT.md).
-   Chỉ GET cùng tên miền: lấy mạng trước (luôn có bản mới nhất), lưu bản sao để mở khi mất mạng. */
-var CACHE = "geo-app-1";
+/* Service worker GEO Workspace (docs/PWA-TU-CAP-NHAT.md, mục "Tốc độ mở app").
+   Chỉ GET cùng tên miền.
+   - Địa chỉ có ?v= (đã đánh số phiên bản): lấy từ máy trước, chưa có mới tải mạng.
+   - Còn lại (index.html, changelog.json…): lấy mạng trước, mất mạng dùng bản lưu. */
+var CACHE = "geo-app-2";
 self.addEventListener("install", function () { self.skipWaiting(); });
-self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+function save(r, res) {
+  if (!res.ok || res.type !== "basic") return;
+  var c = res.clone(), u = new URL(r.url);
+  caches.open(CACHE).then(function (k) {
+    if (!u.searchParams.has("v")) return k.put(r, c);
+    /* Xóa bản cũ cùng file (khác ?v=) rồi lưu bản mới */
+    return k.keys().then(function (ks) {
+      return Promise.all(ks.filter(function (q) { var x = new URL(q.url); return x.pathname === u.pathname && x.search !== u.search; })
+        .map(function (q) { return k.delete(q); }));
+    }).then(function () { return k.put(r, c); });
+  });
+}
 self.addEventListener("fetch", function (e) {
-  var r = e.request;
-  if (r.method !== "GET" || new URL(r.url).origin !== self.location.origin) return;
-  e.respondWith(fetch(r).then(function (res) {
-    if (res.ok && res.type === "basic") { var c = res.clone(); caches.open(CACHE).then(function (k) { k.put(r, c); }); }
-    return res;
-  }).catch(function () {
+  var r = e.request, u = new URL(r.url);
+  if (r.method !== "GET" || u.origin !== self.location.origin) return;
+  if (u.searchParams.has("v")) {
+    e.respondWith(caches.match(r).then(function (m) {
+      return m || fetch(r).then(function (res) { save(r, res); return res; });
+    }));
+    return;
+  }
+  e.respondWith(fetch(r).then(function (res) { save(r, res); return res; }).catch(function () {
     return caches.match(r).then(function (m) { return m || (r.mode === "navigate" ? caches.match("index.html") : Response.error()); });
   }));
 });

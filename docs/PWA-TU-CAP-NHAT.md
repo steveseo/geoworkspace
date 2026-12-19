@@ -34,6 +34,14 @@ Người dùng chọn cách A: đưa app lên web (GitHub Pages / Cloudflare Pag
 - `GEO.Pwa.sortItems(items)`: sắp theo thứ tự loại trên, giữ thứ tự gốc trong cùng loại; loại lạ xếp cuối.
 - Thanh báo bản mới: Geno nhỏ · "Phiên bản GXSx.xx" (đọc từ changelog mới tải; chưa đọc được thì bỏ dòng này) · "GEOXSPACE có bản cập nhật mới!" · nút Xem thay đổi (mở khung với bản mới) · Tải lại · nút × đóng.
 
+## Tốc độ mở app (19/12/2026)
+- Đo trên web thật: 42 file `src/*.js` tải lần lượt (~0,3 giây/file) → ~14,6 giây mới hiện trang.
+- Mọi thẻ `<script src="src/...">` trong `index.html` có `defer`: tải song song, vẫn chạy đúng thứ tự, chạy xong trước `DOMContentLoaded` (app.js khởi động ở sự kiện này). Thêm script mới cũng phải có `defer`.
+- `sw.js` (cache `geo-app-2`, xóa cache cũ khi kích hoạt):
+  - Địa chỉ có `?v=` (code, CSS, ảnh có số phiên bản) → lấy từ máy trước; chưa có mới tải mạng rồi lưu. Lưu bản mới thì xóa bản cùng file khác `?v=`.
+  - Còn lại (`index.html`, `changelog.json`, `manifest.json`, ảnh không số) → lấy mạng trước, mất mạng dùng bản lưu (như cũ).
+  - Vì đổi phiên bản là đổi `?v=` trong `index.html` (lấy mạng trước), bản mới vẫn về ngay; không cần xóa cache tay.
+
 ## Đã đưa lên (19/12/2026)
 - Kho công khai `steveseo/geoworkspace`, nhánh `main`, GitHub Pages: https://steveseo.github.io/geoworkspace/
 - `.gitignore` loại: `.claude`, `dist-test`, `tham-khao-app`, `mau-thu`, `HANDOFF.md`, `CLAUDE.md`, `PLAN-DESIGN.md`, file .bat, zip.
