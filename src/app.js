@@ -969,7 +969,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261219zf");
+        WK = new Worker("src/worker.js?v=20261219zk");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -2484,6 +2484,9 @@
     var key = st.to + "|" + st.at + "|" + Object.keys(st.kw).length + "|" + (KWR && KWR.stamp || "");
     if (!KWT || KWT.key !== key) { KWT = kwTrendCalc(st); KWT.key = key; }
     var T = KWT, cm = +T.today.slice(5, 7), hid = m0.kw_trend_hide || [], dec = m0.kw_trend_dec || {};
+    /* 19/12/2026: cache HTML thẻ Xu hướng — khi chỉ thao tác ở bảng cụm (không đổi gì ở thẻ) thì tái dùng, khỏi dựng lại 15 dòng × 12 ô (giảm đơ) */
+    var _ck = [key, kwtQ, kwtF, kwtOpen, kwtShowHid ? 1 : 0, webmMore.kwt || 0, T.today, ro ? 1 : 0, site ? 1 : 0, GEO.GSC.ready("gsc") ? 1 : 0, TRD.busy ? 1 : 0, TRD.done, TRD.all || 0, TRD.err ? 1 : 0, hid.join(","), hstr(JSON.stringify(dec))].join("~");
+    if (kwTrend._c && kwTrend._c.k === _ck) return kwTrend._c.h;
     var TRN = { up: '<span class="tx-pass">Tăng</span>', down: '<span class="tx-fail">Giảm</span>', flat: "Ổn định", na: '<span class="muted">Chưa đủ dữ liệu</span>' };
     var trTxt = function (ev) { return TRN[ev.trend] + (ev.trend !== "na" && ev.cause === "rank" ? ' <span class="xs muted">do thứ hạng</span>' : ""); };
     var dd = function (iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7); };
@@ -2531,7 +2534,9 @@
       "</tbody></table></div>" + PG.html + '<p class="xs muted">Số trong ô: mức quan tâm theo tháng, tháng cao nhất của nhóm = 100. <b class="tx-pass">Xanh</b>: cao điểm, <span class="tx-fail">đỏ</span>: thấp điểm. * tháng đang diễn ra, chưa đủ tháng. Bấm tên nhóm để xem từng từ khóa.</p>';
     var rise = '<h3 class="mt">Đang lên</h3>' + (T.rise.length ? '<div class="tbl"><table><thead><tr><th>Từ khóa</th><th class="num">Hiển thị 4 tuần</th><th class="num">So 4 tuần trước</th></tr></thead><tbody>' +
       T.rise.map(function (x) { return "<tr><td>" + esc(x.q) + '</td><td class="num">' + fmtN(x.a) + '</td><td class="num tx-pass">+' + Math.round(x.chg * 100) + "%</td></tr>"; }).join("") + "</tbody></table></div>" : '<p class="xs muted">Chưa có từ khóa nào đang lên.</p>');
-    return hd + sum + prepH + cal + rise + "</div>";
+    var _h = hd + sum + prepH + cal + rise + "</div>";
+    kwTrend._c = { k: _ck, h: _h };
+    return _h;
   }
   function kwtIssue(arg) {
     var p = arg.split("|"), name = p[0], peak = p[1], g = KWT && KWT.groups.filter(function (x) { return x.name === name; })[0]; if (!g) return;
@@ -3325,7 +3330,7 @@
     });
   }
   function valList(title, cls, items) {
-    return '<details class="vgroup ' + cls + '"' + (items.length && cls !== "vmiss" ? " open" : "") + "><summary><b>" + items.length + "</b> " + title + "</summary>" +
+    return '<details class="vgroup ' + cls + '"' + (items.length && cls === "vfix" ? " open" : "") + "><summary><b>" + items.length + "</b> " + title + "</summary>" +
       (items.length ? '<ul class="list">' + items.slice(0, 60).map(function (x) {
         var g = x.go, attr = !g ? "" : g.crit ? ' data-gocrit="' + esc(g.crit) + '"' : g.ent ? ' data-goent="' + g.ent + '"' : g.issue ? ' data-openissue="' + g.issue + '"' : g.area ? ' data-go="' + g.area + '"' : "";
         return "<li><span style=\"flex:1\">" + esc(x.text) + "</span>" + (attr ? '<button class="btn sm" type="button"' + attr + ">Xem</button>" : "") + "</li>";
@@ -6992,7 +6997,7 @@
     /* 15/12/2026: gộp về một không gian — không còn công tắc, menu đủ mục (docs/DESIGN-SYSTEM.md mục 8) */
     var sw = TRIAL || ONE ? "" : '<div class="navmode ws2" role="group" aria-label="Không gian làm việc">' + [["audit", "n_wsaudit"], ["ops", "n_wsops"]].map(function (k) { return '<button type="button" data-mode="' + k[0] + '" title="' + MD.NAME[k[0]] + '"' + (k[0] === m ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + ic(k[1]) + '<span class="lbl">' + MD.NAME[k[0]] + "</span></button>"; }).join("") + "</div>";
     var sp = $("nav").dataset.sp = isCS((location.hash || "").slice(1)) ? "cs" : "ana";
-    if (!TRIAL) sw = '<div class="navspace" role="group" aria-label="Không gian">' + [["ana", "Phân tích", "n_trend"], ["cs", "Nội dung", "n_reports"]].map(function (k) { return '<button type="button" data-space="' + k[0] + '" aria-pressed="' + (k[0] === sp) + '" title="' + k[1] + '"' + (k[0] === sp ? ' class="on"' : "") + '><span class="spic" aria-hidden="true">' + ic(k[2]) + '</span><span class="lbl">' + k[1] + "</span></button>"; }).join("") + "</div>";
+    if (!TRIAL) sw = '<div class="navspace" role="group" aria-label="Không gian">' + [["ana", "Analytics", "n_trend"], ["cs", "Content", "n_reports"]].map(function (k) { return '<button type="button" data-space="' + k[0] + '" aria-pressed="' + (k[0] === sp) + '" title="' + k[1] + '"' + (k[0] === sp ? ' class="on"' : "") + '><span class="spic" aria-hidden="true">' + ic(k[2]) + '</span><span class="lbl">' + k[1] + "</span></button>"; }).join("") + "</div>";
     $("nav").innerHTML = sw + AREAS.filter(function (a) { return isCS(a[0]) === (sp === "cs") && (TRIAL || ONE || MD.inMode(a[0], m)); }).map(function (a) { var g = a[3] || ""; var lb = g !== last && g ? '<div class="navgrp"><span class="lbl">' + esc(g) + "</span></div>" : ""; last = g; return lb + '<a href="#' + a[0] + '" data-id="' + a[0] + '" title="' + esc(a[1]) + '">' + ic(a[2]) + '<span class="lbl">' + esc(a[1]) + "</span></a>"; }).join("");
   }
   function route() {
@@ -8161,10 +8166,10 @@
       /* 12/12/2026: trình quản lý mật khẩu tự điền địa chỉ máy quét (ô "tên đăng nhập" đứng trước ô khóa) vào ô tìm kiếm → bỏ qua và xóa */
       if (e.target.closest && e.target.closest(".search") && (function (v) { var m = (REAL && REAL.meta) || {}; try { if (e.target.matches(":-webkit-autofill")) return true; } catch (x) { } return /^https?:\/\/\S+$/i.test(v) && (v === m.scanner_url || /workers\.dev/i.test(v)); })(e.target.value)) { e.target.value = ""; return; }
       if (e.target.id === "hx-q") { HX.q = e.target.value; webmMore.hx = 0; var hp = e.target.selectionStart; openHistory(); var hq = $("hx-q"); if (hq) { hq.focus(); hq.setSelectionRange(hp, hp); } return; }
-      if (e.target.id === "kwt-q") { kwtQ = e.target.value; webmMore.kwt = 0; rerender("kwt-q"); }
+      if (e.target.id === "kwt-q") { kwtQ = e.target.value; webmMore.kwt = 0; clearTimeout(window.__kwSrchT); window.__kwSrchT = setTimeout(function () { rerender("kwt-q"); }, 200); }
       if (e.target.id === "wmq-queries") { wmQ.queries = e.target.value; webmMore.queries = 0; rerender("wmq-queries"); }
-      if (e.target.id === "kws-q") { ksQ = e.target.value; webmMore.kws = 0; rerender("kws-q"); }
-      if (e.target.id === "kps-q") { kpQ = e.target.value; webmMore.kps = 0; rerender("kps-q"); }
+      if (e.target.id === "kws-q") { ksQ = e.target.value; webmMore.kws = 0; clearTimeout(window.__kwSrchT); window.__kwSrchT = setTimeout(function () { rerender("kws-q"); }, 200); }
+      if (e.target.id === "kps-q") { kpQ = e.target.value; webmMore.kps = 0; clearTimeout(window.__kwSrchT); window.__kwSrchT = setTimeout(function () { rerender("kps-q"); }, 200); }
       if (e.target.id === "crw-pace") { REAL.meta.crawl_pace = e.target.value; R.setMeta("crawl_pace", e.target.value); }
       if (e.target.id === "rq") { runQ = e.target.value; rerender("rq"); }
       if (e.target.id === "iq") { issQ = e.target.value; rerender("iq"); }
