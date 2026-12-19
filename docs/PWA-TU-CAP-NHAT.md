@@ -17,6 +17,11 @@ Người dùng chọn cách A: đưa app lên web (GitHub Pages / Cloudflare Pag
 - Dữ liệu (localStorage, IndexedDB) và API key vẫn chỉ ở máy người dùng; cập nhật không xóa dữ liệu.
 - Dữ liệu nằm theo tên miền: dữ liệu ở `localhost` không tự sang tên miền mới → dùng Sao lưu / Khôi phục để chuyển.
 
-## Chưa làm (cần tài khoản người dùng)
-- Đưa lên GitHub Pages / Cloudflare Pages.
+## Đã đưa lên (19/12/2026)
+- Kho công khai `stevesieuviet/geo-workspace`, nhánh `main`, GitHub Pages: https://stevesieuviet.github.io/geo-workspace/
+- `.gitignore` loại: `.claude`, `dist-test`, `tham-khao-app`, `mau-thu`, `HANDOFF.md`, `CLAUDE.md`, `PLAN-DESIGN.md`, file .bat, zip.
+- Ra bản mới: đổi phiên bản 3 chỗ → `git add -A` → `git commit` → `git push`. Khoảng 1 phút sau, app đang mở báo "Có phiên bản mới".
+
+## Chưa làm
+- Thêm `https://stevesieuviet.github.io` vào Authorized JavaScript origins của OAuth Client ID (Google Cloud) để GSC/GA4 chạy.
 - Kiểm tra quét trang, tiện ích, máy quét trên tên miền thật (có thể vướng CORS khác localhost).
