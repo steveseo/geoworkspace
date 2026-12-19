@@ -9,7 +9,6 @@ Ngày: 14/12/2026 · Trạng thái: **đã duyệt 14/12/2026 (theo đề xuất
 | `gsc.js` `pull()` | Kéo GSC → bản chụp trong `app_meta.webm.snaps` (truy vấn, trang, ngày) cho màn Web Analytics | Giữ nguyên, không đổi màn Web Analytics |
 | `gsc.js` lấy 3 kỳ 28 ngày truy vấn × trang (Cannibalization) | Chỉ trong bộ nhớ/khóa cache | Dùng lại cách gọi này để ghi `seo_rank` |
 | `webm.js` đọc CSV/Excel GSC, GA4 | Bản chụp Web Analytics | Dùng lại bộ đọc; ghi thêm vào kho SEO |
-| Bản test (`tao-ban-test.ps1`) | **Bỏ `gsc.js`** → người test chỉ có Import | Import là đường chính, API là đường phụ |
 | 5 kho SEO (đợt 0) | Rỗng | Bắt đầu có dữ liệu |
 
 ## 2. Phạm vi — chia 5 phần nhỏ, mỗi phần một phiên

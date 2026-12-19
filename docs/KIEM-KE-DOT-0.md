@@ -30,7 +30,6 @@ Phiên bản hiện tại: `?v=20261214zg`.
 | Tìm nguồn ngoài | `src/extsrc.js` | Soạn truy vấn Google, tra Wikidata |
 | Quét website | `src/crawler.js`, `src/fetcher.js`, `src/crw.js`, `src/crwplus.js` | Nguồn tải: tiện ích trình duyệt (`extension/`) hoặc máy quét (`scanner/`) |
 | Kế hoạch kinh doanh | `src/plan.js` | |
-| Gói bản test | `tools/tao-ban-test.ps1`, `GEO_EDITION = "trial"` | |
 
 ## 3. Cơ sở dữ liệu (`src/db.js`)
 
