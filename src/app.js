@@ -969,7 +969,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261219zm");
+        WK = new Worker("src/worker.js?v=20261219zn");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -4509,7 +4509,7 @@
     var onFile = location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     var steps = onFile
       ? "1. Mở <b>chrome://extensions</b> (Chrome) hoặc <b>edge://extensions</b> (Edge).<br>2. Bật <b>Chế độ dành cho nhà phát triển</b> (Developer mode).<br>3. Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục <b>extension</b> trong thư mục ứng dụng.<br>4. Bấm <b>Chi tiết</b>, bật <b>Cho phép truy cập URL tệp</b> (Allow access to file URLs); mục <b>Quyền truy cập trang web</b> chọn <b>Trên tất cả các trang web</b>.<br>5. Tải lại trang (F5) › bấm biểu tượng tiện ích › <b>Kết nối với trang này</b>."
-      : "1. Tải thư mục tiện ích: vào <b>github.com/steveseo/geoworkspace</b> › <b>Code ▸ Download ZIP</b> › giải nén, lấy thư mục <b>extension</b>.<br>2. Mở <b>chrome://extensions</b> (Chrome) hoặc <b>edge://extensions</b> (Edge), bật <b>Chế độ dành cho nhà phát triển</b>.<br>3. Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục <b>extension</b>.<br>4. Bấm <b>Chi tiết</b> › mục <b>Quyền truy cập trang web</b> chọn <b>Trên tất cả các trang web</b> (bản web không cần quyền URL tệp).<br>5. Tải lại trang (F5) › bấm biểu tượng tiện ích › <b>Kết nối với trang này</b>.";
+      : '1. <a href="https://github.com/steveseo/geoworkspace/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:700">Tải tiện ích (file ZIP)</a> rồi giải nén. Bên trong có thư mục <b>extension</b>.<br>2. Mở <b>chrome://extensions</b> (Edge: <b>edge://extensions</b>), bật <b>Chế độ nhà phát triển</b> ở góc trên bên phải.<br>3. Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục <b>extension</b> vừa giải nén.<br>4. Bấm <b>Chi tiết</b> của tiện ích, mục <b>Quyền truy cập trang web</b> chọn <b>Trên tất cả các trang web</b>.<br>5. Quay lại trang này bấm <b>F5</b>, rồi bấm biểu tượng tiện ích trên thanh Chrome › <b>Kết nối với trang này</b>.';
     return '<details class="guide"><summary>Cài tiện ích GEO Workspace Helper (khuyên dùng)</summary><div class="gp"><p>' + steps + "</p></div></details>";
   }
   function extDiag() {
