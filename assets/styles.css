@@ -4353,18 +4353,19 @@ body:has(#geno:not([hidden])) .updbar{right:156px} /* chừa chỗ bé Geno góc
 .wngeno{display:block;width:96px;height:96px;margin:0 auto}
 .wnver{text-align:center;font-size:12px;font-weight:600;color:var(--primary);margin-top:4px}
 .wnh{text-align:center;font-size:15px;font-weight:600;margin:4px 0 0}
-.wnhi{text-align:center;font-size:13px;line-height:1.65;color:var(--muted);margin:10px 0 0}
+.wnhi{text-align:left;font-size:13px;line-height:1.65;color:var(--muted);margin:10px 0 0}
 .wnhi strong{font-weight:600;color:var(--ink)}
 .wnsec{font-size:13px;font-weight:600;color:var(--ink);margin:18px 0 4px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .wnrow{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;padding:8px 0}
 .wnic{width:16px;height:16px;margin-top:2px}
 .wnt{font-size:13px;font-weight:600;color:var(--ink)}
 .wnd2{font-size:12px;line-height:1.5;color:var(--muted);margin-top:1px}
+.wk-up .wnic,.wnic.wk-up,.wnic.wk-rm{transform:scale(.7)}
 .wk-new{color:#2F6BFF}.wk-up{color:#16A34A}.wk-rm{color:#DC2626}.wk-fix{color:#64748B}
 .wnold{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 .wnold summary{font-size:12px;color:var(--muted);cursor:pointer}
 .wnoldv{font-size:12px;font-weight:600;color:var(--ink);margin-top:10px}
-.wnbye{text-align:center;font-size:13px;line-height:1.65;color:var(--ink);margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
-.wnsig{text-align:center;font-size:13px;color:var(--muted);margin-top:6px}
+.wnbye{text-align:left;font-size:13px;line-height:1.65;color:var(--ink);margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.wnsig{text-align:left;font-size:13px;color:var(--muted);margin-top:6px}
 .wnsig strong{display:block;font-weight:600;color:var(--ink)}
 .wnft{text-align:center;margin-top:14px}
