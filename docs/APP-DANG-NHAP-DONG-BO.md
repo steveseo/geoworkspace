@@ -163,3 +163,26 @@ Tiện ích cài từ ZIP không tự cập nhật được (Chrome chỉ tự c
 - So phiên bản theo từng số (`1.10` mới hơn `1.9`). Phiên bản lạ (`?`) thì không báo.
 - Bản mới nhất ghi ở `GEO.Fetcher.EXT_LATEST` trong `src/fetcher.js`. **Mỗi lần đổi `version` trong `extension/manifest.json` phải đổi cả số này.**
 - Bản file trên máy (file:// / localhost): bước 1 là lấy thư mục `extension` của bản ứng dụng mới.
+
+## 18. Giao diện đăng nhập mới + Geno — 21/12/2026 (người dùng duyệt qua bản vẽ)
+
+- Thẻ 2 cột (chỉ cổng đăng nhập thường; màn chuyển dữ liệu / chọn bản giữ nguyên 1 cột). Rộng tối đa 860 px; dưới 760 px xếp 1 cột, ẩn cột trái.
+- Cột trái: nền chuyển màu theo logo (navy #0F1B3D → xanh #1F3FA8 → tím #6B2FC9), logo `assets/logo-geoxspace-icon.png` + chữ GEO**X**SPACE (X cyan #12C0F5), đúng 1 câu "Optimize Your Workspace — tối ưu website cho thời AI Search." (không có dòng ✓, người dùng chốt), Geno cỡ lớn (~160 px) + bong bóng lời nói + tên tư thế. Cột phải: form cũ (không đổi chức năng).
+- Geno chọn theo hàm thuần `GEO.Auth.genoMood({ev, busy, err, note, mode, hour})` → `{pose, say}`; ưu tiên: thành công > lỗi > đang bận > sự kiện > chế độ tạo tài khoản > lời chào.
+
+| Lúc | Tư thế (ảnh `assets/geno/`) | Câu |
+|---|---|---|
+| Mở trang | 01-original | Chào buổi sáng/trưa/chiều/tối (giờ < 11 / < 13 / < 18 / còn lại)! Geno chờ bạn nãy giờ đó. |
+| Ô tên đăng nhập | 14-detective | Geno đang nhớ tên bạn… |
+| Ô mật khẩu | 40-ninja | Geno quay đi rồi, không nhìn mật khẩu đâu! |
+| Bấm Google (busy google) | 24-pilot | Mở cửa sổ Google rồi, bạn chọn tài khoản nhé. |
+| Đang xử lý (busy khác) | 03-techbot | Đợi Geno một chút… |
+| Có lỗi | 01-original, rung nhẹ, tên "buồn" | Hình như có gì chưa đúng, bạn xem dòng báo bên cạnh nhé. |
+| Có thông báo (vd. đã gửi thư đặt lại) | 39-sherlock | Geno gửi thư rồi, bạn kiểm tra hộp thư nhé. |
+| Quên mật khẩu (bấm) | 39-sherlock | Geno giúp bạn tìm lại mật khẩu. |
+| Chế độ Tạo tài khoản | 17-builder | Cùng Geno tạo tài khoản mới nào! |
+| Dùng không đăng nhập | 32-camping | Ok, dữ liệu chỉ ở máy này thôi nha. (giữ ~0,9 giây rồi đóng) |
+| Đăng nhập xong | 12-celebration | Chào mừng trở lại! Vào việc thôi! (giữ ~1,2 giây rồi đóng) |
+
+- Đổi tư thế khi bấm vào ô chỉ cập nhật phần Geno, không vẽ lại form (không mất con trỏ). Rời ô (không có lỗi/bận) → về lời chào.
+- Ảnh có `alt=""`; bong bóng có `aria-live="polite"`. Chuyển động tắt khi `prefers-reduced-motion`.

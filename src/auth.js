@@ -151,22 +151,56 @@
       (ss.remoteNewer ? '<div class="note mt">Có bản mới hơn từ ' + esc((ss.remote && ss.remote.by) || "máy khác") + '.</div>' : "") +
       '<div class="au-act mt"><button class="btn" type="button" data-ausync="now"' + (ss.status === "busy" ? " disabled" : "") + '>Đồng bộ ngay</button>' + (ss.remoteNewer ? '<button class="btn" type="button" data-ausync="cloud">Tải bản mới</button>' : "") + "</div></div>";
   }
+  /* Geno ở trang đăng nhập (docs APP-DANG-NHAP-DONG-BO mục 18). Hàm thuần: ưu tiên thành công > lỗi > bận > sự kiện > chế độ > lời chào */
+  var GENO = { "01-original": "vẫy tay", "14-detective": "thám tử", "40-ninja": "ninja che mắt", "24-pilot": "phi công", "03-techbot": "đang xử lý", "12-celebration": "ăn mừng", "39-sherlock": "Sherlock", "17-builder": "thợ xây", "32-camping": "cắm trại" };
+  function genoMood(c) {
+    c = c || {}; var h = c.hour == null ? new Date().getHours() : c.hour, r = function (pose, say, shake) { return { pose: pose, say: say, name: shake ? "buồn" : GENO[pose], shake: !!shake }; };
+    if (c.ev === "ok") return r("12-celebration", "Chào mừng trở lại! Vào việc thôi!");
+    if (c.ev === "skip") return r("32-camping", "Ok, dữ liệu chỉ ở máy này thôi nha.");
+    if (c.err) return r("01-original", "Hình như có gì chưa đúng, bạn xem dòng báo bên cạnh nhé.", true);
+    if (c.busy === "google") return r("24-pilot", "Mở cửa sổ Google rồi, bạn chọn tài khoản nhé.");
+    if (c.busy) return r("03-techbot", "Đợi Geno một chút…");
+    if (c.note) return r("39-sherlock", "Geno gửi thư rồi, bạn kiểm tra hộp thư nhé.");
+    if (c.ev === "user") return r("14-detective", "Geno đang nhớ tên bạn…");
+    if (c.ev === "pw") return r("40-ninja", "Geno quay đi rồi, không nhìn mật khẩu đâu!");
+    if (c.ev === "reset") return r("39-sherlock", "Geno giúp bạn tìm lại mật khẩu.");
+    if (c.mode === "up") return r("17-builder", "Cùng Geno tạo tài khoản mới nào!");
+    return r("01-original", "Chào buổi " + (h < 11 ? "sáng" : h < 13 ? "trưa" : h < 18 ? "chiều" : "tối") + "! Geno chờ bạn nãy giờ đó.");
+  }
+  var genoEv = "";
+  function genoNow() { return genoMood({ ev: genoEv, busy: st.busy, err: st.err, note: st.note, mode: st.mode }); }
+  function genoInner(m) {
+    return '<img class="au-geno' + (m.shake ? " au-shake" : "") + '" src="assets/geno/' + m.pose + '.webp?v=12" alt="" width="160" height="160">' +
+      '<div class="au-say" aria-live="polite">' + esc(m.say) + '</div><div class="au-gname">Geno · ' + esc(m.name) + "</div>";
+  }
+  function sideHtml() {
+    return '<aside class="au-side"><div class="au-brand"><img src="assets/logo-geoxspace-icon.png" alt="" width="46" height="31"><span>GEO<b>X</b>SPACE</span></div>' +
+      '<p class="au-tag">Optimize Your Workspace — tối ưu website cho thời AI Search.</p><div class="au-gbox" id="au-gbox">' + genoInner(genoNow()) + "</div></aside>";
+  }
+  function genoSet(ev) { genoEv = ev; var b = document.getElementById("au-gbox"); if (b) b.innerHTML = genoInner(genoNow()); }
   /* Cổng đăng nhập: chỉ hiện khi đã có cấu hình, chưa đăng nhập, chưa chọn "Dùng không đăng nhập" */
   function gate() {
     var el = document.getElementById("authgate"), extra = special(), show = !!extra || (!!config() && st.ready && !!auth && !st.user && lsGet(SKIP) !== "1");
-    if (!show) { if (el) el.remove(); return; }
+    if (!show) {
+      if (!el || el.dataset.bye) return;
+      var bye = st.user ? "ok" : lsGet(SKIP) === "1" ? "skip" : "";
+      if (!bye || !document.getElementById("au-gbox")) { el.remove(); return; }
+      el.dataset.bye = "1"; genoSet(bye); setTimeout(function () { el.remove(); genoEv = ""; }, bye === "ok" ? 1200 : 900); return;
+    }
     if (!el) { el = document.createElement("div"); el.id = "authgate"; el.className = "authgate"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "au-t"); document.body.appendChild(el); }
     var keep = el.querySelector("#au-email"), ev = keep ? keep.value : "";
-    el.innerHTML = '<div class="card au-card">' + (extra || '<h2 id="au-t">' + (st.mode === "up" ? "Tạo tài khoản" : "Đăng nhập GEO Workspace") + '</h2><p class="xs muted">Dùng chung dữ liệu trên nhiều máy và với nhóm.</p>' + form(true) + msgs()) + "</div>";
+    delete el.dataset.bye;
+    el.innerHTML = extra ? '<div class="card au-card">' + extra + "</div>" :
+      '<div class="card au-card au-split">' + sideHtml() + '<div class="au-main"><h2 id="au-t">' + (st.mode === "up" ? "Tạo tài khoản" : "Đăng nhập GEO Workspace") + '</h2><p class="xs muted">Dùng chung dữ liệu trên nhiều máy và với nhóm.</p>' + form(true) + msgs() + "</div></div>";
     if (ev && el.querySelector("#au-email")) el.querySelector("#au-email").value = ev;
   }
   function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-aumig],[data-aumigretry],[data-aumigstop],[data-ausync],[data-auretry],[data-augoogle],[data-auemail],[data-aureset],[data-auout],[data-auskip],[data-aumode],[data-aucfg],[data-aucfgoff]"); if (!t) return;
-    e.preventDefault(); st.note = "";
+    e.preventDefault(); st.note = ""; genoEv = "";
     if (t.hasAttribute("data-augoogle")) google();
     else if (t.hasAttribute("data-auemail")) emailIn(val("au-email"), (document.getElementById("au-pw") || {}).value || "");
-    else if (t.hasAttribute("data-aureset")) reset(val("au-email"));
+    else if (t.hasAttribute("data-aureset")) { genoEv = "reset"; reset(val("au-email")); }
     else if (t.hasAttribute("data-auout")) signOut();
     else if (t.hasAttribute("data-auskip")) skip();
     else if (t.hasAttribute("data-aumig")) { var am = st.askMig; st.askMig = null; if (t.getAttribute("data-aumig") === "yes") G.Sync.migStart(am.acct); else { lsSet("geo-mig-asked-" + am.acct, "1"); lsSet("geo-acct", am.acct); location.reload(); } }
@@ -178,8 +212,10 @@
     else if (t.hasAttribute("data-aucfg")) { if (!saveConfig(val("au-cfg"))) { st.err = "Không đọc được cấu hình. Cần có apiKey, authDomain và projectId."; emit(); } }
     else if (t.hasAttribute("data-aucfgoff")) clearConfig();
   });
+  document.addEventListener("focusin", function (e) { var id = e.target && e.target.id; if (id === "au-email") genoSet("user"); else if (id === "au-pw") genoSet("pw"); });
+  document.addEventListener("focusout", function (e) { var id = e.target && e.target.id; if (id === "au-email" || id === "au-pw") setTimeout(function () { var a = document.activeElement; if (!a || (a.id !== "au-email" && a.id !== "au-pw")) genoSet(""); }, 0); });
   document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target && (e.target.id === "au-pw" || e.target.id === "au-email")) { var b = document.querySelector("[data-auemail]"); if (b) b.click(); } });
 
   if (G.Sync) G.Sync.on(function () { emit(); });
-  G.Auth = { DEF: DEF, parseConfig: parseConfig, validEmail: validEmail, toLogin: toLogin, isAlias: isAlias, shown: shown, pwOk: pwOk, errMsg: errMsg, start: start, panelHtml: panelHtml, state: function () { return st; }, configured: function () { return !!config(); }, onChange: function (f) { onChange = f; } };
+  G.Auth = { DEF: DEF, genoMood: genoMood, parseConfig: parseConfig, validEmail: validEmail, toLogin: toLogin, isAlias: isAlias, shown: shown, pwOk: pwOk, errMsg: errMsg, start: start, panelHtml: panelHtml, state: function () { return st; }, configured: function () { return !!config(); }, onChange: function (f) { onChange = f; } };
 })();

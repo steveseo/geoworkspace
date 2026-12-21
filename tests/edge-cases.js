@@ -1093,6 +1093,20 @@
 
   /* ---------- Đồng bộ (docs/APP-DANG-NHAP-DONG-BO.md, Đợt 2) ---------- */
   var SY = GEO.Sync._t;
+  /* ---------- Geno ở trang đăng nhập (docs/APP-DANG-NHAP-DONG-BO.md mục 18) ---------- */
+  t("LG", "Lời chào theo giờ: sáng, trưa, chiều, tối", ["01-original", "sáng", "trưa", "chiều", "tối"], function () {
+    var M = GEO.Auth.genoMood; return [M({ hour: 9 }).pose, /sáng/.test(M({ hour: 9 }).say) && "sáng", /trưa/.test(M({ hour: 12 }).say) && "trưa", /chiều/.test(M({ hour: 15 }).say) && "chiều", /tối/.test(M({ hour: 21 }).say) && "tối"];
+  });
+  t("LG", "Ô tên đăng nhập → thám tử; ô mật khẩu → ninja", ["14-detective", "40-ninja"], function () {
+    var M = GEO.Auth.genoMood; return [M({ ev: "user", hour: 9 }).pose, M({ ev: "pw", hour: 9 }).pose];
+  });
+  t("LG", "Ưu tiên: thành công > lỗi > đang bận > sự kiện", ["12-celebration", "01-original", "24-pilot", "03-techbot", "40-ninja"], function () {
+    var M = GEO.Auth.genoMood;
+    return [M({ ev: "ok", err: "x", busy: "email" }).pose, M({ ev: "pw", err: "x", busy: "email" }).pose, M({ ev: "pw", busy: "google" }).pose, M({ ev: "pw", busy: "email" }).pose, M({ ev: "pw", mode: "up" }).pose];
+  });
+  t("LG", "Lỗi thì rung, chế độ tạo tài khoản → thợ xây, bỏ qua → cắm trại", [true, "buồn", "17-builder", "32-camping", "39-sherlock"], function () {
+    var M = GEO.Auth.genoMood; return [!!M({ err: "Sai" }).shake, M({ err: "Sai" }).name, M({ mode: "up", hour: 9 }).pose, M({ ev: "skip" }).pose, M({ note: "Đã gửi thư" }).pose];
+  });
   /* ---------- Báo cập nhật tiện ích (docs/APP-DANG-NHAP-DONG-BO.md mục 17) ---------- */
   t("EX", "So phiên bản tiện ích theo từng số (1.10 mới hơn 1.9)", [true, true, false, false, false], function () {
     var L = GEO.Fetcher.verLess; return [L("1.8", "1.9"), L("1.9", "1.10"), L("1.10", "1.9"), L("1.9", "1.9"), L("2.0", "1.9")];
