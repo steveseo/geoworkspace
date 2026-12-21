@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>GEO Workspace</title>
+<style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;font:14px system-ui,sans-serif;color:#475467;background:#f7f8fa}</style></head>
+<body><div id="m">Đang mở GEO Workspace…</div>
+<script>
+// docs/APP-DANG-NHAP-DONG-BO.md mục 16: ưu tiên bản web mới nhất, mất mạng thì dùng bản đóng gói.
+(function(){
+  var WEB = "https://steveseo.github.io/geoworkspace/";
+  var ctl = new AbortController(); var t = setTimeout(function(){ ctl.abort(); }, 8000);
+  fetch(WEB + "index.html?boot=" + Date.now(), {cache:"no-store", signal: ctl.signal})
+    .then(function(r){ clearTimeout(t); if(!r.ok) throw 0; location.replace(WEB); })
+    .catch(function(){ document.getElementById("m").textContent = "Không tải được bản mới, dùng bản có sẵn trong app…"; setTimeout(function(){ location.replace("index.html"); }, 800); });
+})();
+</script></body></html>

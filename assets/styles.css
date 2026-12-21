@@ -4419,3 +4419,13 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 .ntbadge.wk-maint{position:static;width:24px;height:24px;padding:4px;box-shadow:none;background:none;color:#d97706}
 .ntrow.maint .ntt strong{color:#b45309}
 .ntm2{font-size:12px;line-height:1.45;color:var(--muted)}
+/* 21/12/2026: cổng đăng nhập (src/auth.js) */
+.authgate{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px}
+.authgate .au-card{width:min(400px,100%);padding:28px}
+.authgate h2{font-size:15px;font-weight:600;margin:0 0 4px}
+.au-g{width:100%;margin-top:14px}
+.au-or{display:flex;align-items:center;gap:10px;margin:16px 0 8px}.au-or:before,.au-or:after{content:"";flex:1;border-top:1px solid var(--line)}
+.au-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.au-me{display:flex;gap:12px;align-items:center}.au-me .av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--line);font-weight:600;font-size:14px}.au-n{font-weight:500;font-size:14px}
+.au-ok{color:var(--pass)}.au-bad{color:var(--err)}
+.au-list{margin:10px 0 0;padding-left:18px;max-height:180px;overflow:auto}.au-list li{margin:2px 0}

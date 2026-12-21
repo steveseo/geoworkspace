@@ -39,7 +39,9 @@ window.GEO = window.GEO || {};
   /* Đọc số phiên bản lúc kiểm tra: khi pwa.js chạy, thẻ app.js phía sau chưa được đọc */
   var cur = null, shown = false, last = 0;
 
-  if ("serviceWorker" in navigator) {
+  /* Bản .exe (Tauri): file nằm sẵn trong app, không dùng bộ nhớ đệm offline — gỡ cái cũ để không giữ code cũ sau khi cài bản mới */
+  if (window.__TAURI__) { if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); if (rs.length && window.caches) caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).then(function () { location.reload(); }); }).catch(function () {}); }
+  else if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
 

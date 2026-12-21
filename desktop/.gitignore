@@ -1,0 +1,4 @@
+src-tauri/target/
+dist/
+GEO-Setup-thu.exe
+release/

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-geo-render"
+description = "Enables the geo_render command without any pre-configured scope."
+commands.allow = ["geo_render"]
+
+[[permission]]
+identifier = "deny-geo-render"
+description = "Denies the geo_render command without any pre-configured scope."
+commands.deny = ["geo_render"]

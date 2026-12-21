@@ -1072,6 +1072,50 @@
     return GEO.Pwa.sortItems([{ k: "Mới", t: "a" }, { k: "Sửa lỗi", t: "b" }, { k: "Mới", t: "c" }, { k: "Khác", t: "f" }, { k: "Cải thiện", t: "e" }, { k: "Loại bỏ", t: "d" }]).map(function (x) { return x.t; });
   });
 
+  /* ---------- Đăng nhập (docs/APP-DANG-NHAP-DONG-BO.md, Đợt 1) ---------- */
+  var AU = GEO.Auth;
+  t("AU", "Đọc cấu hình dán nguyên đoạn JS của Firebase", { apiKey: "AIzaX", authDomain: "p.firebaseapp.com", projectId: "p", appId: "1:2:web:3" }, function () {
+    var c = AU.parseConfig('// Import\nconst firebaseConfig = {\n  apiKey: "AIzaX",\n  authDomain: "p.firebaseapp.com",\n  projectId: \'p\',\n  storageBucket: "p.appspot.com",\n  appId: "1:2:web:3",\n};');
+    return c && { apiKey: c.apiKey, authDomain: c.authDomain, projectId: c.projectId, appId: c.appId };
+  });
+  t("AU", "Đọc cấu hình dạng JSON", "p", function () { return AU.parseConfig('{"apiKey":"AIzaX","authDomain":"p.firebaseapp.com","projectId":"p","appId":"1"}').projectId; });
+  t("AU", "Thiếu apiKey → không nhận", null, function () { return AU.parseConfig('{ authDomain: "p.firebaseapp.com", projectId: "p" }'); });
+  t("AU", "Chữ rác → không nhận", null, function () { return AU.parseConfig("xin chào"); });
+  t("AU", "Không chạy mã lạ trong đoạn dán", null, function () { window.__auPwn = 0; var c = AU.parseConfig('{ apiKey: (window.__auPwn=1), projectId: "p", authDomain: "p" }'); return window.__auPwn ? "ĐÃ CHẠY" : c; });
+  t("AU", "Email hợp lệ", [true, false, false], function () { return ["a.b@ex.vn", "a@b", " @ex.vn"].map(AU.validEmail); });
+  t("AU", "Mật khẩu tối thiểu 6 ký tự", [false, true], function () { return ["12345", "123456"].map(AU.pwOk); });
+  t("AU", "Lỗi Firebase → tiếng Việt", ["Sai tên đăng nhập/email hoặc mật khẩu.", "Email này đã có tài khoản. Hãy đăng nhập.", "Đã đóng cửa sổ đăng nhập."], function () { return ["auth/invalid-credential", "auth/email-already-in-use", "auth/popup-closed-by-user"].map(AU.errMsg); });
+  t("AU", "Lỗi tên miền chưa khai báo nêu đúng tên miền", true, function () { return AU.errMsg("auth/unauthorized-domain", "steveseo.github.io").indexOf("steveseo.github.io") >= 0; });
+  t("AU", "Có cấu hình mặc định của nhóm, đọc lại được", "geo-workspace-412de", function () { return AU.parseConfig(JSON.stringify(AU.DEF)).projectId; });
+  t("AU", "Tên đăng nhập → email ảo; email giữ nguyên; sai → null", ["ketsat01@geo.invalid", "a.b@ex.vn", "an_b-1@geo.invalid", null, null, null], function () { return ["KetSat01", "a.b@ex.vn", " an_b-1 ", "ab", "có dấu", "-abc"].map(AU.toLogin); });
+  t("AU", "Nhận biết tài khoản tên đăng nhập, hiện tên không đuôi", [true, false, "ketsat01", "a@b.vn"], function () { return [AU.isAlias("ketsat01@geo.invalid"), AU.isAlias("a@b.vn"), AU.shown("ketsat01@geo.invalid"), AU.shown("a@b.vn")]; });
+  t("AU", "Lỗi lạ: giữ mã để tra", "Đăng nhập không thành công (auth/xyz).", function () { return AU.errMsg("auth/xyz"); });
+
+  /* ---------- Đồng bộ (docs/APP-DANG-NHAP-DONG-BO.md, Đợt 2) ---------- */
+  var SY = GEO.Sync._t;
+  t("AP", "Chạy trong app .exe: Fetcher dùng lệnh geo_load thay tiện ích", ["app", "extension", "geo_load", "https://a.vn/", true], function () {
+    var seen = null; window.__TAURI__ = { core: { invoke: function (c, a) { seen = [c, a.url, a.head]; return Promise.resolve({ url: a.url, status: 200 }); } } };
+    try { var v = GEO.Fetcher.ext(), ld = GEO.Fetcher.loader({ provider: "auto" }); ld.load("https://a.vn/", { head: true }); return [v, ld.name, seen[0], seen[1], seen[2]]; } finally { delete window.__TAURI__; }
+  });
+  t("AP", "Chạy trong app .exe: yêu cầu đọc JavaScript dùng lệnh geo_render", "geo_render", function () {
+    var seen = null; window.__TAURI__ = { core: { invoke: function (c) { seen = c; return Promise.resolve({}); } } };
+    try { GEO.Fetcher.loader({ provider: "auto" }).load("https://a.vn/", { render: true }); return seen; } finally { delete window.__TAURI__; }
+  });
+  t("SY", "Mã tài liệu trên mây riêng theo tài khoản (2 tài khoản cùng dự án không đụng nhau)", ["abc123_p1", "xyz_p1"], function () { return [GEO.Sync._t.docId("ABC-123", "p1"), GEO.Sync._t.docId("xyz", "p1")]; });
+  t("SY", "Mã tài khoản ngắn: chữ thường + số, 12 ký tự", "abcdef123456", function () { return SY.acctId("AbC-dEf_123456XYZ"); });
+  t("SY", "Chia mảnh rồi ghép lại đúng nguyên văn", true, function () { var s = new Array(2501).join("xy"); var p = SY.split(s, 700); return p.length === 8 && p.join("") === s; });
+  t("SY", "Chuỗi rỗng → 1 mảnh rỗng", [""], function () { return SY.split("", 700); });
+  t("SY", "base64 hai chiều giữ nguyên byte", [0, 1, 127, 128, 255], function () { return Array.from(SY.unb64(SY.b64(new Uint8Array([0, 1, 127, 128, 255])))); });
+  t("SY", "Chưa có trên mây, có dữ liệu trên máy → đẩy lên", "push", function () { return SY.decide({ hasLocal: true, remoteHash: null, info: {} }); });
+  t("SY", "Máy trống, mây có → tải về", "pull", function () { return SY.decide({ hasLocal: false, remoteHash: "h2", info: { hash: "h1" } }); });
+  t("SY", "Mây đổi, máy không đổi → tải về", "pull", function () { return SY.decide({ hasLocal: true, remoteHash: "h2", info: { hash: "h1", dirty: false } }); });
+  t("SY", "Mây đổi, máy cũng đổi → hỏi người dùng", "ask", function () { return SY.decide({ hasLocal: true, remoteHash: "h2", info: { hash: "h1", dirty: true } }); });
+  t("SY", "Mây không đổi, máy đổi → đẩy lên", "push", function () { return SY.decide({ hasLocal: true, remoteHash: "h1", info: { hash: "h1", dirty: true } }); });
+  t("SY", "Không ai đổi → không làm gì", "none", function () { return SY.decide({ hasLocal: true, remoteHash: "h1", info: { hash: "h1", dirty: false } }); });
+  t("SY", "Máy trống, mây trống → không làm gì", "none", function () { return SY.decide({ hasLocal: false, remoteHash: null, info: {} }); });
+  t("SY", "Ghi cài đặt dự án → đánh dấu cần đồng bộ; ghi API key → không", [true, false, false], function () { return [SY.dirtyCall("setMeta", ["webm", {}]), SY.dirtyCall("setMeta", ["psi_api_key", "x"]), SY.dirtyCall("crawlPut", [[]])]; });
+  t("SY", "Ghi dữ liệu dự án → cần đồng bộ; đọc → không", [true, true, false, false], function () { return [SY.dirtyCall("updateFinding", []), SY.dirtyCall("createIssue", []), SY.dirtyCall("getProject", []), SY.dirtyCall("dumpAll", [])]; });
+
   C.forEach(function (c, i) {
     var act, pass;
     try { act = c[3](); pass = JSON.stringify(act) === JSON.stringify(c[2]); } catch (e) { act = "LỖI: " + e.message; pass = false; }

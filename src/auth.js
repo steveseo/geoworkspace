@@ -1,0 +1,185 @@
+/* 21/12/2026: Đợt 1 — Cổng đăng nhập Firebase Auth (docs/APP-DANG-NHAP-DONG-BO.md).
+   Google + email/mật khẩu. Chưa đồng bộ dữ liệu (Đợt 2).
+   Cấu hình Firebase (apiKey là mã công khai) lưu localStorage "geo-fb-config"; mật khẩu do Firebase giữ, app không lưu.
+   Chưa có cấu hình → app chạy như cũ, không hiện cổng. */
+(function () {
+  var G = window.GEO = window.GEO || {};
+  var SDK = "https://www.gstatic.com/firebasejs/10.14.1/";
+  var KEY = "geo-fb-config", SKIP = "geo-auth-skip";
+  /* 21/12/2026: cấu hình mặc định của nhóm (mã công khai, không phải bí mật). Dán cấu hình khác ở Tài khoản sẽ ghi đè trên máy đó. */
+  var DEF = { apiKey: "AIzaSyA3JLDaToIBeDXW-V0I87W58v-T5pMqikQ", authDomain: "geo-workspace-412de.firebaseapp.com", projectId: "geo-workspace-412de", storageBucket: "geo-workspace-412de.firebasestorage.app", messagingSenderId: "637235770153", appId: "1:637235770153:web:b041ce2f3c66af19767d38" };
+  var st = { user: null, ready: false, busy: "", err: "", mode: "in" }, auth = null, loading = null, onChange = null;
+
+  /* ---------- hàm thuần (có ca kiểm thử) ---------- */
+  /* Đọc đoạn cấu hình dán vào: nhận JSON hoặc nguyên đoạn JS của Firebase. Chỉ lấy chuỗi, không chạy mã. */
+  function parseConfig(txt) {
+    var s = String(txt || ""), out = {}, re = /["']?(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|measurementId)["']?\s*:\s*(["'])([^"'\\]*)\2/g, m;
+    while ((m = re.exec(s))) out[m[1]] = m[3].trim();
+    return out.apiKey && out.authDomain && out.projectId ? out : null;
+  }
+  function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || "")); }
+  /* Tên đăng nhập không cần email (docs mục 12): đổi thành email ảo đuôi .invalid */
+  var ALIAS = "@geo.invalid";
+  function toLogin(v) { v = String(v || "").trim().toLowerCase(); if (v.indexOf("@") >= 0) return validEmail(v) ? v : null; return /^[a-z0-9][a-z0-9._-]{2,29}$/.test(v) ? v + ALIAS : null; }
+  function isAlias(e) { return String(e || "").slice(-ALIAS.length) === ALIAS; }
+  function shown(e) { return isAlias(e) ? String(e).slice(0, -ALIAS.length) : String(e || ""); }
+  function pwOk(p) { return String(p || "").length >= 6; }
+  var MSG = {
+    "auth/invalid-credential": "Sai tên đăng nhập/email hoặc mật khẩu.", "auth/wrong-password": "Sai tên đăng nhập/email hoặc mật khẩu.", "auth/user-not-found": "Sai tên đăng nhập/email hoặc mật khẩu.",
+    "auth/invalid-email": "Email không hợp lệ.", "auth/email-already-in-use": "Email này đã có tài khoản. Hãy đăng nhập.",
+    "auth/weak-password": "Mật khẩu cần ít nhất 6 ký tự.", "auth/too-many-requests": "Thử sai quá nhiều lần. Chờ vài phút rồi thử lại.",
+    "auth/popup-closed-by-user": "Đã đóng cửa sổ đăng nhập.", "auth/cancelled-popup-request": "Đã đóng cửa sổ đăng nhập.",
+    "auth/popup-blocked": "Trình duyệt chặn cửa sổ bật lên. Cho phép cửa sổ bật lên rồi thử lại.",
+    "auth/network-request-failed": "Mất kết nối mạng.", "auth/operation-not-allowed": "Cách đăng nhập này chưa bật trong Firebase (Authentication → Sign-in method).",
+    "auth/account-exists-with-different-credential": "Email này đã đăng ký bằng cách khác. Hãy đăng nhập bằng cách cũ."
+  };
+  function errMsg(code, host) {
+    if (code === "auth/unauthorized-domain") return "Tên miền " + (host || location.hostname) + " chưa được cho phép. Vào Firebase → Authentication → Settings → Authorized domains, thêm tên miền này.";
+    return MSG[code] || "Đăng nhập không thành công (" + code + ").";
+  }
+
+  /* ---------- trạng thái ---------- */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function custom() { var c = lsGet(KEY); try { return c ? JSON.parse(c) : null; } catch (e) { return null; } }
+  function config() { return custom() || DEF; }
+  function emit() { gate(); if (onChange) onChange(st); }
+  function fail(e) { st.busy = ""; st.err = e && e.code ? errMsg(e.code) : (e && e.message) || String(e); emit(); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function script(src) {
+    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function () { no(new Error("Không tải được thư viện Firebase. Cần kết nối mạng.")); }; document.head.appendChild(s); });
+  }
+  function start() {
+    var c = config(); if (!c) { st.ready = true; emit(); return Promise.resolve(); }
+    if (loading) return loading;
+    loading = (window.firebase && firebase.auth ? Promise.resolve() : script(SDK + "firebase-app-compat.js").then(function () { return script(SDK + "firebase-auth-compat.js"); }))
+      .then(function () {
+        var app = firebase.apps.length ? firebase.app() : firebase.initializeApp(c);
+        auth = app.auth(); auth.languageCode = "vi";
+        auth.onAuthStateChanged(function (u) { st.user = u ? { uid: u.uid, email: u.email || "", name: u.displayName || "", photo: u.photoURL || "", provider: (u.providerData[0] || {}).providerId || "", verified: !!u.emailVerified } : null; st.ready = true; st.busy = ""; if (u) lsSet(SKIP, null); route(u); });
+      }).catch(function (e) { st.ready = true; loading = null; fail(e); });
+    return loading;
+  }
+  /* Đợt 2: đổi kho theo tài khoản (projects.js đọc "geo-acct"), hỏi chuyển dự án cũ, báo cho sync.js */
+  function route(u) {
+    var S = G.Sync, cur = lsGet("geo-acct") || "", mig = lsGet("geo-mig");
+    if (!S) { emit(); return; }
+    if (u) {
+      var a = S.acctId(u.uid);
+      if (mig) { S.onUser(u); emit(); return; }
+      if (cur !== a) {
+        var l = !cur && G.Projects && G.Projects.all ? G.Projects.all() : [];
+        if (l.length && lsGet("geo-mig-asked-" + a) !== "1") { st.askMig = { acct: a, list: l }; S.setUser(u); emit(); return; }
+        lsSet("geo-acct", a); location.reload(); return;
+      }
+      S.onUser(u);
+    } else {
+      if (cur && !mig) { lsSet("geo-acct", null); location.reload(); return; }
+      S.onUser(null);
+    }
+    emit();
+  }
+  function run(label, p) { st.busy = label; st.err = ""; emit(); return p.then(function () { st.busy = ""; emit(); }, fail); }
+
+  /* ---------- thao tác ---------- */
+  function google() { if (!auth) return; var pv = new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({ prompt: "select_account" }); return run("google", auth.signInWithPopup(pv)); }
+  function emailIn(email, pw) {
+    email = toLogin(email); if (!email) { st.err = "Email hoặc tên đăng nhập không hợp lệ. Tên đăng nhập: 3–30 ký tự, chữ không dấu, số, . _ -"; emit(); return; }
+    if (!pwOk(pw)) { st.err = "Mật khẩu cần ít nhất 6 ký tự."; emit(); return; }
+    return run("email", st.mode === "up" ? auth.createUserWithEmailAndPassword(email, pw).then(function (r) { return isAlias(email) ? null : r.user.sendEmailVerification().catch(function () {}); }) : auth.signInWithEmailAndPassword(email, pw));
+  }
+  function reset(email) {
+    email = toLogin(email); if (email && isAlias(email)) { st.err = "Tài khoản tên đăng nhập không lấy lại mật khẩu qua thư. Liên hệ quản trị nhóm để đặt lại."; emit(); return; }
+    if (!email) { st.err = "Nhập email ở ô trên rồi bấm Quên mật khẩu."; emit(); return; }
+    return run("reset", auth.sendPasswordResetEmail(email)).then(function () { if (!st.err) { st.err = ""; st.note = "Đã gửi thư đặt lại mật khẩu tới " + email + ". Kiểm tra cả thư rác."; emit(); } });
+  }
+  function signOut() { if (auth) return auth.signOut(); }
+  function skip() { lsSet(SKIP, "1"); emit(); }
+  function saveConfig(txt) {
+    var c = parseConfig(txt); if (!c) return false;
+    lsSet(KEY, JSON.stringify(c)); lsSet(SKIP, null);
+    if (window.firebase && firebase.apps.length) { location.reload(); return true; } /* đổi project: nạp lại sạch */
+    start(); return true;
+  }
+  function clearConfig() { lsSet(KEY, null); location.reload(); }
+
+  /* ---------- giao diện: dùng lại .card .fld .btn .note có sẵn ---------- */
+  function form(inGate) {
+    var u = st.user, b = st.busy, up = st.mode === "up";
+    if (u) return '<div class="au-me"><div class="av" aria-hidden="true">' + esc((u.name || shown(u.email) || "?").charAt(0).toUpperCase()) + '</div><div><div class="au-n">' + esc(u.name || shown(u.email)) + '</div><div class="xs muted">' + esc(shown(u.email)) + " · " + (u.provider === "google.com" ? "Google" : isAlias(u.email) ? "Tên đăng nhập" : "Email") + (u.provider === "password" && !u.verified && !isAlias(u.email) ? ' · ! Chưa xác minh email' : "") + '</div></div></div>' +
+      '' + syncHtml() + '<div class="au-act mt"><button class="btn" type="button" data-auout>Đăng xuất</button></div>';
+    return '<button class="btn pri au-g" type="button" data-augoogle' + (b ? " disabled" : "") + ">" + (b === "google" ? "Đang mở cửa sổ Google…" : "Đăng nhập bằng Google") + "</button>" +
+      '<div class="au-or xs muted"><span>hoặc dùng email / tên đăng nhập</span></div>' +
+      '<div class="fld"><label for="au-email">Email hoặc tên đăng nhập</label><input id="au-email" type="text" autocomplete="username" autocapitalize="off" spellcheck="false"></div>' +
+      '<div class="fld"><label for="au-pw">Mật khẩu</label><input id="au-pw" type="password" autocomplete="' + (up ? "new-password" : "current-password") + '" placeholder="' + (up ? "Ít nhất 6 ký tự" : "") + '"></div>' +
+      '<div class="au-act mt"><button class="btn" type="button" data-auemail' + (b ? " disabled" : "") + ">" + (b === "email" ? "Đang xử lý…" : up ? "Tạo tài khoản" : "Đăng nhập") + "</button>" +
+      (up ? "" : '<button class="btn ghost" type="button" data-aureset' + (b ? " disabled" : "") + ">Quên mật khẩu</button>") + "</div>" +
+      '<p class="xs muted mt">' + (up ? 'Đã có tài khoản? <a href="#" data-aumode="in">Đăng nhập</a>' : 'Chưa có tài khoản? <a href="#" data-aumode="up">Tạo tài khoản</a>') + "</p>" +
+      (inGate ? '<p class="xs mt"><a href="#" data-auskip>Dùng không đăng nhập</a> <span class="muted">· dữ liệu chỉ lưu trên máy này</span></p>' : "");
+  }
+  function msgs() { return (st.err ? '<div class="note warn mt">' + esc(st.err) + "</div>" : "") + (st.note ? '<div class="note mt">' + esc(st.note) + "</div>" : ""); }
+  /* Nội dung khung "Tài khoản" (app.js mở bằng drawer) */
+  function panelHtml() {
+    var c = config();
+    var cfg = '<details class="mt"' + "" + '><summary class="xs"><b>Cấu hình Firebase</b> <span class="muted">' + "· project " + esc(c.projectId) + (custom() ? " (tự dán)" : " (mặc định)") + '</span></summary>' +
+      '<p class="xs muted mt">Firebase Console → Project settings → Your apps → Web app → dán nguyên đoạn <code>firebaseConfig</code>. Đây là mã công khai, không phải mật khẩu.</p>' +
+      '<div class="fld"><label for="au-cfg">Đoạn cấu hình</label><textarea id="au-cfg" rows="6" spellcheck="false" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, authDomain: &quot;…&quot;, projectId: &quot;…&quot;, … };"></textarea></div>' +
+      '<div class="au-act"><button class="btn" type="button" data-aucfg>Lưu cấu hình</button>' + (custom() ? '<button class="btn ghost" type="button" data-aucfgoff>Về cấu hình mặc định</button>' : "") + "</div></details>";
+    return '<div class="crumb">Cài đặt</div><h2 id="dtitle">Tài khoản</h2><p class="muted xs" style="margin:-6px 0 12px">Đăng nhập để sau này dùng chung dữ liệu trên nhiều máy và với nhóm.</p>' +
+      (!c ? '<div class="note">Chưa cấu hình Firebase. App vẫn chạy bình thường, dữ liệu lưu trên máy này.</div>' : !auth ? (st.err ? '<div class="au-act"><button class="btn" type="button" data-auretry>Thử lại</button></div>' : '<p class="muted">Đang tải…</p>') : form(false)) + msgs() + cfg;
+  }
+  /* Khung đặc biệt trên cổng: hỏi chuyển dự án cũ, đang chuyển, hai nơi cùng sửa */
+  function special() {
+    var S = G.Sync, ss = S ? S.state() : {}, mig = lsGet("geo-mig");
+    if (st.askMig) return '<h2 id="au-t">Đưa dự án trên máy này vào tài khoản?</h2><p class="xs muted">Máy này có ' + st.askMig.list.length + ' dự án đang dùng không đăng nhập. Đưa vào tài khoản ' + esc(st.user ? shown(st.user.email) : "") + ' để mở được trên máy khác.</p>' +
+      '<ul class="au-list xs">' + st.askMig.list.slice(0, 8).map(function (x) { return "<li>" + esc(x.name || "Dự án") + ' <span class="muted">' + esc(x.domain || "") + "</span></li>"; }).join("") + (st.askMig.list.length > 8 ? '<li class="muted">… và ' + (st.askMig.list.length - 8) + " dự án khác</li>" : "") + "</ul>" +
+      '<div class="au-act mt"><button class="btn pri" type="button" data-aumig="yes">Đưa vào tài khoản</button><button class="btn" type="button" data-aumig="no">Để riêng trên máy</button></div><p class="xs muted mt">Bản trên máy vẫn được giữ. Chọn "Để riêng" thì các dự án này chỉ thấy khi dùng không đăng nhập.</p>';
+    if (mig) { try { mig = JSON.parse(mig); } catch (e) { mig = null; } }
+    if (mig) return '<h2 id="au-t">Đang đưa dự án vào tài khoản…</h2><p class="xs muted">' + Math.min((mig.done || 0) + 1, mig.total) + " / " + mig.total + ' dự án. Đừng đóng trang.</p>' +
+      (ss.mig && ss.mig.err ? '<div class="note warn mt">' + esc(ss.mig.err) + '</div><div class="au-act mt"><button class="btn" type="button" data-aumigretry>Thử lại</button><button class="btn ghost" type="button" data-aumigstop>Dừng</button></div>' : "");
+    if (ss.status === "ask") return '<h2 id="au-t">Dự án được sửa ở cả hai nơi</h2><p class="xs muted">Bản trên mây được lưu lúc ' + esc(when(ss.remote && ss.remote.at)) + (ss.remote && ss.remote.by ? " từ " + esc(ss.remote.by) : "") + '. Máy này cũng có thay đổi chưa đồng bộ. Chọn bản muốn giữ; bản còn lại sẽ bị thay.</p>' +
+      '<div class="au-act mt"><button class="btn pri" type="button" data-ausync="local">Giữ bản trên máy này</button><button class="btn" type="button" data-ausync="cloud">Dùng bản trên mây</button></div><p class="xs muted mt">Chưa chắc thì tải file sao lưu trước (Dự án → Sao lưu) rồi mới chọn.</p>';
+    return "";
+  }
+  function when(t) { var d = t && t.toDate ? t.toDate() : t ? new Date(t) : null; return d ? d.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "?"; }
+  /* Trạng thái đồng bộ cho khung Tài khoản */
+  function syncHtml() {
+    var S = G.Sync; if (!S || !st.user) return "";
+    var ss = S.state(), t = ss.status === "busy" ? "Đang đồng bộ…" : ss.status === "wait" ? "! Có thay đổi, sẽ đồng bộ sau ít giây" : ss.status === "err" ? "✕ Chưa đồng bộ được" : ss.status === "ok" ? "✓ Đã đồng bộ " + when(ss.at) : "Chưa đồng bộ";
+    return '<div class="mt"><div class="xs"><b>Đồng bộ</b> · <span class="' + (ss.status === "err" ? "au-bad" : ss.status === "ok" ? "au-ok" : "muted") + '">' + esc(t) + "</span></div>" + (ss.err ? '<div class="note warn mt">' + esc(ss.err) + "</div>" : "") +
+      (ss.remoteNewer ? '<div class="note mt">Có bản mới hơn từ ' + esc((ss.remote && ss.remote.by) || "máy khác") + '.</div>' : "") +
+      '<div class="au-act mt"><button class="btn" type="button" data-ausync="now"' + (ss.status === "busy" ? " disabled" : "") + '>Đồng bộ ngay</button>' + (ss.remoteNewer ? '<button class="btn" type="button" data-ausync="cloud">Tải bản mới</button>' : "") + "</div></div>";
+  }
+  /* Cổng đăng nhập: chỉ hiện khi đã có cấu hình, chưa đăng nhập, chưa chọn "Dùng không đăng nhập" */
+  function gate() {
+    var el = document.getElementById("authgate"), extra = special(), show = !!extra || (!!config() && st.ready && !!auth && !st.user && lsGet(SKIP) !== "1");
+    if (!show) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("div"); el.id = "authgate"; el.className = "authgate"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "au-t"); document.body.appendChild(el); }
+    var keep = el.querySelector("#au-email"), ev = keep ? keep.value : "";
+    el.innerHTML = '<div class="card au-card">' + (extra || '<h2 id="au-t">' + (st.mode === "up" ? "Tạo tài khoản" : "Đăng nhập GEO Workspace") + '</h2><p class="xs muted">Dùng chung dữ liệu trên nhiều máy và với nhóm.</p>' + form(true) + msgs()) + "</div>";
+    if (ev && el.querySelector("#au-email")) el.querySelector("#au-email").value = ev;
+  }
+  function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-aumig],[data-aumigretry],[data-aumigstop],[data-ausync],[data-auretry],[data-augoogle],[data-auemail],[data-aureset],[data-auout],[data-auskip],[data-aumode],[data-aucfg],[data-aucfgoff]"); if (!t) return;
+    e.preventDefault(); st.note = "";
+    if (t.hasAttribute("data-augoogle")) google();
+    else if (t.hasAttribute("data-auemail")) emailIn(val("au-email"), (document.getElementById("au-pw") || {}).value || "");
+    else if (t.hasAttribute("data-aureset")) reset(val("au-email"));
+    else if (t.hasAttribute("data-auout")) signOut();
+    else if (t.hasAttribute("data-auskip")) skip();
+    else if (t.hasAttribute("data-aumig")) { var am = st.askMig; st.askMig = null; if (t.getAttribute("data-aumig") === "yes") G.Sync.migStart(am.acct); else { lsSet("geo-mig-asked-" + am.acct, "1"); lsSet("geo-acct", am.acct); location.reload(); } }
+    else if (t.hasAttribute("data-aumigretry")) location.reload();
+    else if (t.hasAttribute("data-aumigstop")) G.Sync.migCancel();
+    else if (t.hasAttribute("data-ausync")) { var w = t.getAttribute("data-ausync"); if (w === "cloud") G.Sync.pull(); else G.Sync.push(); }
+    else if (t.hasAttribute("data-auretry")) { st.err = ""; emit(); start(); }
+    else if (t.hasAttribute("data-aumode")) { st.mode = t.getAttribute("data-aumode"); st.err = ""; emit(); }
+    else if (t.hasAttribute("data-aucfg")) { if (!saveConfig(val("au-cfg"))) { st.err = "Không đọc được cấu hình. Cần có apiKey, authDomain và projectId."; emit(); } }
+    else if (t.hasAttribute("data-aucfgoff")) clearConfig();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target && (e.target.id === "au-pw" || e.target.id === "au-email")) { var b = document.querySelector("[data-auemail]"); if (b) b.click(); } });
+
+  if (G.Sync) G.Sync.on(function () { emit(); });
+  G.Auth = { DEF: DEF, parseConfig: parseConfig, validEmail: validEmail, toLogin: toLogin, isAlias: isAlias, shown: shown, pwOk: pwOk, errMsg: errMsg, start: start, panelHtml: panelHtml, state: function () { return st; }, configured: function () { return !!config(); }, onChange: function (f) { onChange = f; } };
+})();

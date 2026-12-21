@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"","local":true,"windows":["main"],"permissions":["core:default","allow-geo-load","allow-geo-render"]},"remote-web":{"identifier":"remote-web","description":"","remote":{"urls":["https://steveseo.github.io/*"]},"local":true,"windows":["main"],"permissions":["core:default","allow-geo-load","allow-geo-render"]}}

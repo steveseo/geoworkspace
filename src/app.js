@@ -8,7 +8,8 @@
   /* ---------- Tiện ích ---------- */
   function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function $(id) { return document.getElementById(id); }
-  function pref(k, v) { try { if (v === undefined) return localStorage.getItem("geo-ui-" + k); localStorage.setItem("geo-ui-" + k, v); } catch (e) { return null; } }
+  /* 21/12/2026 Đợt 2: Client ID Google lưu riêng theo tài khoản đăng nhập */
+  function pref(k, v) { if (k === "gsc_cid" && G.Projects && G.Projects.acct) k += "-u" + G.Projects.acct; try { if (v === undefined) return localStorage.getItem("geo-ui-" + k); localStorage.setItem("geo-ui-" + k, v); } catch (e) { return null; } }
   var P = {
     rival: "M7 8a3 3 0 1 0 0-.01M17 8a3 3 0 1 0 0-.01M2 20c0-3 2.2-5 5-5s5 2 5 5M12 20c0-3 2.2-5 5-5s5 2 5 5",
     cannibal: "M9 9h11v11H9zM15 5V4H4v11h1M12.5 14.5h4",
@@ -969,7 +970,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261219zo");
+        WK = new Worker("src/worker.js?v=20261221l");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -4490,12 +4491,12 @@
     var ready = usingExt ? !!v && !GEO.Fetcher.extUntrusted() : !!m.scanner_url;
     var renderOpt = ""; /* 19/11/2026: ô "Đọc JavaScript" thay bằng Kiểu quét Fast/Deep Crawl trong crawlForm */
     /* Đã cài đặt xong: chỉ còn một dòng, phần cài đặt gập lại */
-    if (ready) return '<details class="srcset" data-key="src-set"><summary><span class="xs">Nguồn tải: <b>' + (usingExt ? "tiện ích GEO Helper " + v : "máy quét Cloudflare") + '</b></span> ' + pill("pass", "Đã kết nối") + ' <span class="xs muted">Đổi</span></summary>' + srcBox(m, prov, v, dis, usingExt, false) + "</details>" + renderOpt;
+    if (ready) return '<details class="srcset" data-key="src-set"><summary><span class="xs">Nguồn tải: <b>' + (usingExt ? (v === "app" ? "app GEO Workspace" : "tiện ích GEO Helper " + v) : "máy quét Cloudflare") + '</b></span> ' + pill("pass", "Đã kết nối") + ' <span class="xs muted">Đổi</span></summary>' + srcBox(m, prov, v, dis, usingExt, false) + "</details>" + renderOpt;
     return srcBox(m, prov, v, dis, usingExt, crawl);
   }
   function srcBox(m, prov, v, dis, usingExt, crawl) {
     var unt = v && GEO.Fetcher.extUntrusted();
-    return '<div class="srcbox"><div class="srchead"><b>Nguồn tải trang</b> ' + (unt ? pill("fail", "Tiện ích " + v + " chưa kết nối") : v ? pill("pass", "Đã có tiện ích GEO Helper " + v) : pill("not_checked", "Chưa thấy tiện ích")) + "</div>" +
+    return '<div class="srcbox"><div class="srchead"><b>Nguồn tải trang</b> ' + (unt ? pill("fail", "Tiện ích " + v + " chưa kết nối") : v ? pill("pass", v === "app" ? "Đang chạy trong app GEO Workspace" : "Đã có tiện ích GEO Helper " + v) : pill("not_checked", "Chưa thấy tiện ích")) + "</div>" +
       (unt ? '<div class="note">' + ic("info") + "<span><b>Cần kết nối một lần:</b> bấm biểu tượng <b>GEO Workspace Helper</b> trên thanh công cụ Chrome › <b>Kết nối với trang này</b>. Bước này bảo vệ bạn: file HTML hay trang lạ không thể dùng tiện ích. Xong bấm <b>Kiểm tra lại</b>.</span> <button class=\"btn sm\" type=\"button\" style=\"flex:none;white-space:nowrap;align-self:center\" data-extping>Kiểm tra lại</button></div>" : "") +
       '<div class="fld"><select id="src-prov"' + dis + ">" + opt([["auto", "Tự chọn (tiện ích nếu có, không thì máy quét)"], ["extension", "Tiện ích GEO Workspace Helper (không giới hạn)"], ["worker", "Máy quét Cloudflare"]], prov) + "</select></div>" +
       (usingExt ? "" :
@@ -5406,7 +5407,7 @@
     var c = GEO.Crawler.state(), run = GEO.Crawler.isRunning() && isCrwRun(c), m = REAL.meta || {}, last = m.crw_last;
     var ro = SV.state.status === "readonly" || isOldAudit();
     var paused = isCrwRun(c) && c.status === "paused" && !run;
-    var ext = GEO.Fetcher.ext(), src = ext ? "tiện ích GEO Helper" : m.scanner_url ? "máy quét Cloudflare" : null;
+    var ext = GEO.Fetcher.ext(), src = ext ? (ext === "app" ? "app GEO Workspace" : "tiện ích GEO Helper") : m.scanner_url ? "máy quét Cloudflare" : null;
     var opts = [
       ["Cài đặt quét", '<button class="btn sm" type="button" data-ovcrawl' + (ro ? " disabled" : "") + ">Mở</button>", "Kiểu quét, phạm vi, sitemap đặt ở chỗ khác, nguồn tải trang."],
       ["Đọc nội dung do JavaScript tạo ra (trang Cốt lõi)", '<label class="chk"><input type="checkbox" id="crw-js"' + (m.crw_js_enabled ? " checked" : "") + (ext && !ro ? "" : " disabled") + "> " + (m.crw_js_enabled ? "Bật" : "Tắt") + "</label>", ext ? "Bắt được noindex, canonical do JavaScript thêm vào. Có cảnh báo trước khi bật." : "Cần tiện ích GEO Helper."],
@@ -7671,6 +7672,13 @@
       pref("theme", dark ? "light" : "dark"); applyThemeIcon(); GEO.Theme.apply(); toast(dark ? "Đã chuyển sang giao diện sáng" : "Đã chuyển sang giao diện tối");
     };
     $("customize").onclick = function () { $("app").classList.remove("mopen"); openThemePanel(); };
+    /* 21/12/2026: Tài khoản — cổng đăng nhập Firebase, Đợt 1 (docs/APP-DANG-NHAP-DONG-BO.md) */
+    if (G.Auth) {
+      var acctOpen = function () { var e = $("au-email"), v = e ? e.value : ""; drawer(G.Auth.panelHtml(), "acct"); if (v && $("au-email")) $("au-email").value = v; };
+      if ($("acctbtn")) $("acctbtn").onclick = function () { $("app").classList.remove("mopen"); acctOpen(); };
+      G.Auth.onChange(function () { var d = $("drawer"); if (d && !d.hidden && d.dataset.kind === "acct") acctOpen(); });
+      G.Auth.start();
+    }
     /* 19/12/2026: nút chuông thông báo (docs/PWA-TU-CAP-NHAT.md) */
     if ($("bellbtn")) {
       $("bellbtn").querySelector(".bellic").innerHTML = ic("n_bell");

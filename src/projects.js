@@ -5,6 +5,12 @@ window.GEO = window.GEO || {};
 (function () {
   "use strict";
   var ED = window.GEO_EDITION === "trial" ? "-trial" : "";
+  /* 21/12/2026 Đợt 2: tách kho theo tài khoản đăng nhập (docs/APP-DANG-NHAP-DONG-BO.md mục 3b).
+     "geo-acct" = mã ngắn của tài khoản đang dùng (auth.js ghi rồi tải lại trang); rỗng = dùng không đăng nhập (kho cũ).
+     "geo-mig" = đang chuyển dự án cũ lên tài khoản: tạm dùng kho không đăng nhập cho tới khi xong. */
+  var ACCT = ""; try { ACCT = localStorage.getItem("geo-acct") || ""; if (localStorage.getItem("geo-mig")) ACCT = ""; } catch (e) { /* bỏ qua */ }
+  if (!/^[a-z0-9]{0,16}$/.test(ACCT)) ACCT = "";
+  ED += ACCT ? "-u" + ACCT : "";
   var KL = "geo-projects" + ED, KC = "geo-current" + ED;
   function rd() { try { var x = JSON.parse(localStorage.getItem(KL) || "[]"); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
   function wr(l) { try { localStorage.setItem(KL, JSON.stringify(l)); } catch (e) { /* bỏ qua */ } }
@@ -12,7 +18,7 @@ window.GEO = window.GEO || {};
   if (!/^[a-z0-9]{0,16}$/.test(slot)) slot = "";
   function go(s) { try { localStorage.setItem(KC, s); } catch (e) { /* bỏ qua */ } location.href = location.pathname + location.search; }
   GEO.Projects = {
-    slot: slot,
+    slot: slot, acct: ACCT, ed: ED,
     suffix: ED + (slot ? "-p" + slot : ""),
     /* [{slot, name, domain}] — dự án đang mở đứng đầu */
     list: function () { var l = rd(); return l.filter(function (x) { return x.slot === slot; }).concat(l.filter(function (x) { return x.slot !== slot; })); },
@@ -27,6 +33,9 @@ window.GEO = window.GEO || {};
     /* Bỏ dự án đang mở khỏi danh sách (sau khi xóa dữ liệu) */
     forget: function () { wr(rd().filter(function (x) { return x.slot !== slot; })); },
     open: function (s) { if (s !== slot) go(s); },
+    /* Đồng bộ: thêm dự án có trên mây vào danh sách (chưa tải dữ liệu) */
+    add: function (s, name, domain) { var l = rd(); if (l.some(function (x) { return x.slot === s; })) return; l.push({ slot: s, name: name, domain: domain }); wr(l); },
+    all: function () { return rd(); },
     /* Kho mới, trống → màn hình chào để tạo dự án */
     create: function () { go(Date.now().toString(36)); }
   };

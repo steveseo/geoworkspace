@@ -1,0 +1,150 @@
+# App .exe + Cổng đăng nhập + Đồng bộ nhóm (BẢN THIẾT KẾ — CHỜ DUYỆT)
+
+Ngày: 21/12/2026. Trạng thái: Đợt 1 xong (src/auth.js, cấu hình nhóm gắn sẵn). Đợt 2 chưa code.
+
+## 1. Vấn đề
+Dữ liệu (dự án, số liệu GSC/GA4, site/property đã chọn) chỉ nằm trong trình duyệt từng máy.
+Cùng email nhưng máy 2 không thấy gì của máy 1. Nhóm không xem chung được.
+
+## 2. Đã chốt với người dùng
+| Mục | Chốt |
+|---|---|
+| Người dùng | Mình và nhóm (không bán, không gói trả phí) |
+| Dạng app | App .exe riêng (vẫn giữ bản web steveseo.github.io) |
+| Đăng nhập | Google + email/mật khẩu |
+| Lưu dữ liệu | Firebase gói Spark miễn phí (Auth + Firestore) |
+| Dùng chung | Cần: nhiều tài khoản xem/sửa chung một dự án |
+
+Đo thực tế máy 1 (21/12/2026): IndexedDB 41,5 MB → nén còn ước ~5–8 MB, dưới 1% gói 1 GB.
+
+## 3. Cấu trúc
+| Phần | Cách làm |
+|---|---|
+| .exe | Tauri (nhẹ, miễn phí) bọc nguyên app web hiện tại. Không mua chữ ký số → Windows cảnh báo lần đầu (More info → Run anyway). Bản mới đặt trên GitHub Releases, app tự báo cập nhật. |
+| Đăng nhập | Firebase Auth: Google, email/mật khẩu, quên mật khẩu. Mật khẩu do Firebase giữ, app không lưu. |
+| Dữ liệu trên mây | Firestore. Mỗi dự án = 1 tài liệu chính + các gói con (GSC, GA4, quét, kết luận), nén gzip, chia mảnh < 900 KB. |
+| Trên máy | Vẫn giữ IndexedDB làm bản sao: mất mạng vẫn xem/sửa, có mạng thì đẩy lên. |
+| Không lên mây | API key, Client ID, token Google, tùy chọn giao diện riêng của máy. |
+
+## 3b. Tách dữ liệu theo tài khoản (chốt 21/12/2026)
+| Việc | Cách làm |
+|---|---|
+| Mỗi tài khoản chỉ thấy dữ liệu của mình | Đăng nhập Công ty A → chỉ dự án của A; đổi sang B → chỉ dự án của B |
+| Kho trên máy | Tách theo tài khoản: IndexedDB `geo-workspace` + hậu tố uid; localStorage dự án (`geo-projects`, `geo-current`) cũng theo uid. "Dùng không đăng nhập" giữ kho hiện tại (không hậu tố) |
+| Dữ liệu cũ | Lần đầu đăng nhập: hỏi "Đưa N dự án vào tài khoản …?". Không → vẫn ở chế độ không đăng nhập. Không tự xóa |
+| Đăng xuất | Ẩn dữ liệu tài khoản đó (giữ kho trên máy để mở nhanh lần sau) |
+| Thanh trên cùng | Hiện tài khoản đang dùng |
+| Client ID / API key | Lưu theo tài khoản trên máy (A và B dùng Client ID khác nhau được). Không lên mây |
+| Firestore Security Rules | Chỉ chủ/thành viên dự án đọc ghi; thử thẳng API bằng tài khoản khác phải bị từ chối |
+| Khách ngoài nhóm | Dùng chung project Firebase nhóm; riêng tư nhờ Security Rules. Chủ Firebase vẫn xem được qua trang quản trị. Mã hóa đầu-cuối (khách tự đặt mật khẩu dữ liệu) để đợt sau |
+
+## 4. Nhóm & quyền
+| Vai trò | Quyền |
+|---|---|
+| Chủ dự án | Mọi quyền, mời/xóa thành viên, xóa dự án |
+| Biên tập | Lấy số liệu, sửa kết luận, quét |
+| Người xem | Chỉ xem |
+
+- Mời bằng email; người được mời đăng nhập đúng email đó là thấy dự án.
+- Quyền kiểm tra bằng Firestore Security Rules (phía máy chủ), không chỉ ẩn nút.
+- Số liệu GSC/GA4 người A lấy về thì người B xem được, không cần B có quyền GSC/GA4.
+
+## 5. Đồng bộ
+| Lúc | Hành vi |
+|---|---|
+| Mở app / đăng nhập | Tải danh sách dự án mình có quyền; gói nào trên mây mới hơn thì tải về |
+| Sau khi sửa | Gom 30 giây rồi đẩy lên |
+| Đang mở mà người khác sửa | Nhận thay đổi tự động (lắng nghe Firestore), hiện "Ngọc vừa cập nhật GSC" |
+| Hai người sửa cùng gói | Gói số liệu: giữ bản lấy sau. Kết luận người dùng: gộp theo từng cặp/URL; trùng đúng một mục thì hỏi, không tự xóa |
+| Thanh trên cùng | Chữ màu: ✓ Đã đồng bộ 10:32 · ! Chưa đồng bộ · ✕ Mất mạng |
+
+## 6. Chuyển dữ liệu cũ
+Lần đầu đăng nhập: hỏi "Đưa N dự án trên máy này lên tài khoản?". Đưa lên xong vẫn giữ bản trên máy. Trùng tên dự án đã có trên mây → hỏi gộp hay tạo bản riêng.
+
+## 7. Giao diện thêm
+- Màn đăng nhập (trước khi vào app). Có nút "Dùng không đăng nhập" để chạy như hiện nay.
+- Mục "Tài khoản" gộp vào menu cài đặt có sẵn (không thêm mục menu trái mới).
+- Trong dự án: nút "Chia sẻ" → danh sách thành viên + vai trò.
+
+## 8. Chia đợt
+| Đợt | Nội dung | Kiểm thử |
+|---|---|---|
+| 1 | Firebase Auth + màn đăng nhập + chế độ không đăng nhập | Đăng nhập Google/email, đăng xuất, quên mật khẩu |
+| 2 | Tách kho theo tài khoản + đẩy/tải dự án của 1 người, nén + chia mảnh, chuyển dữ liệu cũ, Security Rules cơ bản | 2 trình duyệt cùng tài khoản thấy giống nhau; mất mạng rồi có mạng lại |
+| 3 | Chia sẻ nhóm, vai trò, Security Rules | Người xem không ghi được (thử thẳng API) |
+| 4 | Đóng gói .exe Tauri + tự cập nhật | Cài trên Windows sạch |
+
+## 9. Người dùng phải tự làm (mình hướng dẫn từng bước)
+1. Tạo project Firebase (miễn phí, không cần thẻ).
+2. Bật Authentication: Google + Email/Password.
+3. Tạo Firestore.
+4. Gửi mình đoạn cấu hình web (apiKey Firebase là mã công khai, không phải bí mật).
+
+## 10. Rủi ro
+| Rủi ro | Xử lý |
+|---|---|
+| Vượt 20.000 lượt ghi/ngày | Gom ghi 30 giây; ước nhóm nhỏ chỉ vài nghìn lượt/ngày |
+| Gói > 1 MB | Nén + chia mảnh |
+| Firebase dừng phục vụ khi vượt hạn mức | App vẫn chạy bằng bản trên máy, đồng bộ lại ngày hôm sau |
+| Lộ dữ liệu khách | Security Rules theo thành viên dự án; kiểm thử bằng tài khoản không có quyền |
+
+## 11. Đợt 2 — đã làm (21/12/2026)
+| Phần | Cách làm |
+|---|---|
+| Kho theo tài khoản | `projects.js`: hậu tố `-u<12 ký tự uid>` cho IndexedDB và danh sách dự án. `auth.js` ghi `geo-acct` rồi tải lại trang khi đăng nhập/đăng xuất. Chưa đăng nhập → kho cũ |
+| Nội dung đồng bộ | Đúng file sao lưu (`GEO.Backup.build`) → gzip → base64 → mảnh 700 KB. Tải về kiểm tra mã SHA-256 bằng `GEO.Backup.inspect` rồi mới thay |
+| Firestore | `projects/{project_id}` {owner, email, name, domain, hash, n, size, at, by} + `projects/{id}/chunks/{i}` {d} |
+| Khi nào đẩy | Bắt mọi lệnh ghi của Repo (và `setMeta` cho mục cài đặt dự án) → gom 30 giây; ẩn tab cũng đẩy. Hash không đổi thì không ghi |
+| Khi mở app | Thêm dự án trên mây vào danh sách; dự án đang mở: `decide()` → đẩy / tải / hỏi |
+| Hai nơi cùng sửa | Khung hỏi "Giữ bản trên máy này" / "Dùng bản trên mây" |
+| Máy khác vừa lưu | Lắng nghe tài liệu dự án đang mở → báo "Có bản mới hơn" + nút Tải bản mới (không tự thay khi đang làm) |
+| Dự án cũ | Lần đầu đăng nhập: hỏi đưa vào tài khoản; Có → lần lượt mở từng dự án ở kho cũ, đẩy lên, xong chuyển sang kho tài khoản (tự tải về). Bản cũ trên máy giữ nguyên |
+| Client ID Google | `pref("gsc_cid")` lưu riêng theo tài khoản |
+| Security Rules | `tools/firebase/firestore.rules` (chủ sở hữu mới đọc/ghi) |
+| Chưa làm | Xóa dự án trên mây khi xóa trên máy; dự án trùng id ở 2 tài khoản (khôi phục cùng file sao lưu) sẽ báo từ chối quyền; kết quả quét tạm không đồng bộ (giống file sao lưu) |
+
+## 12. Tài khoản bằng tên đăng nhập (không cần email) — 21/12/2026
+
+- Ô "Email" đổi thành "Email hoặc tên đăng nhập". Có `@` → coi là email. Không có `@` → tên đăng nhập.
+- Tên đăng nhập hợp lệ: 3–30 ký tự, chữ thường a–z, số, `.` `_` `-`, bắt đầu bằng chữ hoặc số. Chữ hoa tự đổi thành chữ thường.
+- Bên trong đổi thành email ảo `<tên>@geo.invalid` (đuôi `.invalid` không bao giờ nhận thư) để dùng chung đăng nhập email/mật khẩu miễn phí của Firebase.
+- Tài khoản tên đăng nhập: không gửi thư xác minh; "Quên mật khẩu" báo "Liên hệ quản trị nhóm để đặt lại" (quản trị đặt lại trong Firebase Console → Authentication).
+- Hiển thị: tên đăng nhập (không hiện đuôi ảo), nguồn "Tên đăng nhập".
+
+## 13. Cùng một dự án ở 2 tài khoản — 21/12/2026
+
+- Lỗi thật: tài khoản B đưa lên dự án mà tài khoản A đã đưa (cùng mã dự án) → Firebase từ chối vì mỗi tài liệu chỉ có 1 chủ.
+- Sửa: tài liệu mới trên mây có mã `<acct>_<mã dự án>` (acct = 12 ký tự đầu của uid) và lưu trường `pid` = mã dự án. Mỗi tài khoản có bản riêng, không chạm nhau.
+- Tài liệu cũ (mã = mã dự án, tạo trước bản này) vẫn dùng tiếp: khi mở app, danh sách dự án của tài khoản ghi lại tài liệu nào ứng với mã dự án nào.
+
+## 14. Rà phụ thuộc trước khi làm .exe (Đợt 4) — 21/12/2026
+
+| Phụ thuộc | Dùng ở đâu | Trong .exe (Tauri) |
+|---|---|---|
+| Tiện ích Chrome: `load` (tải trang không vướng CORS, chuỗi chuyển hướng, IP) | Mọi chức năng quét qua `GEO.Fetcher` | Thay bằng lệnh tải trang viết trong Rust (dễ) |
+| Tiện ích Chrome: `render` (mở tab đọc trang JavaScript) | Deep Crawl, "Đọc nội dung do JavaScript tạo ra", kiểm tra link | Thay bằng cửa sổ ẩn của app (vừa) |
+| Máy quét Cloudflare | Dự phòng khi không có tiện ích | Dùng nguyên |
+| Đăng nhập Google (Firebase) | Tài khoản | Phải mở trình duyệt ngoài (khó) |
+| Kết nối GSC/GA4 (`google.accounts.oauth2` trong gsc.js) | Web Analytics | Cùng vấn đề: Google chặn trong app → cần đăng nhập qua trình duyệt ngoài, có thể cần tạo Client ID loại "Desktop" (khó) |
+
+Kết luận: chỉ phải thay 1 chỗ (`GEO.Fetcher`) cho tiện ích; phần khó là 2 luồng đăng nhập Google.
+
+## 15. Bản thử .exe (Đợt 4a) — 21/12/2026
+
+- Thư mục `desktop/` (Tauri 2). Công cụ dựng cài ở `D:\dev` (Build Tools, Rust). Dựng bằng `tools/build-desktop.ps1`: chép index.html, assets, src, manifest.json, sw.js, changelog.json, notices.json vào `desktop/dist` rồi `cargo tauri build`.
+- Tải trang: lệnh Rust `geo_load(url, head)` thay tiện ích, trả cùng dạng `{url, finalUrl, urls, chain, status, contentType, xRobots, text, truncated, error, blocked}`: tự theo chuyển hướng (tối đa 10) để ghi chuỗi, chặn địa chỉ nội bộ, chờ tối đa 20 giây, cắt ở 3 MB.
+- `GEO.Fetcher`: khi chạy trong app (`window.__TAURI__`) coi như đã có "tiện ích" bản `app`, đã kết nối; tải qua `geo_load`. Yêu cầu đọc JavaScript (render): lệnh `geo_render` tải trang trước (lấy mã trạng thái), rồi mở cửa sổ ẩn, chờ tải xong + 1,5 giây, lấy `outerHTML` qua WebView2 ExecuteScript, đóng cửa sổ. Lần lượt từng trang, chờ tối đa 30 giây; chặn điều hướng vào địa chỉ nội bộ. Chữ trong app: khi chạy .exe ghi "app GEO Workspace" thay "tiện ích GEO Helper".
+- Đăng nhập: tên đăng nhập / email. Đăng nhập Google và kết nối GSC/GA4 chưa hỗ trợ trong bản thử (dùng bản web).
+
+## 16. Cập nhật bản .exe (Đợt 4b)
+
+| Phần | Cách cập nhật | Người dùng phải làm |
+|---|---|---|
+| Web tool (giao diện, thuật toán) | App mở `boot.html` → tải `https://steveseo.github.io/geoworkspace/` (chờ tối đa 8 giây). Đẩy GitHub là mọi máy nhận bản mới ở lần mở sau | Không |
+| Mất mạng / web không phản hồi | Dùng bản đóng gói sẵn trong .exe (có thể cũ hơn) | Không |
+| Vỏ .exe (đọc trang, render) | Tauri Updater: khi mở app kiểm tra `releases/latest/download/latest.json` trên GitHub; có bản mới thì hỏi "Cập nhật / Để sau" | Bấm "Cập nhật" |
+
+- Lệnh `geo_load`, `geo_render` chỉ cho trang trong app và `https://steveseo.github.io/*` gọi (capabilities `remote`).
+- Bản cập nhật vỏ ký bằng khóa riêng ở `D:\dev\keys\geo-updater.key` (không đưa vào git, không chia sẻ). Mất khóa thì máy đã cài không nhận cập nhật tự động được nữa, phải cài tay.
+- Phát hành vỏ mới: tăng `version` trong `tauri.conf.json` + `Cargo.toml` → `tools/build-desktop.ps1` → đăng GitHub Release kèm `GEO-Workspace-setup.exe` và `latest.json` trong `desktop/release/` (chỉ khi người dùng bảo).
+- Dữ liệu trên máy (localStorage) theo địa chỉ trang: bản web nạp từ GitHub và bản đóng gói dùng 2 vùng riêng; dữ liệu chung nhờ đồng bộ Firebase sau khi đăng nhập.
