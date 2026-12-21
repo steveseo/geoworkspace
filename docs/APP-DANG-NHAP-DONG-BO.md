@@ -168,11 +168,16 @@ Tiện ích cài từ ZIP không tự cập nhật được (Chrome chỉ tự c
 
 - Thẻ 2 cột (chỉ cổng đăng nhập thường; màn chuyển dữ liệu / chọn bản giữ nguyên 1 cột). Rộng tối đa 860 px; dưới 760 px xếp 1 cột, ẩn cột trái.
 - Cột trái: nền chuyển màu theo logo (navy #0F1B3D → xanh #1F3FA8 → tím #6B2FC9), logo `assets/logo-geoxspace-icon.png` + chữ GEO**X**SPACE (X cyan #12C0F5), đúng 1 câu "Optimize Your Workspace — tối ưu website cho thời AI Search." (không có dòng ✓, người dùng chốt), Geno cỡ lớn (~160 px) + bong bóng lời nói + tên tư thế. Cột phải: form cũ (không đổi chức năng).
+- Cập nhật 21/12/2026 (người dùng gửi ảnh mẫu sóng ánh sáng): nền cột trái tối hơn (#060A1A → #0F1B3D → #1E0F3F) + lớp sóng SVG tự vẽ (`waveSvg()`: 2 dải, mỗi dải 14 đường sin mảnh lệch pha, nét chuyển xanh #12C0F5 → #1F6BFF → tím #A855F7, có quầng sáng nhẹ), nằm dưới chữ, không bắt chuột. Logo, câu giới thiệu, Geno và bong bóng căn giữa.
+- Cột phải căn lại (người dùng: "chưa cân đối"): nút Google thành nút viền (không còn 2 nút chính), "Quên mật khẩu" là link nhỏ ngang hàng nhãn Mật khẩu, nút "Đăng nhập"/"Tạo tài khoản" là nút chính rộng hết cột, dòng "Chưa có tài khoản?" căn giữa, "Dùng không đăng nhập" căn giữa dưới đường kẻ. Dòng báo lỗi/thông báo nằm ngay dưới nút chính. Chỉ áp cho cổng đăng nhập; khung Tài khoản trong app giữ nguyên.
+- Phần đầu cột trái to, đầy hơn (người dùng: "hơi trống"): logo xếp dọc (biểu tượng 96 px có quầng sáng, chữ GEOXSPACE 20 px), câu giới thiệu 14 px; nền thêm 24 chấm sao nhỏ ở nửa trên (vị trí cố định, không ngẫu nhiên). Không thêm nội dung chữ.
+- Câu giới thiệu đổi thành danh sách 3 dòng (người dùng chốt ý, nhờ viết lại): "Optimize your workspace" · "Save your time" · "Get every task done with ease"; mỗi dòng 1 chấm tròn nhỏ màu cyan / xanh / tím, căn giữa cả khối.
+- Tiêu đề trên danh sách (người dùng chọn): "Work with ease, grow with peace." chữ trắng 15 px, đậm 500.
 - Geno chọn theo hàm thuần `GEO.Auth.genoMood({ev, busy, err, note, mode, hour})` → `{pose, say}`; ưu tiên: thành công > lỗi > đang bận > sự kiện > chế độ tạo tài khoản > lời chào.
 
 | Lúc | Tư thế (ảnh `assets/geno/`) | Câu |
 |---|---|---|
-| Mở trang | 01-original | Chào buổi sáng/trưa/chiều/tối (giờ < 11 / < 13 / < 18 / còn lại)! Geno chờ bạn nãy giờ đó. |
+| Mở trang | 24-pilot (người dùng đổi) | Chào buổi sáng/trưa/chiều/tối (giờ < 11 / < 13 / < 18 / còn lại)! Geno chờ bạn nãy giờ đó. |
 | Ô tên đăng nhập | 14-detective | Geno đang nhớ tên bạn… |
 | Ô mật khẩu | 40-ninja | Geno quay đi rồi, không nhìn mật khẩu đâu! |
 | Bấm Google (busy google) | 24-pilot | Mở cửa sổ Google rồi, bạn chọn tài khoản nhé. |

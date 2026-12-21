@@ -1094,7 +1094,7 @@
   /* ---------- Đồng bộ (docs/APP-DANG-NHAP-DONG-BO.md, Đợt 2) ---------- */
   var SY = GEO.Sync._t;
   /* ---------- Geno ở trang đăng nhập (docs/APP-DANG-NHAP-DONG-BO.md mục 18) ---------- */
-  t("LG", "Lời chào theo giờ: sáng, trưa, chiều, tối", ["01-original", "sáng", "trưa", "chiều", "tối"], function () {
+  t("LG", "Lời chào theo giờ: sáng, trưa, chiều, tối", ["24-pilot", "sáng", "trưa", "chiều", "tối"], function () {
     var M = GEO.Auth.genoMood; return [M({ hour: 9 }).pose, /sáng/.test(M({ hour: 9 }).say) && "sáng", /trưa/.test(M({ hour: 12 }).say) && "trưa", /chiều/.test(M({ hour: 15 }).say) && "chiều", /tối/.test(M({ hour: 21 }).say) && "tối"];
   });
   t("LG", "Ô tên đăng nhập → thám tử; ô mật khẩu → ninja", ["14-detective", "40-ninja"], function () {
@@ -1106,6 +1106,9 @@
   });
   t("LG", "Lỗi thì rung, chế độ tạo tài khoản → thợ xây, bỏ qua → cắm trại", [true, "buồn", "17-builder", "32-camping", "39-sherlock"], function () {
     var M = GEO.Auth.genoMood; return [!!M({ err: "Sai" }).shake, M({ err: "Sai" }).name, M({ mode: "up", hour: 9 }).pose, M({ ev: "skip" }).pose, M({ note: "Đã gửi thư" }).pose];
+  });
+  t("LG", "Nền sóng cột trái: 2 dải × 14 đường + 24 chấm sao, không bắt chuột", [28, 24, true, true], function () {
+    var h = GEO.Auth.waveSvg(); return [(h.match(/<path /g) || []).length, (h.match(/<circle /g) || []).length, /aria-hidden="true"/.test(h), /pointer-events:none|pointer-events="none"/.test(h)];
   });
   /* ---------- Báo cập nhật tiện ích (docs/APP-DANG-NHAP-DONG-BO.md mục 17) ---------- */
   t("EX", "So phiên bản tiện ích theo từng số (1.10 mới hơn 1.9)", [true, true, false, false, false], function () {

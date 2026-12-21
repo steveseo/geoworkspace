@@ -109,6 +109,13 @@
     var u = st.user, b = st.busy, up = st.mode === "up";
     if (u) return '<div class="au-me"><div class="av" aria-hidden="true">' + esc((u.name || shown(u.email) || "?").charAt(0).toUpperCase()) + '</div><div><div class="au-n">' + esc(u.name || shown(u.email)) + '</div><div class="xs muted">' + esc(shown(u.email)) + " · " + (u.provider === "google.com" ? "Google" : isAlias(u.email) ? "Tên đăng nhập" : "Email") + (u.provider === "password" && !u.verified && !isAlias(u.email) ? ' · ! Chưa xác minh email' : "") + '</div></div></div>' +
       '' + syncHtml() + '<div class="au-act mt"><button class="btn" type="button" data-auout>Đăng xuất</button></div>';
+    if (inGate) return '<button class="btn au-g au-gw" type="button" data-augoogle' + (b ? " disabled" : "") + '><svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>' + (b === "google" ? "Đang mở cửa sổ Google…" : "Đăng nhập bằng Google") + "</button>" +
+      '<div class="au-or xs muted"><span>hoặc dùng email / tên đăng nhập</span></div>' +
+      '<div class="fld"><label for="au-email">Email hoặc tên đăng nhập</label><input id="au-email" type="text" autocomplete="username" autocapitalize="off" spellcheck="false"></div>' +
+      '<div class="fld"><div class="au-lrow"><label for="au-pw">Mật khẩu</label>' + (up ? "" : '<a href="#" class="xs" data-aureset>Quên mật khẩu?</a>') + '</div><input id="au-pw" type="password" autocomplete="' + (up ? "new-password" : "current-password") + '" placeholder="' + (up ? "Ít nhất 6 ký tự" : "") + '"></div>' +
+      '<button class="btn pri au-g" type="button" data-auemail' + (b ? " disabled" : "") + ">" + (b === "email" ? "Đang xử lý…" : up ? "Tạo tài khoản" : "Đăng nhập") + "</button>" + msgs() +
+      '<p class="xs muted au-c">' + (up ? 'Đã có tài khoản? <a href="#" data-aumode="in">Đăng nhập</a>' : 'Chưa có tài khoản? <a href="#" data-aumode="up">Tạo tài khoản</a>') + "</p>" +
+      '<p class="xs au-c au-skip"><a href="#" data-auskip>Dùng không đăng nhập</a> <span class="muted">· dữ liệu chỉ lưu trên máy này</span></p>';
     return '<button class="btn pri au-g" type="button" data-augoogle' + (b ? " disabled" : "") + ">" + (b === "google" ? "Đang mở cửa sổ Google…" : "Đăng nhập bằng Google") + "</button>" +
       '<div class="au-or xs muted"><span>hoặc dùng email / tên đăng nhập</span></div>' +
       '<div class="fld"><label for="au-email">Email hoặc tên đăng nhập</label><input id="au-email" type="text" autocomplete="username" autocapitalize="off" spellcheck="false"></div>' +
@@ -165,7 +172,7 @@
     if (c.ev === "pw") return r("40-ninja", "Geno quay đi rồi, không nhìn mật khẩu đâu!");
     if (c.ev === "reset") return r("39-sherlock", "Geno giúp bạn tìm lại mật khẩu.");
     if (c.mode === "up") return r("17-builder", "Cùng Geno tạo tài khoản mới nào!");
-    return r("01-original", "Chào buổi " + (h < 11 ? "sáng" : h < 13 ? "trưa" : h < 18 ? "chiều" : "tối") + "! Geno chờ bạn nãy giờ đó.");
+    return r("24-pilot", "Chào buổi " + (h < 11 ? "sáng" : h < 13 ? "trưa" : h < 18 ? "chiều" : "tối") + "! Geno chờ bạn nãy giờ đó.");
   }
   var genoEv = "";
   function genoNow() { return genoMood({ ev: genoEv, busy: st.busy, err: st.err, note: st.note, mode: st.mode }); }
@@ -173,9 +180,25 @@
     return '<img class="au-geno' + (m.shake ? " au-shake" : "") + '" src="assets/geno/' + m.pose + '.webp?v=12" alt="" width="160" height="160">' +
       '<div class="au-say" aria-live="polite">' + esc(m.say) + '</div><div class="au-gname">Geno · ' + esc(m.name) + "</div>";
   }
+  /* Nền sóng ánh sáng (mục 18): 2 dải, mỗi dải 14 đường sin mảnh lệch pha; tự vẽ, không dùng ảnh */
+  function waveSvg() {
+    var out = "", W = 440, H = 520;
+    [[300, 46, 0.9, 0], [390, 34, 1.2, 2.1]].forEach(function (b, k) {
+      for (var i = 0; i < 14; i++) {
+        var ph = b[3] + i * 0.16, amp = b[1] * (0.6 + i / 22), d = "";
+        for (var x = -20; x <= W + 20; x += 20) { var y = b[0] + Math.sin(x / 70 * b[2] + ph) * amp + Math.sin(x / 31 + ph * 2) * 8; d += (x === -20 ? "M" : " L") + x + " " + y.toFixed(1); }
+        out += '<path d="' + d + '" stroke="url(#auwg' + k + ')" stroke-width="' + (i % 4 ? 0.7 : 1.3) + '" fill="none" opacity="' + (0.25 + (i % 5) * 0.12).toFixed(2) + '"/>';
+      }
+    });
+    for (var j = 0; j < 24; j++) { var sx = (j * 97 + 23) % W, sy = 20 + (j * 53 % 220), sr = j % 5 ? 0.9 : 1.6; out += '<circle cx="' + sx + '" cy="' + sy + '" r="' + sr + '" fill="' + (j % 3 ? "#B9C6E4" : "#12C0F5") + '" opacity="' + (0.35 + (j % 4) * 0.15).toFixed(2) + '"/>'; }
+    return '<svg class="au-wave" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="pointer-events:none">' +
+      '<defs><linearGradient id="auwg0" x1="0" x2="1"><stop offset="0" stop-color="#12C0F5"/><stop offset=".55" stop-color="#1F6BFF"/><stop offset="1" stop-color="#A855F7"/></linearGradient>' +
+      '<linearGradient id="auwg1" x1="0" x2="1"><stop offset="0" stop-color="#1F6BFF"/><stop offset=".5" stop-color="#A855F7"/><stop offset="1" stop-color="#12C0F5"/></linearGradient>' +
+      '<filter id="auwf"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#auwf)">' + out + "</g></svg>";
+  }
   function sideHtml() {
-    return '<aside class="au-side"><div class="au-brand"><img src="assets/logo-geoxspace-icon.png" alt="" width="46" height="31"><span>GEO<b>X</b>SPACE</span></div>' +
-      '<p class="au-tag">Optimize Your Workspace — tối ưu website cho thời AI Search.</p><div class="au-gbox" id="au-gbox">' + genoInner(genoNow()) + "</div></aside>";
+    return '<aside class="au-side">' + waveSvg() + '<div class="au-brand"><img src="assets/logo-geoxspace-icon.png" alt="" width="96" height="65"><span>GEO<b>X</b>SPACE</span></div>' +
+      '<p class="au-head">Work with ease, grow with peace.</p><ul class="au-tag"><li>Optimize your workspace</li><li>Save your time</li><li>Get every task done with ease</li></ul><div class="au-gbox" id="au-gbox">' + genoInner(genoNow()) + "</div></aside>";
   }
   function genoSet(ev) { genoEv = ev; var b = document.getElementById("au-gbox"); if (b) b.innerHTML = genoInner(genoNow()); }
   /* Cổng đăng nhập: chỉ hiện khi đã có cấu hình, chưa đăng nhập, chưa chọn "Dùng không đăng nhập" */
@@ -191,7 +214,7 @@
     var keep = el.querySelector("#au-email"), ev = keep ? keep.value : "";
     delete el.dataset.bye;
     el.innerHTML = extra ? '<div class="card au-card">' + extra + "</div>" :
-      '<div class="card au-card au-split">' + sideHtml() + '<div class="au-main"><h2 id="au-t">' + (st.mode === "up" ? "Tạo tài khoản" : "Đăng nhập GEO Workspace") + '</h2><p class="xs muted">Dùng chung dữ liệu trên nhiều máy và với nhóm.</p>' + form(true) + msgs() + "</div></div>";
+      '<div class="card au-card au-split">' + sideHtml() + '<div class="au-main"><h2 id="au-t">' + (st.mode === "up" ? "Tạo tài khoản" : "Đăng nhập GEO Workspace") + '</h2><p class="xs muted">Dùng chung dữ liệu trên nhiều máy và với nhóm.</p>' + form(true) + "</div></div>";
     if (ev && el.querySelector("#au-email")) el.querySelector("#au-email").value = ev;
   }
   function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
@@ -217,5 +240,5 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target && (e.target.id === "au-pw" || e.target.id === "au-email")) { var b = document.querySelector("[data-auemail]"); if (b) b.click(); } });
 
   if (G.Sync) G.Sync.on(function () { emit(); });
-  G.Auth = { DEF: DEF, genoMood: genoMood, parseConfig: parseConfig, validEmail: validEmail, toLogin: toLogin, isAlias: isAlias, shown: shown, pwOk: pwOk, errMsg: errMsg, start: start, panelHtml: panelHtml, state: function () { return st; }, configured: function () { return !!config(); }, onChange: function (f) { onChange = f; } };
+  G.Auth = { DEF: DEF, genoMood: genoMood, waveSvg: waveSvg, parseConfig: parseConfig, validEmail: validEmail, toLogin: toLogin, isAlias: isAlias, shown: shown, pwOk: pwOk, errMsg: errMsg, start: start, panelHtml: panelHtml, state: function () { return st; }, configured: function () { return !!config(); }, onChange: function (f) { onChange = f; } };
 })();
