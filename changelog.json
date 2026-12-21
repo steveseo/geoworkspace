@@ -1,13 +1,56 @@
 [
   {
+    "v": "20261221v",
+    "gxs": "GXS1.03",
+    "date": "21/12/2026",
+    "items": [
+      {
+        "k": "Mới",
+        "t": "Đăng nhập và đồng bộ nhiều máy",
+        "d": "Đăng nhập bằng Google, email hoặc tên đăng nhập; dự án tự đồng bộ giữa các máy và tách riêng theo từng tài khoản."
+      },
+      {
+        "k": "Mới",
+        "t": "Trang đăng nhập mới cùng Geno",
+        "d": "Giao diện hai cột theo màu GEOXSPACE, Geno đổi tư thế và lời nói theo từng thao tác của bạn."
+      },
+      {
+        "k": "Cải thiện",
+        "t": "Báo khi GEO Helper có bản mới",
+        "d": "Dòng nguồn tải hiện \"Có bản mới\" kèm 3 bước cập nhật tiện ích."
+      },
+      {
+        "k": "Cải thiện",
+        "t": "Hướng dẫn cài GEO Helper gọn hơn",
+        "d": "Hướng dẫn tự đổi theo bản web hoặc bản trên máy, có nút tải file ZIP; form quét ẩn ô số lượng khi không cần."
+      }
+    ]
+  },
+  {
     "v": "20261219zd",
     "gxs": "GXS1.02",
     "date": "19/12/2026",
     "items": [
-      { "k": "Mới", "t": "Phân tích Search Console & Analytics", "d": "Cảnh báo các sự kiện đo lường trùng lặp, dự báo lưu lượng truy cập trong 1–3 tháng tới và tự động phân loại ý định từ khóa." },
-      { "k": "Mới", "t": "Ưu tiên hôm nay", "d": "Hiển thị tối đa 4 đầu việc cần xử lý trên trang Tổng quan kèm mức độ ưu tiên (Cao, Vừa, Thấp), hỗ trợ mở nhanh chỉ với một thao tác nhấp." },
-      { "k": "Mới", "t": "Thống kê người dùng từ AI", "d": "Bổ sung số lượng người dùng vào khối AI Visibility, cho phép chuyển đổi trực tiếp giữa dữ liệu Phiên và Người dùng trên biểu đồ." },
-      { "k": "Mới", "t": "Trợ lý vận hành Geno (Beta)", "d": "Trợ lý ảo hiển thị trực tiếp trong ứng dụng với các tư thế tương tác theo ngữ cảnh làm việc. Có thể tùy chỉnh bật/tắt trong Cài đặt." }
+      {
+        "k": "Mới",
+        "t": "Phân tích Search Console & Analytics",
+        "d": "Cảnh báo các sự kiện đo lường trùng lặp, dự báo lưu lượng truy cập trong 1–3 tháng tới và tự động phân loại ý định từ khóa."
+      },
+      {
+        "k": "Mới",
+        "t": "Ưu tiên hôm nay",
+        "d": "Hiển thị tối đa 4 đầu việc cần xử lý trên trang Tổng quan kèm mức độ ưu tiên (Cao, Vừa, Thấp), hỗ trợ mở nhanh chỉ với một thao tác nhấp."
+      },
+      {
+        "k": "Mới",
+        "t": "Thống kê người dùng từ AI",
+        "d": "Bổ sung số lượng người dùng vào khối AI Visibility, cho phép chuyển đổi trực tiếp giữa dữ liệu Phiên và Người dùng trên biểu đồ."
+      },
+      {
+        "k": "Mới",
+        "t": "Trợ lý vận hành Geno (Beta)",
+        "d": "Trợ lý ảo hiển thị trực tiếp trong ứng dụng với các tư thế tương tác theo ngữ cảnh làm việc. Có thể tùy chỉnh bật/tắt trong Cài đặt."
+      }
     ]
   },
   {
@@ -15,9 +58,21 @@
     "gxs": "GXS1.01",
     "date": "19/12/2026",
     "items": [
-      { "k": "Cải thiện", "t": "Thông báo cập nhật mới", "d": "Geno gửi thư báo những gì đã thay đổi, chia rõ Mới, Cải thiện, Loại bỏ, Sửa lỗi." },
-      { "k": "Cải thiện", "t": "Thanh báo bản mới rõ hơn", "d": "Hiện số phiên bản GXS và nút Xem thay đổi trước khi tải lại." },
-      { "k": "Loại bỏ", "t": "Nút Để sau trên thanh báo", "d": "Thay bằng nút × nhỏ ở góc để đóng." }
+      {
+        "k": "Cải thiện",
+        "t": "Thông báo cập nhật mới",
+        "d": "Geno gửi thư báo những gì đã thay đổi, chia rõ Mới, Cải thiện, Loại bỏ, Sửa lỗi."
+      },
+      {
+        "k": "Cải thiện",
+        "t": "Thanh báo bản mới rõ hơn",
+        "d": "Hiện số phiên bản GXS và nút Xem thay đổi trước khi tải lại."
+      },
+      {
+        "k": "Loại bỏ",
+        "t": "Nút Để sau trên thanh báo",
+        "d": "Thay bằng nút × nhỏ ở góc để đóng."
+      }
     ]
   },
   {
@@ -25,10 +80,26 @@
     "gxs": "GXS1.00",
     "date": "19/12/2026",
     "items": [
-      { "k": "Mới", "t": "Cài như ứng dụng", "d": "Bấm biểu tượng Cài đặt ở cuối thanh địa chỉ Chrome để mở GEO Workspace trong cửa sổ riêng." },
-      { "k": "Mới", "t": "Tự báo bản mới", "d": "Khi có bản mới, góc dưới màn hình hiện thanh báo, bấm Tải lại là xong." },
-      { "k": "Mới", "t": "Có gì mới", "d": "Xem lại các thay đổi bất cứ lúc nào ở Cài đặt → Có gì mới." },
-      { "k": "Cải thiện", "t": "Dùng ở mọi máy", "d": "Ứng dụng có địa chỉ cố định trên mạng; dữ liệu của bạn vẫn giữ nguyên trên máy." }
+      {
+        "k": "Mới",
+        "t": "Cài như ứng dụng",
+        "d": "Bấm biểu tượng Cài đặt ở cuối thanh địa chỉ Chrome để mở GEO Workspace trong cửa sổ riêng."
+      },
+      {
+        "k": "Mới",
+        "t": "Tự báo bản mới",
+        "d": "Khi có bản mới, góc dưới màn hình hiện thanh báo, bấm Tải lại là xong."
+      },
+      {
+        "k": "Mới",
+        "t": "Có gì mới",
+        "d": "Xem lại các thay đổi bất cứ lúc nào ở Cài đặt → Có gì mới."
+      },
+      {
+        "k": "Cải thiện",
+        "t": "Dùng ở mọi máy",
+        "d": "Ứng dụng có địa chỉ cố định trên mạng; dữ liệu của bạn vẫn giữ nguyên trên máy."
+      }
     ]
   }
 ]
