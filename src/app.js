@@ -970,7 +970,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261221l");
+        WK = new Worker("src/worker.js?v=20261221m");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -4491,13 +4491,14 @@
     var ready = usingExt ? !!v && !GEO.Fetcher.extUntrusted() : !!m.scanner_url;
     var renderOpt = ""; /* 19/11/2026: ô "Đọc JavaScript" thay bằng Kiểu quét Fast/Deep Crawl trong crawlForm */
     /* Đã cài đặt xong: chỉ còn một dòng, phần cài đặt gập lại */
-    if (ready) return '<details class="srcset" data-key="src-set"><summary><span class="xs">Nguồn tải: <b>' + (usingExt ? (v === "app" ? "app GEO Workspace" : "tiện ích GEO Helper " + v) : "máy quét Cloudflare") + '</b></span> ' + pill("pass", "Đã kết nối") + ' <span class="xs muted">Đổi</span></summary>' + srcBox(m, prov, v, dis, usingExt, false) + "</details>" + renderOpt;
+    if (ready) return '<details class="srcset" data-key="src-set"><summary><span class="xs">Nguồn tải: <b>' + (usingExt ? "tiện ích GEO Helper " + v : "máy quét Cloudflare") + '</b></span> ' + pill("pass", "Đã kết nối") + (usingExt && GEO.Fetcher.extOutdated() ? " " + pill("partial", "Có bản mới " + GEO.Fetcher.EXT_LATEST) : "") + ' <span class="xs muted">Đổi</span></summary>' + srcBox(m, prov, v, dis, usingExt, false) + "</details>" + renderOpt;
     return srcBox(m, prov, v, dis, usingExt, crawl);
   }
   function srcBox(m, prov, v, dis, usingExt, crawl) {
     var unt = v && GEO.Fetcher.extUntrusted();
-    return '<div class="srcbox"><div class="srchead"><b>Nguồn tải trang</b> ' + (unt ? pill("fail", "Tiện ích " + v + " chưa kết nối") : v ? pill("pass", v === "app" ? "Đang chạy trong app GEO Workspace" : "Đã có tiện ích GEO Helper " + v) : pill("not_checked", "Chưa thấy tiện ích")) + "</div>" +
+    return '<div class="srcbox"><div class="srchead"><b>Nguồn tải trang</b> ' + (unt ? pill("fail", "Tiện ích " + v + " chưa kết nối") : v ? pill("pass", "Đã có tiện ích GEO Helper " + v) : pill("not_checked", "Chưa thấy tiện ích")) + "</div>" +
       (unt ? '<div class="note">' + ic("info") + "<span><b>Cần kết nối một lần:</b> bấm biểu tượng <b>GEO Workspace Helper</b> trên thanh công cụ Chrome › <b>Kết nối với trang này</b>. Bước này bảo vệ bạn: file HTML hay trang lạ không thể dùng tiện ích. Xong bấm <b>Kiểm tra lại</b>.</span> <button class=\"btn sm\" type=\"button\" style=\"flex:none;white-space:nowrap;align-self:center\" data-extping>Kiểm tra lại</button></div>" : "") +
+      (v && !unt && GEO.Fetcher.extOutdated() ? extUpdate(v) : "") +
       '<div class="fld"><select id="src-prov"' + dis + ">" + opt([["auto", "Tự chọn (tiện ích nếu có, không thì máy quét)"], ["extension", "Tiện ích GEO Workspace Helper (không giới hạn)"], ["worker", "Máy quét Cloudflare"]], prov) + "</select></div>" +
       (usingExt ? "" :
         '<div class="kv2"><div class="fld"><label for="ac-scan">Địa chỉ máy quét</label><input id="ac-scan" value="' + esc(m.scanner_url || "") + '" placeholder="https://geo-scanner.ten-cua-ban.workers.dev" autocomplete="off"' + dis + "></div>" +
@@ -4512,6 +4513,12 @@
       ? "1. Mở <b>chrome://extensions</b> (Chrome) hoặc <b>edge://extensions</b> (Edge).<br>2. Bật <b>Chế độ dành cho nhà phát triển</b> (Developer mode).<br>3. Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục <b>extension</b> trong thư mục ứng dụng.<br>4. Bấm <b>Chi tiết</b>, bật <b>Cho phép truy cập URL tệp</b> (Allow access to file URLs); mục <b>Quyền truy cập trang web</b> chọn <b>Trên tất cả các trang web</b>.<br>5. Tải lại trang (F5) › bấm biểu tượng tiện ích › <b>Kết nối với trang này</b>."
       : '1. <a href="https://github.com/steveseo/geoworkspace/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:700">Tải tiện ích (file ZIP)</a> rồi giải nén. Bên trong có thư mục <b>extension</b>.<br>2. Mở <b>chrome://extensions</b> (Edge: <b>edge://extensions</b>), bật <b>Chế độ nhà phát triển</b> ở góc trên bên phải.<br>3. Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục <b>extension</b> vừa giải nén.<br>4. Bấm <b>Chi tiết</b> của tiện ích, mục <b>Quyền truy cập trang web</b> chọn <b>Trên tất cả các trang web</b>.<br>5. Quay lại trang này bấm <b>F5</b>, rồi bấm biểu tượng tiện ích trên thanh Chrome › <b>Kết nối với trang này</b>.';
     return '<details class="guide"><summary>Cài tiện ích GEO Workspace Helper (khuyên dùng)</summary><div class="gp"><p>' + steps + "</p></div></details>";
+  }
+  /* Báo cập nhật tiện ích (docs APP-DANG-NHAP-DONG-BO mục 17): tiện ích cài từ ZIP không tự cập nhật */
+  function extUpdate(v) {
+    var onFile = location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    var get = onFile ? "Lấy thư mục <b>extension</b> trong bản ứng dụng mới" : '<a href="https://github.com/steveseo/geoworkspace/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="text-decoration:underline">Tải file ZIP</a>, giải nén';
+    return '<div class="note">' + ic("info") + "<span><b>Có bản GEO Helper mới " + esc(GEO.Fetcher.EXT_LATEST) + "</b> (đang dùng " + esc(v) + "). 1. " + get + ". 2. Chép thư mục <b>extension</b> đè lên thư mục tiện ích đang dùng. 3. Mở <b>chrome://extensions</b>, bấm ↻ (Tải lại) ở GEO Workspace Helper, rồi tải lại trang này.</span></div>";
   }
   function extDiag() {
     var proto = location.protocol, host = location.hostname;
@@ -5407,7 +5414,7 @@
     var c = GEO.Crawler.state(), run = GEO.Crawler.isRunning() && isCrwRun(c), m = REAL.meta || {}, last = m.crw_last;
     var ro = SV.state.status === "readonly" || isOldAudit();
     var paused = isCrwRun(c) && c.status === "paused" && !run;
-    var ext = GEO.Fetcher.ext(), src = ext ? (ext === "app" ? "app GEO Workspace" : "tiện ích GEO Helper") : m.scanner_url ? "máy quét Cloudflare" : null;
+    var ext = GEO.Fetcher.ext(), src = ext ? "tiện ích GEO Helper" : m.scanner_url ? "máy quét Cloudflare" : null;
     var opts = [
       ["Cài đặt quét", '<button class="btn sm" type="button" data-ovcrawl' + (ro ? " disabled" : "") + ">Mở</button>", "Kiểu quét, phạm vi, sitemap đặt ở chỗ khác, nguồn tải trang."],
       ["Đọc nội dung do JavaScript tạo ra (trang Cốt lõi)", '<label class="chk"><input type="checkbox" id="crw-js"' + (m.crw_js_enabled ? " checked" : "") + (ext && !ro ? "" : " disabled") + "> " + (m.crw_js_enabled ? "Bật" : "Tắt") + "</label>", ext ? "Bắt được noindex, canonical do JavaScript thêm vào. Có cảnh báo trước khi bật." : "Cần tiện ích GEO Helper."],

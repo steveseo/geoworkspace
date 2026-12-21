@@ -1,6 +1,0 @@
-{
-  "identifier": "remote-web",
-  "windows": ["main"],
-  "remote": { "urls": ["https://steveseo.github.io/*"] },
-  "permissions": ["core:default", "allow-geo-load", "allow-geo-render"]
-}

@@ -129,14 +129,16 @@ Lần đầu đăng nhập: hỏi "Đưa N dự án trên máy này lên tài kh
 
 Kết luận: chỉ phải thay 1 chỗ (`GEO.Fetcher`) cho tiện ích; phần khó là 2 luồng đăng nhập Google.
 
-## 15. Bản thử .exe (Đợt 4a) — 21/12/2026
+## 15. Bản thử .exe (Đợt 4a) — 21/12/2026 — ĐÃ BỎ
+
+> 21/12/2026: người dùng chốt bỏ hướng app .exe (giữ bản web làm chính). Đã gỡ code nhận app trong bản web, xóa `desktop/`, `tools/build-desktop.ps1`, bản phát hành v0.2.0 và công cụ ở `D:\dev`. Mục 15–16 chỉ để tra lịch sử (code còn trong git trước commit gỡ).
 
 - Thư mục `desktop/` (Tauri 2). Công cụ dựng cài ở `D:\dev` (Build Tools, Rust). Dựng bằng `tools/build-desktop.ps1`: chép index.html, assets, src, manifest.json, sw.js, changelog.json, notices.json vào `desktop/dist` rồi `cargo tauri build`.
 - Tải trang: lệnh Rust `geo_load(url, head)` thay tiện ích, trả cùng dạng `{url, finalUrl, urls, chain, status, contentType, xRobots, text, truncated, error, blocked}`: tự theo chuyển hướng (tối đa 10) để ghi chuỗi, chặn địa chỉ nội bộ, chờ tối đa 20 giây, cắt ở 3 MB.
 - `GEO.Fetcher`: khi chạy trong app (`window.__TAURI__`) coi như đã có "tiện ích" bản `app`, đã kết nối; tải qua `geo_load`. Yêu cầu đọc JavaScript (render): lệnh `geo_render` tải trang trước (lấy mã trạng thái), rồi mở cửa sổ ẩn, chờ tải xong + 1,5 giây, lấy `outerHTML` qua WebView2 ExecuteScript, đóng cửa sổ. Lần lượt từng trang, chờ tối đa 30 giây; chặn điều hướng vào địa chỉ nội bộ. Chữ trong app: khi chạy .exe ghi "app GEO Workspace" thay "tiện ích GEO Helper".
 - Đăng nhập: tên đăng nhập / email. Đăng nhập Google và kết nối GSC/GA4 chưa hỗ trợ trong bản thử (dùng bản web).
 
-## 16. Cập nhật bản .exe (Đợt 4b)
+## 16. Cập nhật bản .exe (Đợt 4b) — ĐÃ BỎ
 
 | Phần | Cách cập nhật | Người dùng phải làm |
 |---|---|---|
@@ -148,3 +150,16 @@ Kết luận: chỉ phải thay 1 chỗ (`GEO.Fetcher`) cho tiện ích; phần 
 - Bản cập nhật vỏ ký bằng khóa riêng ở `D:\dev\keys\geo-updater.key` (không đưa vào git, không chia sẻ). Mất khóa thì máy đã cài không nhận cập nhật tự động được nữa, phải cài tay.
 - Phát hành vỏ mới: tăng `version` trong `tauri.conf.json` + `Cargo.toml` → `tools/build-desktop.ps1` → đăng GitHub Release kèm `GEO-Workspace-setup.exe` và `latest.json` trong `desktop/release/` (chỉ khi người dùng bảo).
 - Dữ liệu trên máy (localStorage) theo địa chỉ trang: bản web nạp từ GitHub và bản đóng gói dùng 2 vùng riêng; dữ liệu chung nhờ đồng bộ Firebase sau khi đăng nhập.
+
+## 17. Báo khi tiện ích GEO Helper cần cập nhật — 21/12/2026
+
+Tiện ích cài từ ZIP không tự cập nhật được (Chrome chỉ tự cập nhật tiện ích từ cửa hàng). Nên: giữ tiện ích "mỏng" (ít khi đổi) và báo rõ khi có bản mới.
+
+| Chỗ | Hiện gì |
+|---|---|
+| Dòng "Nguồn tải: tiện ích GEO Helper 1.8" | thêm chữ màu "Có bản mới 1.9" (nhãn `partial`, không viền/nền) |
+| Hộp nguồn tải (mở "Đổi") | 1 dòng + 3 bước: tải ZIP → giải nén, chép thư mục `extension` đè lên thư mục cũ → `chrome://extensions` bấm ↻ (Tải lại) ở GEO Helper |
+
+- So phiên bản theo từng số (`1.10` mới hơn `1.9`). Phiên bản lạ (`?`) thì không báo.
+- Bản mới nhất ghi ở `GEO.Fetcher.EXT_LATEST` trong `src/fetcher.js`. **Mỗi lần đổi `version` trong `extension/manifest.json` phải đổi cả số này.**
+- Bản file trên máy (file:// / localhost): bước 1 là lấy thư mục `extension` của bản ứng dụng mới.

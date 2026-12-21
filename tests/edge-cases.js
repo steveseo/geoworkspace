@@ -1093,13 +1093,16 @@
 
   /* ---------- Đồng bộ (docs/APP-DANG-NHAP-DONG-BO.md, Đợt 2) ---------- */
   var SY = GEO.Sync._t;
-  t("AP", "Chạy trong app .exe: Fetcher dùng lệnh geo_load thay tiện ích", ["app", "extension", "geo_load", "https://a.vn/", true], function () {
-    var seen = null; window.__TAURI__ = { core: { invoke: function (c, a) { seen = [c, a.url, a.head]; return Promise.resolve({ url: a.url, status: 200 }); } } };
-    try { var v = GEO.Fetcher.ext(), ld = GEO.Fetcher.loader({ provider: "auto" }); ld.load("https://a.vn/", { head: true }); return [v, ld.name, seen[0], seen[1], seen[2]]; } finally { delete window.__TAURI__; }
+  /* ---------- Báo cập nhật tiện ích (docs/APP-DANG-NHAP-DONG-BO.md mục 17) ---------- */
+  t("EX", "So phiên bản tiện ích theo từng số (1.10 mới hơn 1.9)", [true, true, false, false, false], function () {
+    var L = GEO.Fetcher.verLess; return [L("1.8", "1.9"), L("1.9", "1.10"), L("1.10", "1.9"), L("1.9", "1.9"), L("2.0", "1.9")];
   });
-  t("AP", "Chạy trong app .exe: yêu cầu đọc JavaScript dùng lệnh geo_render", "geo_render", function () {
-    var seen = null; window.__TAURI__ = { core: { invoke: function (c) { seen = c; return Promise.resolve({}); } } };
-    try { GEO.Fetcher.loader({ provider: "auto" }).load("https://a.vn/", { render: true }); return seen; } finally { delete window.__TAURI__; }
+  t("EX", "Phiên bản lạ hoặc thiếu thì không báo cập nhật", [false, false, false], function () {
+    var L = GEO.Fetcher.verLess; return [L("?", "1.9"), L(null, "1.9"), L("", "1.9")];
+  });
+  t("EX", "Không còn nhận diện app .exe (đã bỏ): có __TAURI__ vẫn không coi là có tiện ích", false, function () {
+    window.__TAURI__ = { core: { invoke: function () { return Promise.resolve({}); } } };
+    try { return GEO.Fetcher.ext() === "app"; } finally { delete window.__TAURI__; }
   });
   t("SY", "Mã tài liệu trên mây riêng theo tài khoản (2 tài khoản cùng dự án không đụng nhau)", ["abc123_p1", "xyz_p1"], function () { return [GEO.Sync._t.docId("ABC-123", "p1"), GEO.Sync._t.docId("xyz", "p1")]; });
   t("SY", "Mã tài khoản ngắn: chữ thường + số, 12 ký tự", "abcdef123456", function () { return SY.acctId("AbC-dEf_123456XYZ"); });

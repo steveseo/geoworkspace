@@ -11,12 +11,17 @@ window.GEO = window.GEO || {};
     if (e.data.type === "geo-ext-ready") { ext.ready = true; ext.version = e.data.version || "?"; ext.trusted = e.data.trusted === undefined ? null : !!e.data.trusted; if (F.onExtension) F.onExtension(ext); }
     if (e.data.type === "geo-ext-res" && pending[e.data.id]) { var p = pending[e.data.id]; delete pending[e.data.id]; clearTimeout(p.t); p.resolve(e.data.res || { error: "Tiện ích không trả kết quả" }); }
   });
-  /* Bản .exe (Tauri, docs APP-DANG-NHAP-DONG-BO mục 15): tải trang bằng lệnh Rust geo_load */
-  function app() { var t = window.__TAURI__; return t && t.core && t.core.invoke ? t : null; }
-  function viaApp(url, opt) { return (opt && opt.render && !opt.head ? app().core.invoke("geo_render", { url: url }) : app().core.invoke("geo_load", { url: url, head: !!(opt && opt.head) })).catch(function (e) { return { url: url, status: 0, error: String(e && e.message || e) }; }); }
-  function hasExt() { return !!app() || ext.ready || !!document.documentElement.dataset.geoExt; }
+  /* Báo cập nhật tiện ích (docs APP-DANG-NHAP-DONG-BO mục 17). Đổi version trong extension/manifest.json thì đổi cả số này. */
+  var EXT_LATEST = "1.9";
+  function verLess(a, b) {
+    if (!a || !/^\d+(\.\d+)*$/.test(a) || !/^\d+(\.\d+)*$/.test(b)) return false;
+    var x = a.split(".").map(Number), y = b.split(".").map(Number);
+    for (var i = 0; i < Math.max(x.length, y.length); i++) { var p = x[i] || 0, q = y[i] || 0; if (p !== q) return p < q; }
+    return false;
+  }
+  function hasExt() { return ext.ready || !!document.documentElement.dataset.geoExt; }
   /* Tiện ích 1.8+: trang phải được người dùng "Kết nối" trong bảng tiện ích. Tiện ích cũ (≤ 1.7) không báo trường này → coi như đã kết nối. */
-  function untrusted() { if (app()) return false; return ext.trusted === false || (ext.trusted === null && document.documentElement.dataset.geoExtTrusted === "0"); }
+  function untrusted() { return ext.trusted === false || (ext.trusted === null && document.documentElement.dataset.geoExtTrusted === "0"); }
   var UNTRUSTED_MSG = "Tiện ích chưa được kết nối với trang ứng dụng này. Bấm biểu tượng GEO Workspace Helper trên thanh công cụ Chrome › “Kết nối với trang này”, rồi thử lại.";
   var NOEXT_MSG = "Chưa thấy tiện ích GEO Workspace Helper. Hãy tải lại trang (F5). Nếu vẫn báo: mở chrome://extensions, bật tiện ích và bấm nút Tải lại (↻) trên thẻ của nó.";
   /* Hỏi lại tiện ích và chờ tối đa ms (tiện ích có thể đang “ngủ” sau một đêm hoặc vừa được cập nhật) */
@@ -58,7 +63,10 @@ window.GEO = window.GEO || {};
     }, function (e) { clearTimeout(t); var er = new Error("NETWORK"); er.network = true; er.userMessage = "Không kết nối được máy quét. Kiểm tra địa chỉ máy quét và mạng."; throw er; });
   }
   var F = {
-    ext: function () { if (app()) return "app"; return hasExt() ? (ext.version || document.documentElement.dataset.geoExt) : null; },
+    EXT_LATEST: EXT_LATEST,
+    verLess: verLess,
+    extOutdated: function () { var v = this.ext(); return !!v && verLess(v, EXT_LATEST); },
+    ext: function () { return hasExt() ? (ext.version || document.documentElement.dataset.geoExt) : null; },
     /* true khi tiện ích có mặt nhưng trang này chưa được kết nối (tiện ích 1.8+) */
     extUntrusted: function () { return hasExt() && untrusted(); },
     UNTRUSTED_MSG: UNTRUSTED_MSG,
@@ -66,7 +74,6 @@ window.GEO = window.GEO || {};
     loader: function (opts) {
       var useExt = opts.provider === "extension" || (opts.provider !== "worker" && hasExt());
       if (useExt && hasExt() && untrusted()) throw Object.assign(new Error("UNTRUSTED"), { fatal: true, userMessage: UNTRUSTED_MSG });
-      if (useExt && app()) return { name: "extension", load: viaApp };
       if (useExt) { if (!hasExt()) return { name: "extension", load: function (u, o) { return waitExt(4000).then(function (ok) { return ok ? viaExt(u, o) : { url: u, status: 0, error: NOEXT_MSG }; }); } }; return { name: "extension", load: viaExt }; }
       if (!opts.base) throw Object.assign(new Error("NOBASE"), { userMessage: "Hãy cài tiện ích GEO Workspace Helper (khuyên dùng) hoặc nhập địa chỉ máy quét Cloudflare." });
       return { name: "worker", load: function (u, o) { return viaWorker(opts.base, opts.key, u, o); } };
@@ -84,7 +91,7 @@ window.GEO = window.GEO || {};
     ping: function () { window.postMessage({ type: "geo-ext-ping" }, "*"); },
     waitExt: waitExt,
     /* Đóng cửa sổ quét thu nhỏ của tiện ích (sau khi đọc JavaScript xong) */
-    done: function () { if (!app() && hasExt()) window.postMessage({ type: "geo-ext-req", id: "done" + (++seq), op: "done" }, "*"); },
+    done: function () { if (hasExt()) window.postMessage({ type: "geo-ext-req", id: "done" + (++seq), op: "done" }, "*"); },
     onExtension: null
   };
   GEO.Fetcher = F;
