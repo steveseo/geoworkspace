@@ -970,7 +970,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261221v");
+        WK = new Worker("src/worker.js?v=20261222a");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -7510,7 +7510,18 @@
       return '<button class="btn" type="button" style="display:flex;width:100%;justify-content:space-between;gap:10px;margin:0 0 6px;text-align:left" data-projopen="' + esc(x.slot) + '"><span><b>' + esc(x.name || "(chưa đặt tên)") + '</b> <span class="muted xs">' + esc(x.domain || "") + "</span></span><span>Mở</span></button>";
     }).join("") + "</div>";
   }
-  function renderProjList() { var el = $("w-projects"); if (!el) return; el.innerHTML = projListHtml("Dự án đã có trên máy này"); el.hidden = !el.innerHTML; }
+  function renderProjList() {
+    var A = GEO.Auth, bd = $("w-band"), el = $("w-projects"); if (!el) return;
+    if (bd && A && A.hello) {
+      var u = A.state && A.state().user;
+      bd.innerHTML = (A.ribbonSvg ? A.ribbonSvg() : A.waveSvg()) + '<img class="w-logo" src="assets/logo-geoxspace-icon.png" alt="" width="40" height="27"><div class="w-hi"><b>' + esc(A.hello(new Date().getHours(), u)) + '</b><span>Hôm nay mình làm dự án nào nhỉ?</span></div><img class="w-geno" src="assets/geno/24-pilot.webp?v=12" alt="" width="64" height="64">';
+    }
+    var cr = $("start-create");
+    el.innerHTML = GEO.Projects.others().map(function (x) {
+      return '<button class="w-card" type="button" data-projopen="' + esc(x.slot) + '"><span class="w-av">' + esc(A && A.initial ? A.initial(x.name) : "?") + '</span><b>' + esc(x.name || "(chưa đặt tên)") + '</b><span class="w-dom">' + esc(x.domain || "") + "</span></button>";
+    }).join("");
+    if (cr) el.appendChild(cr);
+  }
   function openProjSwitch(slot) { SV.flush(); GEO.Projects.open(slot); }
 
   /* ---------- Tạo và sửa dự án ---------- */

@@ -191,3 +191,19 @@ Tiện ích cài từ ZIP không tự cập nhật được (Chrome chỉ tự c
 
 - Đổi tư thế khi bấm vào ô chỉ cập nhật phần Geno, không vẽ lại form (không mất con trỏ). Rời ô (không có lỗi/bận) → về lời chào.
 - Ảnh có `alt=""`; bong bóng có `aria-live="polite"`. Chuyển động tắt khi `prefers-reduced-motion`.
+
+## 19. Màn chọn dự án theo kiểu đăng nhập — 21/12/2026 (người dùng: "Đổi giao diện cái này luôn")
+
+- Màn chọn dự án (`#w-main`) dùng lại thẻ 2 cột của trang đăng nhập: cột trái giống hệt (sóng, logo, tiêu đề, 3 dòng, Geno chào theo giờ); cột phải: tiêu đề "Chọn dự án", 1 câu giới thiệu, 3 nút (Tạo dự án · Xem dự án mẫu · Mở bản sao lưu), danh sách "Dự án đã có trên máy này", dòng chú thích.
+- `GEO.Auth.sideHtml(gid)`: có `gid` → khối Geno mang id đó (cổng đăng nhập dùng `au-gbox` để Geno phản ứng); không có → không gắn id (màn chọn dự án, tránh trùng id khi cổng còn mở).
+- Chú thích dưới cùng sửa cho đúng hiện tại: "Đã đăng nhập: dự án tự đồng bộ giữa các máy. Dùng không đăng nhập: dữ liệu chỉ nằm trong trình duyệt này." (câu cũ "không đồng bộ lên mạng" đã sai từ khi có đồng bộ).
+- Form "Tạo dự án" giữ 1 cột như cũ. Dưới 760 px xếp 1 cột, ẩn cột trái.
+
+### 19b. Đổi sang hướng A (người dùng: "Nhìn cho khác so với đăng nhập", xem ảnh 3 hướng rồi chọn A)
+
+- Bỏ thẻ 2 cột ở màn chọn dự án. Trên: dải ngang tối (nền + sóng như trang đăng nhập, cao ~96 px): logo nhỏ 40 px · lời chào `GEO.Auth.hello(giờ, user)` 15 px trắng + câu phụ "Hôm nay mình làm dự án nào nhỉ?" · Geno phi công 64 px bên phải.
+- `hello(h, u)`: 5–10 giờ "Chào buổi sáng", 11–12 "Chào buổi trưa", 13–17 "Chào buổi chiều", còn lại "Chào buổi tối"; có tài khoản → thêm ", <tên>" (tên hiển thị; không có thì phần trước @ của email / tên đăng nhập); không đăng nhập → không thêm tên.
+- Dưới (nền sáng): hàng tiêu đề "Dự án của bạn" + 2 link bên phải "Xem dự án mẫu" · "Mở bản sao lưu (.json)". Lưới thẻ tự xếp theo bề rộng (thẻ tối thiểu 180 px; thẻ rộng 860 px → 4 cột ở cả 1440 và 1024): mỗi thẻ có vòng tròn chữ cái đầu (`GEO.Auth.initial(tên)`: chữ cái đầu viết hoa, rỗng → "?"), tên dự án 14 px đậm 500, tên miền 12 px mờ; bấm cả thẻ để mở. Thẻ cuối viền nét đứt "+ Tạo dự án". Chưa có dự án → chỉ còn thẻ "+ Tạo dự án".
+- Chú thích đồng bộ giữ nguyên ở cuối. Rộng tối đa 860 px.
+- Nền dải trên đổi (người dùng gửi ảnh mẫu dải lụa sóng xanh-tím, có watermark pngtree → không dùng ảnh, tự vẽ SVG theo phong cách): `GEO.Auth.ribbonSvg()` — nền gần đen #050818 → #0B1030, một bó 22 sợi sóng chạy chéo từ dưới trái lên trên phải, màu xanh #1F6BFF → cyan #12C0F5 → tím #A855F7, mờ dần sang trái (bên trái tối để chữ dễ đọc); 4 sợi sáng dày có quầng; 36 hạt sáng dọc dải. Vị trí tính cố định (không ngẫu nhiên) để lần nào cũng giống nhau. `aria-hidden`, không bắt chuột.
+- Dùng nền dải lụa cho cả cột trái trang đăng nhập (người dùng: "Dùng cho cả hai"): `ribbonSvg(w, h)` nhận khung (mặc định 960×120 cho dải ngang; cột trái dùng 430×580, độ uốn sóng tăng theo chiều cao; khung dọc thì dải chạy thoai thoải ở nửa dưới — từ 100% cao bên trái lên 50% bên phải — để không đè lên chữ). Nền cột trái đổi cùng màu radial với dải trên. `waveSvg()` cũ giữ lại nhưng không còn dùng ở giao diện.

@@ -1110,6 +1110,21 @@
   t("LG", "Nền sóng cột trái: 2 dải × 14 đường + 24 chấm sao, không bắt chuột", [28, 24, true, true], function () {
     var h = GEO.Auth.waveSvg(); return [(h.match(/<path /g) || []).length, (h.match(/<circle /g) || []).length, /aria-hidden="true"/.test(h), /pointer-events:none|pointer-events="none"/.test(h)];
   });
+  t("LG", "Cột trái dùng chung: cổng đăng nhập có id au-gbox, màn chọn dự án không gắn id", [true, false, true], function () {
+    var a = GEO.Auth.sideHtml("au-gbox"), b = GEO.Auth.sideHtml(); return [/id="au-gbox"/.test(a), /id="au-gbox"/.test(b), /au-side/.test(b) && /au-tag/.test(b)];
+  });
+  t("LG", "Lời chào màn chọn dự án theo giờ, có tên khi đăng nhập", ["Chào buổi sáng", "Chào buổi trưa, Lan", "Chào buổi chiều, steve", "Chào buổi tối"], function () {
+    var H = GEO.Auth.hello; return [H(7, null), H(12, { name: "Lan", email: "lan@x.vn" }), H(15, { name: "", email: "steve@x.vn" }), H(23, null)];
+  });
+  t("LG", "Chữ cái đầu trên thẻ dự án", ["K", "Đ", "?"], function () {
+    var I = GEO.Auth.initial; return [I("két sắt việt"), I("  đồ gỗ"), I("")];
+  });
+  t("LG", "Nền dải lụa: 22 sợi + 4 sợi sáng, 36 hạt, cố định, không bắt chuột", [26, 36, true, true, true], function () {
+    var h = GEO.Auth.ribbonSvg(); return [(h.match(/<path /g) || []).length, (h.match(/<circle /g) || []).length, /aria-hidden="true"/.test(h), /pointer-events="none"/.test(h), h === GEO.Auth.ribbonSvg()];
+  });
+  t("LG", "Dải lụa khung dọc cho cột đăng nhập; cột trái dùng dải lụa", [true, true, true], function () {
+    var h = GEO.Auth.ribbonSvg(430, 580); return [/viewBox="0 0 430 580"/.test(h), /viewBox="0 0 960 120"/.test(GEO.Auth.ribbonSvg()), GEO.Auth.sideHtml().indexOf('viewBox="0 0 430 580"') > 0];
+  });
   /* ---------- Báo cập nhật tiện ích (docs/APP-DANG-NHAP-DONG-BO.md mục 17) ---------- */
   t("EX", "So phiên bản tiện ích theo từng số (1.10 mới hơn 1.9)", [true, true, false, false, false], function () {
     var L = GEO.Fetcher.verLess; return [L("1.8", "1.9"), L("1.9", "1.10"), L("1.10", "1.9"), L("1.9", "1.9"), L("2.0", "1.9")];

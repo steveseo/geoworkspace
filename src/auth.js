@@ -196,9 +196,38 @@
       '<linearGradient id="auwg1" x1="0" x2="1"><stop offset="0" stop-color="#1F6BFF"/><stop offset=".5" stop-color="#A855F7"/><stop offset="1" stop-color="#12C0F5"/></linearGradient>' +
       '<filter id="auwf"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#auwf)">' + out + "</g></svg>";
   }
-  function sideHtml() {
-    return '<aside class="au-side">' + waveSvg() + '<div class="au-brand"><img src="assets/logo-geoxspace-icon.png" alt="" width="96" height="65"><span>GEO<b>X</b>SPACE</span></div>' +
-      '<p class="au-head">Work with ease, grow with peace.</p><ul class="au-tag"><li>Optimize your workspace</li><li>Save your time</li><li>Get every task done with ease</li></ul><div class="au-gbox" id="au-gbox">' + genoInner(genoNow()) + "</div></aside>";
+  function ribbonSvg(w0, h0) {
+    var W = w0 || 960, H = h0 || 120, S = Math.sqrt(H / 120), Y0 = H > W ? 1.0 : 1.25, Y1 = H > W ? 0.5 : 1.5, out = [], i, x, k, d, f = function (n) { return Math.round(n * 10) / 10; };
+    function line(i, amp, ph) {
+      d = "";
+      for (x = -40; x <= W + 40; x += Math.max(12, W / 40)) {
+        var t = x / W, y = H * Y0 - t * H * Y1 + Math.sin(t * 5.2 + ph) * amp * S + Math.sin(t * 11 + i * 0.7) * 4 * S;
+        d += (x === -40 ? "M" : "L") + f(x) + " " + f(y);
+      }
+      return d;
+    }
+    for (i = 0; i < 22; i++) out.push('<path d="' + line(i, 14 + i * 0.9, i * 0.22) + '" stroke="url(#aurg' + (i % 2) + ')" stroke-width="' + (i % 5 === 0 ? 1.2 : 0.6) + '" opacity="' + f(0.35 + (i % 4) * 0.12) + '"/>');
+    for (i = 0; i < 4; i++) out.push('<path d="' + line(i * 5 + 2, 18 + i * 4, i * 0.6 + 0.4) + '" stroke="url(#aurg' + (i % 2) + ')" stroke-width="2" filter="url(#aurf)"/>');
+    for (i = 0; i < 36; i++) {
+      k = (i * 0.6180339) % 1; x = W * (0.3 + k * 0.7);
+      var t2 = x / W, y2 = H * Y0 - t2 * H * Y1 + Math.sin(i * 2.3) * 22 * S;
+      out.push('<circle cx="' + f(x) + '" cy="' + f(y2) + '" r="' + (i % 6 === 0 ? 1.4 : 0.8) + '" fill="#CFE6FF" opacity="' + f(0.3 + (i % 5) * 0.12) + '"/>');
+    }
+    return '<svg class="au-wave" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" pointer-events="none" style="pointer-events:none">' +
+      '<defs><linearGradient id="aurg0" x1="0" x2="1"><stop offset="0" stop-color="#1F6BFF" stop-opacity="0"/><stop offset=".45" stop-color="#1F6BFF"/><stop offset=".75" stop-color="#12C0F5"/><stop offset="1" stop-color="#A855F7"/></linearGradient>' +
+      '<linearGradient id="aurg1" x1="0" x2="1"><stop offset="0" stop-color="#A855F7" stop-opacity="0"/><stop offset=".5" stop-color="#A855F7"/><stop offset="1" stop-color="#1F6BFF"/></linearGradient>' +
+      '<filter id="aurf" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
+      '<g fill="none">' + out.join("") + "</g></svg>";
+  }
+  function hello(h, u) {
+    var t = h >= 5 && h < 11 ? "Chào buổi sáng" : h >= 11 && h < 13 ? "Chào buổi trưa" : h >= 13 && h < 18 ? "Chào buổi chiều" : "Chào buổi tối";
+    var n = u ? (u.name || shown(u.email).split("@")[0]) : "";
+    return n ? t + ", " + n : t;
+  }
+  function initial(n) { var c = String(n || "").trim().charAt(0); return c ? c.toUpperCase() : "?"; }
+  function sideHtml(gid) {
+    return '<aside class="au-side">' + ribbonSvg(430, 580) + '<div class="au-brand"><img src="assets/logo-geoxspace-icon.png" alt="" width="96" height="65"><span>GEO<b>X</b>SPACE</span></div>' +
+      '<p class="au-head">Work with ease, grow with peace.</p><ul class="au-tag"><li>Optimize your workspace</li><li>Save your time</li><li>Get every task done with ease</li></ul><div class="au-gbox"' + (gid ? ' id="' + gid + '"' : "") + '>' + genoInner(genoNow()) + "</div></aside>";
   }
   function genoSet(ev) { genoEv = ev; var b = document.getElementById("au-gbox"); if (b) b.innerHTML = genoInner(genoNow()); }
   /* Cổng đăng nhập: chỉ hiện khi đã có cấu hình, chưa đăng nhập, chưa chọn "Dùng không đăng nhập" */
@@ -214,7 +243,7 @@
     var keep = el.querySelector("#au-email"), ev = keep ? keep.value : "";
     delete el.dataset.bye;
     el.innerHTML = extra ? '<div class="card au-card">' + extra + "</div>" :
-      '<div class="card au-card au-split">' + sideHtml() + '<div class="au-main"><h2 id="au-t">' + (st.mode === "up" ? "Tạo tài khoản" : "Đăng nhập GEO Workspace") + '</h2><p class="xs muted">Dùng chung dữ liệu trên nhiều máy và với nhóm.</p>' + form(true) + "</div></div>";
+      '<div class="card au-card au-split">' + sideHtml("au-gbox") + '<div class="au-main"><h2 id="au-t">' + (st.mode === "up" ? "Tạo tài khoản" : "Đăng nhập GEO Workspace") + '</h2><p class="xs muted">Dùng chung dữ liệu trên nhiều máy và với nhóm.</p>' + form(true) + "</div></div>";
     if (ev && el.querySelector("#au-email")) el.querySelector("#au-email").value = ev;
   }
   function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
@@ -240,5 +269,5 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target && (e.target.id === "au-pw" || e.target.id === "au-email")) { var b = document.querySelector("[data-auemail]"); if (b) b.click(); } });
 
   if (G.Sync) G.Sync.on(function () { emit(); });
-  G.Auth = { DEF: DEF, genoMood: genoMood, waveSvg: waveSvg, parseConfig: parseConfig, validEmail: validEmail, toLogin: toLogin, isAlias: isAlias, shown: shown, pwOk: pwOk, errMsg: errMsg, start: start, panelHtml: panelHtml, state: function () { return st; }, configured: function () { return !!config(); }, onChange: function (f) { onChange = f; } };
+  G.Auth = { DEF: DEF, genoMood: genoMood, waveSvg: waveSvg, sideHtml: sideHtml, ribbonSvg: ribbonSvg, hello: hello, initial: initial, parseConfig: parseConfig, validEmail: validEmail, toLogin: toLogin, isAlias: isAlias, shown: shown, pwOk: pwOk, errMsg: errMsg, start: start, panelHtml: panelHtml, state: function () { return st; }, configured: function () { return !!config(); }, onChange: function (f) { onChange = f; } };
 })();
