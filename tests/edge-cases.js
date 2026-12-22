@@ -1215,6 +1215,7 @@
   });
   t("SY", "Mã tài liệu trên mây riêng theo tài khoản (2 tài khoản cùng dự án không đụng nhau)", ["abc123_p1", "xyz_p1"], function () { return [GEO.Sync._t.docId("ABC-123", "p1"), GEO.Sync._t.docId("xyz", "p1")]; });
   /* Màn chọn dự án (docs/DESIGN-SYSTEM.md) */
+  t("RP", "Dòng cuối báo cáo: tên dự án, người thực thi tùy chọn, bản quyền", ["Dự án A · Lan · Bản quyền thuộc về GEOXSPACE", "Dự án A · Bản quyền thuộc về GEOXSPACE", "Dự án A · Bản quyền thuộc về GEOXSPACE"], function () { var f = GEO.Excel.brandLine; return [f("Dự án A", " Lan "), f("Dự án A"), f("Dự án A", "  ")]; });
   t("PJ", "Dự án mở gần nhất đứng đầu; chưa mở lần nào xếp cuối theo tên", ["b", "a", "An", "Bình"], function () { return GEO.Projects.sort([{ name: "Bình" }, { name: "a", at: 1 }, { name: "b", at: 2 }, { name: "An" }]).map(function (x) { return x.name; }); });
   /* docs 17: xóa, tạo, đổi dự án khi đã đăng nhập */
   var mg = function (o) { return SY.merge(Object.assign({ rem: { p1: { name: "A" } }, map: {}, slots: [], gone: {}, info: function () { return {}; }, cur: "", curPid: null, mk: function (i) { return "n" + i; } }, o)); };

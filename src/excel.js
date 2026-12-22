@@ -34,10 +34,10 @@ GEO.needExcel = (function () {
   function DAY(v) { if (!v) return null; var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : D(v); }
   function T(v) { if (v == null || v === "") return null; if (typeof v !== "string") return v; return v; }
 
-  /* 18/11/2026: chân trang khi in mọi sheet: "<tên tổ chức> · GEO Workspace · Bản quyền thuộc về steveng"; không có đầu trang */
-  function brandLine(org) { return (org ? org + " · " : "") + "GEO Workspace · Bản quyền thuộc về steveng"; }
-  function stamp(wb, org) {
-    var t = brandLine(org).replace(/&/g, "&&");
+  /* 22/12/2026: dòng cuối báo cáo và chân trang khi in mọi sheet: "<tên dự án> · <người thực thi, nếu có> · Bản quyền thuộc về GEOXSPACE"; không có đầu trang */
+  function brandLine(name, by) { return [name, by, "Bản quyền thuộc về GEOXSPACE"].map(function (x) { return String(x || "").trim(); }).filter(Boolean).join(" · "); }
+  function stamp(wb, org, by) {
+    var t = brandLine(org, by).replace(/&/g, "&&");
     wb.worksheets.forEach(function (w) { w.headerFooter = { oddHeader: "", evenHeader: "", oddFooter: "&L&8" + t + "&R&8Trang &P/&N", evenFooter: "&L&8" + t + "&R&8Trang &P/&N" }; });
   }
   /* 02/12/2026: lời thường (src/plain.js) — kết luận dễ hiểu, nghĩa là gì, tóm tắt một câu của bằng chứng */
@@ -270,8 +270,8 @@ GEO.needExcel = (function () {
       wb.worksheets.forEach(function (w) { w.orderNo = order[w.name]; });
     }
     var orgName = (opts.orgName || (project && project.name) || "");
-    (wb.getWorksheet("README")).addRow([]); (wb.getWorksheet("README")).addRow(["© " + new Date().getFullYear(), brandLine(orgName)]);
-    stamp(wb, orgName);
+    (wb.getWorksheet("README")).addRow([]); (wb.getWorksheet("README")).addRow(["© " + new Date().getFullYear(), brandLine(orgName, opts.by)]);
+    stamp(wb, orgName, opts.by);
     return { wb: wb, counts: counts };
   }
   function download(wb, name) {
@@ -282,7 +282,7 @@ GEO.needExcel = (function () {
     });
   }
   /* File Excel riêng cho kết quả quét toàn site */
-  function buildCrawl(rows, st, items, project, can, orgName) {
+  function buildCrawl(rows, st, items, project, can, orgName, by) {
     var wb = new ExcelJS.Workbook(); wb.creator = "GEO Intelligence Workspace"; wb.created = new Date();
     st = st || {}; items = items || [];
     var done = rows.filter(function (r) { return r.state === "done"; }), pages = done.map(function (r) { return r.result || {}; });
@@ -328,8 +328,8 @@ GEO.needExcel = (function () {
     }
     wb.worksheets.forEach(function (w) { if (w.name !== "Tóm tắt") w.autoFilter = { from: "A1", to: { row: 1, column: w.columnCount } }; });
     var on = orgName || (project && project.name) || "";
-    sum.addRow([]); sum.addRow(["© " + new Date().getFullYear(), brandLine(on)]);
-    stamp(wb, on);
+    sum.addRow([]); sum.addRow(["© " + new Date().getFullYear(), brandLine(on, by)]);
+    stamp(wb, on, by);
     return wb;
   }
   /* File Excel giống báo cáo (một sheet): tiêu đề, đoạn chữ, bảng; chữ ký (tùy chọn) và chân trang thương hiệu */
@@ -364,8 +364,8 @@ GEO.needExcel = (function () {
       if (o.sign.img) { try { var id = wb.addImage({ base64: o.sign.img, extension: "png" }); ws.addImage(id, { tl: { col: col - 1 + 0.3, row: imgRow.number - 1 + 0.05 }, ext: { width: 150, height: 70 } }); } catch (e) { /* bỏ qua ảnh lỗi */ } }
       if (o.sign.name) right(o.sign.name, { bold: true });
     }
-    ws.addRow([]); merged("© " + new Date().getFullYear() + " · " + brandLine(o.orgName), { size: 9, color: { argb: "FF777777" } });
-    stamp(wb, o.orgName);
+    ws.addRow([]); merged("© " + new Date().getFullYear() + " · " + brandLine(o.orgName, o.by), { size: 9, color: { argb: "FF777777" } });
+    stamp(wb, o.orgName, o.by);
     return wb;
   }
   GEO.Excel = { buildReport: buildReport, build: build, buildCrawl: buildCrawl, download: download, brandLine: brandLine };

@@ -970,7 +970,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261222q");
+        WK = new Worker("src/worker.js?v=20261222s");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -3335,9 +3335,6 @@
       '<div class="sec"><h4>Khôi phục từ file</h4><p class="muted xs">Thay dự án đang mở bằng dự án trong file. Ứng dụng cho xem trước và nhắc lưu bản hiện tại rồi mới thay.</p><button class="btn" type="button" data-restore' + dis + ">Mở file sao lưu</button></div>" +
       (ro ? '<p class="muted xs">Tab này đang chỉ xem; sao lưu và khôi phục làm ở tab đang chỉnh sửa.</p>' : "") + (storageNote ? '<div class="note">' + ic("info") + "<span>" + esc(storageNote) + "</span></div>" : "");
   }
-  function deleteTab() {
-    return '<div class="sec"><h4>Xóa dự án khỏi máy này</h4><p>Xóa <b>' + esc(REAL.project.name) + "</b> và dữ liệu của nó trong trình duyệt này. Các dự án khác giữ nguyên." + (GEO.Projects.acct ? " Bản đã đồng bộ trên tài khoản và ở máy khác vẫn còn." : "") + '</p><p class="muted xs">Bước sau có nút tải bản sao lưu và ô gõ tên dự án để xác nhận.</p><button class="btn danger" type="button" data-delproj' + (SV.state.status === "readonly" ? " disabled" : "") + ">Xóa dự án…</button></div>";
-  }
   /* ---------- Kiểm tra dữ liệu (Blueprint mục 4): chỉ xét đầy đủ và liên kết, không xét đúng sai ---------- */
   var VAL = null, reportOpen = false;
   function runValidation() {
@@ -3423,7 +3420,7 @@
       return Promise.all([R.dumpAll(), R.crawlGetAll()]).then(function (x) {
         var dump = x[0];
         var groups = {}; G.GROUPS.forEach(function (g) { groups[g[0]] = g[1]; });
-        var b = G.Excel.build(dump.data, v, dump.meta, { groups: groups, appVersion: R.APP_VERSION, schemaVersion: R.SCHEMA_VERSION, crawlRows: x[1], crawlState: GEO.Crawler.state(), score: curScore(), scoreTip: SCORE_TIP, compact: !full, orgName: orgName() });
+        var b = G.Excel.build(dump.data, v, dump.meta, { groups: groups, appVersion: R.APP_VERSION, schemaVersion: R.SCHEMA_VERSION, crawlRows: x[1], crawlState: GEO.Crawler.state(), score: curScore(), scoreTip: SCORE_TIP, compact: !full, orgName: REAL.project.name, by: signCfg().by });
         var d = new Date(), p2 = function (n) { return ("0" + n).slice(-2); };
         var name = (full ? "GEO-day-du_" : "GEO_") + String(REAL.project.domain).replace(/[^a-z0-9.-]/gi, "_") + "_" + d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + "_" + p2(d.getHours()) + p2(d.getMinutes()) + ".xlsx";
         return G.Excel.download(b.wb, name).then(function () { return R.setMeta("last_export_at", d.toISOString()); }).then(function () { return R.getMeta(); }).then(function (m) {
@@ -3440,7 +3437,7 @@
       if (!rows.some(function (r) { return r.state === "done"; })) throw new Error("Chưa có kết quả quét. Hãy quét website trước.");
       /* 10/12/2026: AC chỉ có sau khi mở Kiểm tra tự động; xuất từ Cannibalization khi chưa mở → lỗi "reading 'items'" */
       var items = AC && AC.items && AC.items.length ? AC.items : GEO.Crawler.aggregate(rows);
-      var wb = G.Excel.buildCrawl(rows, GEO.Crawler.state(), items, REAL && REAL.project, CAN && CAN.res ? { pairs: CAN.res.pairs, dec: canMeta().dec } : null, orgName());
+      var wb = G.Excel.buildCrawl(rows, GEO.Crawler.state(), items, REAL && REAL.project, CAN && CAN.res ? { pairs: CAN.res.pairs, dec: canMeta().dec } : null, (REAL && REAL.project && REAL.project.name) || "", signCfg().by);
       var d = new Date(), p2 = function (n) { return ("0" + n).slice(-2); };
       var name = "Quet_" + String((REAL && REAL.project && REAL.project.domain) || "website").replace(/[^a-z0-9.-]/gi, "_") + "_" + d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + "_" + p2(d.getHours()) + p2(d.getMinutes()) + ".xlsx";
       return G.Excel.download(wb, name).then(function () { toast("Đã xuất " + name); });
@@ -3451,7 +3448,7 @@
     if (VAL && VAL.fix.length && !window.confirm("Còn " + VAL.fix.length + " mục cần sửa. Báo cáo sẽ ghi rõ các mục này. Vẫn tiếp tục xem báo cáo?")) return;
     go();
   }
-  /* ---------- Chữ ký cuối báo cáo (tùy chọn, 18/11/2026): app_meta.report_sign = { on, name, title, place, img } ---------- */
+  /* ---------- Chữ ký cuối báo cáo (tùy chọn, 18/11/2026): app_meta.report_sign = { on, name, title, place, img, by }; by = người thực thi ở dòng cuối, hiện cả khi không bật chữ ký ---------- */
   function signCfg() { return (REAL && REAL.meta && REAL.meta.report_sign) || { on: false, name: "", title: "", place: "", img: null }; }
   function signBlock() {
     var c = signCfg(); if (!c.on) return "";
@@ -3462,6 +3459,7 @@
   function openSign() {
     var c = signCfg();
     drawer('<div class="crumb">Báo cáo</div><h2 id="dtitle">Chữ ký cuối báo cáo</h2><form id="signform" novalidate>' +
+      '<div class="fld"><label for="sg-by">Người thực thi (tùy chọn)</label><input id="sg-by" value="' + esc(c.by || "") + '" placeholder="vd: Nguyễn Văn A" autocomplete="off"><div class="hint">Hiện ở dòng cuối báo cáo và file Excel: tên dự án · người thực thi · Bản quyền thuộc về GEOXSPACE. Để trống thì bỏ qua.</div></div>' +
       '<label class="chk" style="margin-bottom:12px"><input type="checkbox" id="sg-on"' + (c.on ? " checked" : "") + "> Thêm chữ ký vào báo cáo và file Excel báo cáo</label>" +
       '<div class="kv2"><div class="fld"><label for="sg-title">Chức danh</label><input id="sg-title" value="' + esc(c.title || "") + '" placeholder="vd: Người lập báo cáo"></div><div class="fld"><label for="sg-name">Họ tên</label><input id="sg-name" value="' + esc(c.name || "") + '" placeholder="vd: Nguyễn Văn A"></div></div>' +
       '<div class="fld"><label for="sg-place">Địa điểm</label><input id="sg-place" value="' + esc(c.place || "") + '" placeholder="vd: TP.HCM"></div>' +
@@ -3494,7 +3492,7 @@
     var c = signCfg();
     var d = new Date(), p2 = function (n) { return ("0" + n).slice(-2); };
     var name = "Bao-cao-GEO_" + String(REAL.project.domain).replace(/[^a-z0-9.-]/gi, "_") + "_" + d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + ".xlsx";
-    var wb = G.Excel.buildReport(blocks, { orgName: orgName(), sign: c.on ? { name: c.name, title: c.title, place: c.place, img: c.img } : null });
+    var wb = G.Excel.buildReport(blocks, { orgName: REAL.project.name, by: c.by, sign: c.on ? { name: c.name, title: c.title, place: c.place, img: c.img } : null });
     G.Excel.download(wb, name).then(function () { toast("Đã xuất " + name); });
   }
   function reportHTML() {
@@ -3547,7 +3545,7 @@
         "<li>Câu trả lời AI thay đổi theo thời điểm, vị trí, tài khoản; số liệu chỉ đúng với các lần chạy đã ghi.</li>" +
         "<li>So sánh trước và sau chỉ là quan sát, không chứng minh quan hệ nhân quả.</li>" +
         "<li>Phân loại cơ sở (chính thức, khuyến nghị, giả thuyết) của bộ tiêu chí cần đối chiếu lại với tài liệu gốc.</li></ul>") +
-      signBlock() + '<footer class="rfoot">' + esc(G.Excel.brandLine(orgName())) + "</footer></article></td></tr></tbody></table>";
+      signBlock() + '<footer class="rfoot">' + esc(G.Excel.brandLine(REAL.project.name, signCfg().by)) + "</footer></article></td></tr></tbody></table>";
   }
 
   /* ---------- Ngăn kéo chi tiết ---------- */
@@ -7483,7 +7481,7 @@
     $("robar").hidden = SV.state.status !== "readonly";
     renderSave(SV.state);
     if (location.hash) route(); else location.hash = "#" + HOME;
-    setTimeout(calcWarm, 2500);
+    setTimeout(calcWarm, 2500); hubResume();
   }
   function enterSample() {
     mode = "sample"; S = G.SAMPLE; isSample = true; $("welcome").hidden = true; $("shell").hidden = false;
@@ -7551,7 +7549,7 @@
     });
   }
   function openDelete(thenCreate) {
-    drawer('<div class="crumb">' + (thenCreate ? "Tạo dự án mới" : "Xóa dự án") + '</div><h2 id="dtitle">' + (thenCreate ? "Tạo dự án mới" : "Xóa dự án khỏi trình duyệt") + "</h2>" +
+    drawer((thenCreate ? '<div class="crumb">Tạo dự án mới</div>' : HUBBACK) + '<h2 id="dtitle">' + (thenCreate ? "Tạo dự án mới" : "Xóa dự án khỏi trình duyệt") + "</h2>" +
       '<p>' + (thenCreate ? "Để tạo dự án mới, dự án hiện tại sẽ bị xóa khỏi trình duyệt này." : "Dự án <b>" + esc(REAL.project.name) + "</b> và toàn bộ dữ liệu của nó sẽ bị xóa khỏi trình duyệt này. Các dự án khác giữ nguyên." + (GEO.Projects.acct ? " Nếu dự án đã đồng bộ, bản trên tài khoản và ở máy khác vẫn còn; bạn tải lại được ở màn chọn dự án." : "")) + " Bạn có thể khôi phục lại từ bản sao lưu.</p>" +
       '<p style="margin:14px 0 8px"><b>Bước 1.</b> Tải bản sao lưu (nên làm).</p><button class="btn pri" type="button" data-backup>Tải bản sao lưu</button>' +
       '<div class="fld" style="margin-top:18px"><label for="del-confirm"><b>Bước 2.</b> Gõ tên dự án <b>' + esc(REAL.project.name) + "</b> để xác nhận</label><input id=\"del-confirm\" autocomplete=\"off\"></div>" +
@@ -7571,24 +7569,25 @@
   }
 
   /* ---------- 09/12/2026: Nhiều dự án (GEO.Projects): danh sách để chuyển ---------- */
+  /* Dùng chung cho màn chọn dự án và ngăn Tài khoản và dự án */
+  var PST = { cloud: "Chưa tải về máy này", wait: "Có thay đổi chờ đồng bộ", ok: "Đã đồng bộ", local: "Chưa đồng bộ" };
+  function pjNm(x) { return x.name || "(chưa đặt tên)"; }
+  function pjAv(x) { var n = 0, s = pjNm(x); for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 997; return '<span class="w-av c' + n % 4 + '" data-dm="' + esc(x.domain || "") + '" data-av="' + esc(x.av || "") + '">' + esc(GEO.Auth && GEO.Auth.initial ? GEO.Auth.initial(x.name) : "?") + "</span>"; }
+  function pjMeta(x) { return [x.at ? "Mở " + agoVN(x.at) : "", GEO.Sync ? PST[GEO.Sync.slotState(x.slot)] : ""].filter(Boolean).join(" · "); }
+  function pjIcons(box) { box.querySelectorAll(".w-av").forEach(function (a) { siteIcon(a, a.dataset.av ? [a.dataset.av] : a.dataset.dm ? iconUrls(a.dataset.dm) : []); }); }
+  function pjDraw(box, h) { if (box._h === h) return; box._h = h; box.innerHTML = h; pjIcons(box); } /* chỉ vẽ lại khi có thay đổi, để biểu tượng không nháy */
   function renderProjList() {
     var A = GEO.Auth, bd = $("w-band"), el = $("w-projects"), top = $("w-last"); if (!el || !top) return;
     if (A && A.hello) {
       var u = A.state && A.state().user, hi = A.hello(new Date().getHours(), u);
       if (bd._h !== hi) { bd._h = hi; bd.innerHTML = (A.ribbonSvg ? A.ribbonSvg(1440, 280) : A.waveSvg()) + '<div class="w-in"><div class="w-brand"><img class="w-logo" src="assets/logo-geoxspace-icon.png" alt="" width="40" height="27"><span>GEO<b>X</b>SPACE</span></div><div class="w-hi"><b>' + esc(hi) + '</b><span>Hôm nay mình làm dự án nào nhỉ?</span></div><img class="w-geno" src="assets/geno/24-pilot.webp?v=12" alt="" width="132" height="132"></div>'; }
     }
-    var Y = GEO.Sync, L = GEO.Projects.sort(GEO.Projects.all()), acct = GEO.Projects.acct;
-    var ST = { cloud: "Chưa tải về máy này", wait: "Có thay đổi chờ đồng bộ", ok: "Đã đồng bộ", local: "Chưa đồng bộ" };
-    function nm(x) { return x.name || "(chưa đặt tên)"; }
-    function av(x) { var n = 0, s = nm(x); for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 997; return '<span class="w-av c' + n % 4 + '" data-dm="' + esc(x.domain || "") + '" data-av="' + esc(x.av || "") + '">' + esc(A && A.initial ? A.initial(x.name) : "?") + "</span>"; }
-    function meta(x) { return [x.at ? "Mở " + agoVN(x.at) : "", Y ? ST[Y.slotState(x.slot)] : ""].filter(Boolean).join(" · "); }
-    function icons(box) { box.querySelectorAll(".w-av").forEach(function (a) { siteIcon(a, a.dataset.av ? [a.dataset.av] : a.dataset.dm ? iconUrls(a.dataset.dm) : []); }); }
-    function draw(box, h) { if (box._h === h) return; box._h = h; box.innerHTML = h; icons(box); } /* chỉ vẽ lại khi có thay đổi, để biểu tượng không nháy */
+    var L = GEO.Projects.sort(GEO.Projects.all()), acct = GEO.Projects.acct;
     var f = L[0], on = f && !!REAL && f.slot === GEO.Projects.slot;
-    draw(top, f ? '<button class="w-last" type="button" data-projopen="' + esc(f.slot) + '" title="' + esc(nm(f)) + '">' + av(f) + '<span class="w-tx"><span class="w-lb">' + (on ? "Dự án đang mở" : f.at ? "Làm tiếp dự án gần nhất" : "Dự án của bạn") + "</span><b>" + esc(nm(f)) + '</b><span class="w-dom">' + esc(f.domain || "") + '</span><span class="w-meta">' + esc(meta(f)) + '</span></span><span class="btn pri w-go">' + (on ? "Quay lại" : "Mở dự án") + "</span></button>"
+    pjDraw(top, f ? '<button class="w-last" type="button" data-projopen="' + esc(f.slot) + '" title="' + esc(pjNm(f)) + '">' + pjAv(f) + '<span class="w-tx"><span class="w-lb">' + (on ? "Dự án đang mở" : f.at ? "Làm tiếp dự án gần nhất" : "Dự án của bạn") + "</span><b>" + esc(pjNm(f)) + '</b><span class="w-dom">' + esc(f.domain || "") + '</span><span class="w-meta">' + esc(pjMeta(f)) + '</span></span><span class="btn pri w-go">' + (on ? "Quay lại" : "Mở dự án") + "</span></button>"
       : '<div class="w-last"><span class="w-tx"><span class="w-lb">Bắt đầu</span><b>Chưa có dự án nào</b><span class="w-dom">Tạo dự án đầu tiên cho website của bạn, hoặc xem dự án mẫu để làm quen trước.</span></span></div>');
-    draw(el, L.map(function (x, i) {
-      return '<button class="w-card" type="button"' + (i ? "" : " data-first hidden") + ' data-projopen="' + esc(x.slot) + '" title="' + esc(nm(x)) + '" data-q="' + esc(palNorm(nm(x) + " " + (x.domain || ""))) + '">' + av(x) + '<span class="w-tx"><b>' + esc(nm(x)) + '</b><span class="w-dom">' + esc(x.domain || "") + '</span><span class="w-meta">' + esc(meta(x)) + "</span></span></button>";
+    pjDraw(el, L.map(function (x, i) {
+      return '<button class="w-card" type="button"' + (i ? "" : " data-first hidden") + ' data-projopen="' + esc(x.slot) + '" title="' + esc(pjNm(x)) + '" data-q="' + esc(palNorm(pjNm(x) + " " + (x.domain || ""))) + '">' + pjAv(x) + '<span class="w-tx"><b>' + esc(pjNm(x)) + '</b><span class="w-dom">' + esc(x.domain || "") + '</span><span class="w-meta">' + esc(pjMeta(x)) + "</span></span></button>";
     }).join(""));
     $("w-h").hidden = L.length < 2; $("w-count").textContent = L.length > 1 ? L.length - 1 : ""; $("w-links").hidden = !!REAL;
     var q = $("w-q"); q.hidden = L.length < 7; if (q.hidden) q.value = ""; projFilter();
@@ -7623,7 +7622,7 @@
   function leaveTo(go) { SV.flush(); var n = 0; (function w() { if (SV.hasPending() && SV.state.status === "saving" && n++ < 50) setTimeout(w, 100); else go(); })(); }
   function openProjSwitch(slot) {
     if (slot !== GEO.Projects.slot) { leaveTo(function () { GEO.Projects.open(slot); }); return; }
-    if (REAL) enterReal(); else if (GEO.Sync && GEO.Sync.waiting() && GEO.Sync.state().status !== "busy") GEO.Sync.retry();
+    if (REAL) { closeDrawer(); enterReal(); } else if (GEO.Sync && GEO.Sync.waiting() && GEO.Sync.state().status !== "busy") GEO.Sync.retry();
   }
 
   /* ---------- Tạo và sửa dự án ---------- */
@@ -7654,12 +7653,43 @@
     }
   }
   var projTab = "info";
+  /* 22/12/2026: ngăn "Tài khoản và dự án" (docs/DESIGN-SYSTEM.md): tài khoản ở trên, danh sách dự án với Sửa, Xóa ngay trên dòng */
+  function hubHtml() {
+    var P = GEO.Projects, L = P.sort(P.all()), here = !!REAL, ro = SV.state.status === "readonly";
+    L = L.filter(function (x) { return here && x.slot === P.slot; }).concat(L.filter(function (x) { return !(here && x.slot === P.slot); }));
+    return '<h2 id="dtitle">Tài khoản và dự án</h2>' + (GEO.Auth ? '<div class="sec hb-acct">' + GEO.Auth.acctHtml() + "</div>" : "") +
+      '<div class="hb-head"><h4>Dự án <span class="muted">' + (L.length || "") + '</span></h4><button class="btn sm" type="button" data-newproj>+ Tạo dự án mới</button></div>' +
+      (L.length ? '<div class="hb-list">' + L.map(function (x) {
+        var on = here && x.slot === P.slot, s = esc(x.slot), cloud = GEO.Sync && GEO.Sync.slotState(x.slot) === "cloud", sy = GEO.Sync ? PST[GEO.Sync.slotState(x.slot)] : "";
+        return '<div class="hb-row"><button class="hb-open" type="button" data-projopen="' + s + '" title="' + (on ? "Dự án đang mở" : "Mở dự án này") + '">' + pjAv(x) + '<span class="w-tx"><b>' + esc(pjNm(x)) + '</b><span class="w-dom">' + esc(x.domain || "") + '</span><span class="w-meta">' + (on ? '<span class="hb-on">Đang mở</span>' + (sy ? " · " + sy : "") : esc(pjMeta(x))) + "</span></span></button>" +
+          (cloud ? '<button class="btn sm" type="button" data-projopen="' + s + '">Tải về</button>' : '<button class="btn sm" type="button" data-hubgo="info" data-slot="' + s + '">Sửa</button><button class="btn sm danger" type="button" data-hubgo="del" data-slot="' + s + '"' + (on && ro ? " disabled" : "") + ">Xóa</button>") + "</div>";
+      }).join("") + "</div>" : '<p class="muted">Chưa có dự án nào.</p>') +
+      (L.length > 1 ? '<p class="muted xs">Sửa hoặc xóa dự án khác thì ứng dụng mở dự án đó trước.</p>' : "") + (GEO.Auth ? GEO.Auth.cfgHtml() : "");
+  }
+  var hubLast = "";
+  function openHub(soft) { /* soft: đồng bộ báo trạng thái mới, chỉ vẽ lại khi nội dung đổi */
+    var h = hubHtml(), d = $("drawer"); if (soft && h === hubLast) return; hubLast = h;
+    var c = $("au-cfg"), v = c ? c.value : "", op = c && c.closest("details").open;
+    drawer(h, "acct"); pjIcons(d); if (op && $("au-cfg")) { $("au-cfg").closest("details").open = true; $("au-cfg").value = v; }
+  }
+  /* Sửa/Xóa từ danh sách: dự án khác thì ghi việc cần làm rồi mở dự án đó; enterReal làm tiếp */
+  function hubGo(act, slot) {
+    if (REAL && slot === GEO.Projects.slot) { if (isSample) enterReal(); hubAct(act); return; }
+    try { sessionStorage.setItem("geo-hubgo", act + "|" + slot); } catch (e) { /* bỏ qua */ }
+    openProjSwitch(slot);
+  }
+  function hubAct(act) { if (act === "del" && SV.state.status !== "readonly") openDelete(false); else openProject("info"); }
+  function hubResume() {
+    var g = ""; try { g = sessionStorage.getItem("geo-hubgo") || ""; sessionStorage.removeItem("geo-hubgo"); } catch (e) { /* bỏ qua */ }
+    var a = g.split("|"); if (a.length === 2 && a[1] === GEO.Projects.slot) setTimeout(function () { if (REAL && mode === "real") hubAct(a[0]); }, 200); /* sau khi trang đầu vẽ xong */
+  }
+  var HUBBACK = '<button class="hb-back" type="button" data-hub>← Tài khoản và dự án</button>';
   function openProject(tab) {
     if (tab) projTab = tab; if (isSample) projTab = "info";
     var p = S.project, ro = SV.state.status === "readonly";
-    var tabs = isSample ? "" : '<div class="seg pmseg" role="group" aria-label="Quản lý dự án">' + [["info", "Thông tin"], ["backup", "Sao lưu"], ["del", "Xóa dự án"]].map(function (x) { return '<button type="button" data-projtab="' + x[0] + '" aria-pressed="' + (projTab === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
-    var hd = '<div class="crumb">' + esc(p.name) + '</div><h2 id="dtitle">Quản lý dự án</h2>' + tabs;
-    if (projTab !== "info") { drawer(hd + '<div class="pmtab">' + (projTab === "backup" ? backupTab() : deleteTab()) + "</div>"); return; }
+    var tabs = isSample ? "" : '<div class="seg pmseg" role="group" aria-label="Sửa dự án">' + [["info", "Thông tin"], ["backup", "Sao lưu và khôi phục"]].map(function (x) { return '<button type="button" data-projtab="' + x[0] + '" aria-pressed="' + (projTab === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
+    var hd = HUBBACK + '<h2 id="dtitle">' + esc(p.name || "Dự án") + "</h2>" + tabs;
+    if (projTab !== "info") { drawer(hd + '<div class="pmtab">' + backupTab() + "</div>"); return; }
     function inp(k, label, req, hint) {
       return '<div class="fld"><label for="pf-' + k + '">' + esc(label) + (req ? ' <span class="req">*</span>' : "") + "</label>" +
         (k === "goals" ? '<textarea id="pf-' + k + '" data-pf="' + k + '" rows="3"' + (ro ? " disabled" : "") + ">" + esc(p[k]) + "</textarea>"
@@ -7669,10 +7699,11 @@
     }
     drawer(hd +
       '<p class="muted xs" style="margin:0 0 14px">' + (ro ? "Dự án đang được mở ở tab khác, ở đây chỉ xem được." : "Thay đổi được lưu tự động, không cần bấm Lưu.") + "</p>" +
-      (isSample ? "" : '<div class="fld"><label for="pf-avatar">Ảnh đại diện</label><div class="avrow"><div class="av avprev">' + ((S.meta || {}).avatar ? '<img alt="" src="' + esc(S.meta.avatar) + '">' : $("projav").innerHTML) + '</div><input type="file" id="pf-avatar" accept="image/*"' + (ro ? " disabled" : "") + ">" +
+      (isSample ? "" : '<div class="fld"><label for="pf-avatar">Ảnh đại diện</label><div class="avrow">' + ((S.meta || {}).avatar ? '<div class="av avprev"><img alt="" src="' + esc(S.meta.avatar) + '"></div>' : pjAv({ name: p.name, domain: p.domain })) + '<input type="file" id="pf-avatar" accept="image/*"' + (ro ? " disabled" : "") + ">" +
         ((S.meta || {}).avatar ? '<button class="btn sm" type="button" data-avclear' + (ro ? " disabled" : "") + ">Dùng biểu tượng website</button>" : "") +
         '</div><div class="hint">Mặc định lấy biểu tượng (favicon) của chính website khi có mạng; không lấy được thì hiện chữ cái đầu. Ảnh tải lên được cắt vuông 96×96 và chỉ lưu trong trình duyệt này.</div></div>') +
-      inp("name", "Tên dự án", true) + inp("domain", "Website", true, "Ví dụ tenmien.vn; không cần https://") + inp("industry", "Lĩnh vực") + inp("market", "Thị trường") + inp("language", "Ngôn ngữ") + inp("goals", "Mục tiêu"));
+      inp("name", "Tên dự án", true) + inp("domain", "Website", true, "Ví dụ tenmien.vn; không cần https://") + inp("industry", "Lĩnh vực") + inp("market", "Thị trường") + inp("language", "Ngôn ngữ") + inp("goals", "Mục tiêu") +
+      (isSample ? "" : '<div class="hb-del"><button class="btn danger" type="button" data-hubgo="del" data-slot="' + esc(GEO.Projects.slot) + '"' + (ro ? " disabled" : "") + ">Xóa dự án…</button></div>")); pjIcons($("drawer"));
   }
   function onProjField(el, immediate) {
     var k = el.dataset.pf, v = el.value;
@@ -7798,9 +7829,8 @@
     $("customize").onclick = function () { $("app").classList.remove("mopen"); openThemePanel(); };
     /* 21/12/2026: Tài khoản — cổng đăng nhập Firebase, Đợt 1 (docs/APP-DANG-NHAP-DONG-BO.md) */
     if (G.Auth) {
-      var acctOpen = function () { var e = $("au-email"), v = e ? e.value : ""; drawer(G.Auth.panelHtml(), "acct"); if (v && $("au-email")) $("au-email").value = v; };
-      if ($("acctbtn")) $("acctbtn").onclick = function () { $("app").classList.remove("mopen"); acctOpen(); };
-      G.Auth.onChange(function () { var d = $("drawer"); if (d && !d.hidden && d.dataset.kind === "acct") acctOpen(); });
+      if ($("acctbtn")) $("acctbtn").onclick = function () { $("app").classList.remove("mopen"); openHub(); };
+      G.Auth.onChange(function () { var d = $("drawer"); if (d && !d.hidden && d.dataset.kind === "acct") openHub(true); });
       G.Auth.start();
     }
     /* 19/12/2026: nút chuông thông báo (docs/PWA-TU-CAP-NHAT.md) */
@@ -7857,7 +7887,7 @@
     /* Chặn link nguy hiểm (javascript:, data:…) lấy từ trang crawl hoặc file nhập; href="#" không đổi trang */
     document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[href]"); if (!a) return; var h = a.getAttribute("href").trim(); if (h === "#") { e.preventDefault(); return; } if (h.charAt(0) !== "#" && !/^(https?:|mailto:|tel:|blob:)/i.test(h) && /^[a-z][a-z0-9+.-]*:/i.test(h.replace(/[\s\x00-\x1f]/g, ""))) { e.preventDefault(); e.stopPropagation(); toast("Đã chặn một liên kết không an toàn."); } }, true);
     document.addEventListener("click", function (e) {
-      var t = e.target.closest("[data-insopen],[data-insdot],[data-wzauto],[data-wzautodo],[data-wzautox],[data-augrp],[data-ovd],[data-hxopen],[data-hxf],[data-hxcrit],[data-rcpages],[data-rcall],[data-kwtrend],[data-kwtf],[data-kwtopen],[data-kwthide],[data-kwtshowhid],[data-kwtissue],[data-enttab],[data-ovcrawl],[data-extcheck],[data-extnames],[data-extok],[data-extno],[data-extwd],[data-extclear],[data-entsync],[data-entsyncdo],[data-crwopt],[data-reeval],[data-awopen],[data-awdo],[data-wzdiscard],[data-swopen],[data-swdo],[data-evmore],[data-exre],[data-pgflt],[data-pgclear],[data-pgmore],[data-hlv],[data-pgi],[data-pgu],[data-lktab],[data-lkmore],[data-methf],[data-recissue],[data-guide],[data-rbpaste],[data-rbcheck],[data-rbfill],[data-rbapply],[data-crwchgok],[data-entdelsel],[data-pfind],[data-pfguide],[data-pfsave],[data-pfissue],[data-pfna],[data-pfcopy],[data-wzopen],[data-wzstep],[data-wznext],[data-wzsave],[data-wzdesc],[data-wzaddbranch],[data-wzadditem],[data-wzaddperson],[data-wzdel],[data-wzpaste],[data-wzmenu],[data-acsel],[data-jsyes],[data-jsno],[data-crwpages],[data-crwsupp],[data-crwxls],[data-exportfull],[data-canrun],[data-crwwipe],[data-canwipe],[data-tmwipe],[data-pgdelsel],[data-delscreen],[data-tmtab],[data-tmf],[data-tmsel],[data-pgo],[data-tmpf],[data-tmrun],[data-kwsave],[data-kwsug],[data-kwcsv],[data-kwissue],[data-kwfind],[data-kwclear],[data-kwi],[data-kwa],[data-kwv],[data-kwtab],[data-ksf],[data-kstrack],[data-kmok],[data-kmno],[data-kmset],[data-kmsave],[data-kmcancel],[data-kwdot],[data-kwopen],[data-avclear],[data-tmissue],[data-rvadd],[data-rvscan],[data-rvstop],[data-rvdel],[data-rvissue],[data-rvprompt],[data-rvno],[data-rvtab],[data-tmgap],[data-tmgapno],[data-tmgf],[data-tmsug],[data-tmput],[data-tmgedit],[data-tmgren],[data-tmtedit],[data-tmtcancel],[data-tmsynprompt],[data-tmsynread],[data-tmsynclear],[data-tmsynsave],[data-tmsynadd],[data-tmsyndel],[data-tmtsave],[data-tmtok],[data-tmtreset],[data-tmwapply],[data-tmwreset],[data-tmruleadd],[data-tmruledel],[data-canf],[data-canopen],[data-canissue],[data-canignore],[data-canreset],[data-cangsc],[data-cangscdel],[data-webmadd],[data-gscopen],[data-gscon],[data-gscpull],[data-gscoff],[data-gaopen],[data-gaon],[data-webmsync],[data-webmgran],[data-ovsrc],[data-gapull],[data-gaoff],[data-webmdel],[data-webmmore],[data-rpcopy],[data-webmtab],[data-yoym],[data-swf],[data-swmore],[data-dxbc],[data-dxbs],[data-dxbr],[data-dxbadd],[data-dxtu],[data-rptab],[data-gadel],[data-webmpg],[data-webmdays],[data-cpadd],[data-cpex],[data-cpundo],[data-cprm],[data-gsadd],[data-gscclear],[data-logclear],[data-suppsave],[data-crwrun],[data-crwregrade],[data-crwresume],[data-crwre],[data-addcand],[data-showrules],[data-auditdiff],[data-extping],[data-accrux],[data-tpreset],[data-teffect],[data-tclear],[data-tfill],[data-tbgpick],[data-tbgdel],[data-treset],[data-crstart],[data-crpause],[data-crresume],[data-cragg],[data-actool],[data-lhread],[data-aibuild],[data-aicopy],[data-lhissue],[data-aiparse],[data-aicrit],[data-export],[data-autocheck],[data-acrun],[data-acapply],[data-onb],[data-go],[data-goent],[data-revalidate],[data-openreport],[data-closereport],[data-repxls],[data-repsign],[data-signpick],[data-signdel],[data-print],[data-newissue],[data-delissue],[data-addissue],[data-misissue],[data-openissue],[data-gocrit],[data-gorun],[data-iclear],[data-newrun],[data-gemopen],[data-ptpl],[data-ptopclr],[data-pgf],[data-pgnew],[data-pgedit],[data-pgdel],[data-pgrun],[data-pgadd],[data-pgrm],[data-pgclr],[data-ptre],[data-ptadd],[data-gemsave],[data-gemdel],[data-gemtest],[data-gemrun],[data-gemstop],[data-run],[data-goprompts],[data-goduepg],[data-apopen],[data-aprun],[data-apsave],[data-apreview],[data-apok],[data-analyze],[data-addcite],[data-addment],[data-addmis],[data-delmis],[data-saverun],[data-delrun],[data-delprompt],[data-delcomp],[data-rclear],[data-newent],[data-delent],[data-delrel],[data-deldom],[data-delattr],[data-startaudit],[data-reaudit],[data-evform],[data-evcancel],[data-delev],[data-backup],[data-restore],[data-prebackup],[data-doreplace],[data-projtab],[data-newproj],[data-delproj],[data-delgo],[data-retry],[data-editproj],[data-close],[data-group],[data-gocrawl],[data-crit],[data-ent],[data-issue],[data-afilter],[data-aclear],[data-eclear],[data-aitab],[data-aiplat],[data-aigran],[data-aimet],[data-pview]");
+      var t = e.target.closest("[data-hub],[data-hubgo],[data-insopen],[data-insdot],[data-wzauto],[data-wzautodo],[data-wzautox],[data-augrp],[data-ovd],[data-hxopen],[data-hxf],[data-hxcrit],[data-rcpages],[data-rcall],[data-kwtrend],[data-kwtf],[data-kwtopen],[data-kwthide],[data-kwtshowhid],[data-kwtissue],[data-enttab],[data-ovcrawl],[data-extcheck],[data-extnames],[data-extok],[data-extno],[data-extwd],[data-extclear],[data-entsync],[data-entsyncdo],[data-crwopt],[data-reeval],[data-awopen],[data-awdo],[data-wzdiscard],[data-swopen],[data-swdo],[data-evmore],[data-exre],[data-pgflt],[data-pgclear],[data-pgmore],[data-hlv],[data-pgi],[data-pgu],[data-lktab],[data-lkmore],[data-methf],[data-recissue],[data-guide],[data-rbpaste],[data-rbcheck],[data-rbfill],[data-rbapply],[data-crwchgok],[data-entdelsel],[data-pfind],[data-pfguide],[data-pfsave],[data-pfissue],[data-pfna],[data-pfcopy],[data-wzopen],[data-wzstep],[data-wznext],[data-wzsave],[data-wzdesc],[data-wzaddbranch],[data-wzadditem],[data-wzaddperson],[data-wzdel],[data-wzpaste],[data-wzmenu],[data-acsel],[data-jsyes],[data-jsno],[data-crwpages],[data-crwsupp],[data-crwxls],[data-exportfull],[data-canrun],[data-crwwipe],[data-canwipe],[data-tmwipe],[data-pgdelsel],[data-delscreen],[data-tmtab],[data-tmf],[data-tmsel],[data-pgo],[data-tmpf],[data-tmrun],[data-kwsave],[data-kwsug],[data-kwcsv],[data-kwissue],[data-kwfind],[data-kwclear],[data-kwi],[data-kwa],[data-kwv],[data-kwtab],[data-ksf],[data-kstrack],[data-kmok],[data-kmno],[data-kmset],[data-kmsave],[data-kmcancel],[data-kwdot],[data-kwopen],[data-avclear],[data-tmissue],[data-rvadd],[data-rvscan],[data-rvstop],[data-rvdel],[data-rvissue],[data-rvprompt],[data-rvno],[data-rvtab],[data-tmgap],[data-tmgapno],[data-tmgf],[data-tmsug],[data-tmput],[data-tmgedit],[data-tmgren],[data-tmtedit],[data-tmtcancel],[data-tmsynprompt],[data-tmsynread],[data-tmsynclear],[data-tmsynsave],[data-tmsynadd],[data-tmsyndel],[data-tmtsave],[data-tmtok],[data-tmtreset],[data-tmwapply],[data-tmwreset],[data-tmruleadd],[data-tmruledel],[data-canf],[data-canopen],[data-canissue],[data-canignore],[data-canreset],[data-cangsc],[data-cangscdel],[data-webmadd],[data-gscopen],[data-gscon],[data-gscpull],[data-gscoff],[data-gaopen],[data-gaon],[data-webmsync],[data-webmgran],[data-ovsrc],[data-gapull],[data-gaoff],[data-webmdel],[data-webmmore],[data-rpcopy],[data-webmtab],[data-yoym],[data-swf],[data-swmore],[data-dxbc],[data-dxbs],[data-dxbr],[data-dxbadd],[data-dxtu],[data-rptab],[data-gadel],[data-webmpg],[data-webmdays],[data-cpadd],[data-cpex],[data-cpundo],[data-cprm],[data-gsadd],[data-gscclear],[data-logclear],[data-suppsave],[data-crwrun],[data-crwregrade],[data-crwresume],[data-crwre],[data-addcand],[data-showrules],[data-auditdiff],[data-extping],[data-accrux],[data-tpreset],[data-teffect],[data-tclear],[data-tfill],[data-tbgpick],[data-tbgdel],[data-treset],[data-crstart],[data-crpause],[data-crresume],[data-cragg],[data-actool],[data-lhread],[data-aibuild],[data-aicopy],[data-lhissue],[data-aiparse],[data-aicrit],[data-export],[data-autocheck],[data-acrun],[data-acapply],[data-onb],[data-go],[data-goent],[data-revalidate],[data-openreport],[data-closereport],[data-repxls],[data-repsign],[data-signpick],[data-signdel],[data-print],[data-newissue],[data-delissue],[data-addissue],[data-misissue],[data-openissue],[data-gocrit],[data-gorun],[data-iclear],[data-newrun],[data-gemopen],[data-ptpl],[data-ptopclr],[data-pgf],[data-pgnew],[data-pgedit],[data-pgdel],[data-pgrun],[data-pgadd],[data-pgrm],[data-pgclr],[data-ptre],[data-ptadd],[data-gemsave],[data-gemdel],[data-gemtest],[data-gemrun],[data-gemstop],[data-run],[data-goprompts],[data-goduepg],[data-apopen],[data-aprun],[data-apsave],[data-apreview],[data-apok],[data-analyze],[data-addcite],[data-addment],[data-addmis],[data-delmis],[data-saverun],[data-delrun],[data-delprompt],[data-delcomp],[data-rclear],[data-newent],[data-delent],[data-delrel],[data-deldom],[data-delattr],[data-startaudit],[data-reaudit],[data-evform],[data-evcancel],[data-delev],[data-backup],[data-restore],[data-prebackup],[data-doreplace],[data-projtab],[data-newproj],[data-delproj],[data-delgo],[data-retry],[data-editproj],[data-close],[data-group],[data-gocrawl],[data-crit],[data-ent],[data-issue],[data-afilter],[data-aclear],[data-eclear],[data-aitab],[data-aiplat],[data-aigran],[data-aimet],[data-pview]");
       if (!t) { if ($("app").classList.contains("mopen") && !e.target.closest(".side,#menu")) $("app").classList.remove("mopen"); return; }
       var d = t.dataset;
       if (t.disabled) return;
@@ -8170,8 +8200,9 @@
       else if (t.hasAttribute("data-prebackup")) doBackup(t).then(function () { var r = document.querySelector("[data-doreplace]"); if (r) r.disabled = false; t.textContent = "Đã tải bản sao lưu hiện tại"; }).catch(function () {});
       else if (t.hasAttribute("data-doreplace")) doReplace(t);
       else if (t.hasAttribute("data-projtab")) openProject(t.dataset.projtab);
+      else if (t.hasAttribute("data-hub")) { SV.flush(); openHub(); }
+      else if (t.hasAttribute("data-hubgo")) hubGo(t.dataset.hubgo, t.dataset.slot);
       else if (t.hasAttribute("data-newproj")) leaveTo(GEO.Projects.create);
-      else if (t.hasAttribute("data-delproj")) openDelete(false);
       else if (d.delgo) doDelete(t, d.delgo === "new");
       else if (t.hasAttribute("data-retry")) SV.retry();
       else if (t.hasAttribute("data-editproj")) openProject();
@@ -8293,7 +8324,7 @@
         e.preventDefault(); var ti = $("ni-title").value.trim(); $("ni-title-err").hidden = !!ti; $("ni-title-err").textContent = "Hãy nhập việc cần làm"; if (!ti) return;
         SV.run(function () { return R.createIssue(REAL.project.id, { title: ti, priority: $("ni-pri").value, impact: $("ni-impact").value }); }).then(function (iss) { return reloadIssues().then(function () { openIssueEdit(iss.id); toast("Đã thêm việc"); }); }, function () {});
       }
-      else if (fid === "signform") { e.preventDefault(); signSave({ on: $("sg-on").checked, name: $("sg-name").value.trim(), title: $("sg-title").value.trim(), place: $("sg-place").value.trim() }).then(function () { closeDrawer(); rerender(); toast("Đã lưu chữ ký"); }); }
+      else if (fid === "signform") { e.preventDefault(); signSave({ by: $("sg-by").value.trim(), on: $("sg-on").checked, name: $("sg-name").value.trim(), title: $("sg-title").value.trim(), place: $("sg-place").value.trim() }).then(function () { closeDrawer(); rerender(); toast("Đã lưu chữ ký"); }); }
       else if (fid === "pgform") { e.preventDefault(); pgSubmit(e.target); }
       else if (fid === "promptform") {
         e.preventDefault(); var tx = $("pr-text").value.trim(), tp = $("pr-topic").value.trim();
@@ -8364,12 +8395,11 @@
         (cur ? it('data-pmcur=""', cur.name || "(chưa đặt tên)", cur.domain, true) : "") +
         l.map(function (x) { return it('data-projopen="' + esc(x.slot) + '"', x.name || "(chưa đặt tên)", x.domain || ""); }).join("") +
         '<div class="pmsep"></div>' +
-        (mode === "real" ? it("data-pminfo", "Quản lý dự án", "Thông tin, xóa dự án") + it("data-pmbackup", "Sao lưu và khôi phục", backupWhy() || "Lần cuối: " + ago((S.meta || {}).last_backup_at)) : "") +
-        it("data-pmall", "Tất cả dự án", "") + it("data-newproj", "+ Tạo dự án mới", "");
+        it("data-pmhub", "Tài khoản và dự án", (mode === "real" && backupWhy()) || "Sửa, sao lưu, xóa dự án; đăng nhập") + it("data-newproj", "+ Tạo dự án mới", "");
       var r = $("projbtn").getBoundingClientRect(); m.style.left = r.left + "px"; m.style.top = (r.bottom + 6) + "px";
       document.body.appendChild(m);
       if (r.bottom + 6 + m.offsetHeight > innerHeight) m.style.top = Math.max(8, r.top - 6 - m.offsetHeight) + "px"; $("projbtn").setAttribute("aria-expanded", "true");
-      m.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-pminfo")) { projMenuClose(); openProject("info"); } else if (b.hasAttribute("data-pmbackup")) { projMenuClose(); openProject("backup"); } else if (b.hasAttribute("data-pmall")) { projMenuClose(); showProjects(); } else if (b.hasAttribute("data-pmcur")) projMenuClose(); else setTimeout(projMenuClose, 0); });
+      m.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-pmhub")) { projMenuClose(); openHub(); } else if (b.hasAttribute("data-pmcur")) projMenuClose(); else setTimeout(projMenuClose, 0); });
     };
     document.addEventListener("click", function (e) { if ($("projmenu") && !e.target.closest("#projmenu")) projMenuClose(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("projmenu")) { projMenuClose(); $("projbtn").focus(); } });

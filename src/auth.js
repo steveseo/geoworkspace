@@ -29,7 +29,7 @@
     "auth/invalid-email": "Email không hợp lệ.", "auth/email-already-in-use": "Email này đã có tài khoản. Hãy đăng nhập.",
     "auth/weak-password": "Mật khẩu cần ít nhất 6 ký tự.", "auth/too-many-requests": "Thử sai quá nhiều lần. Chờ vài phút rồi thử lại.",
     "auth/popup-closed-by-user": "Đã đóng cửa sổ đăng nhập.", "auth/cancelled-popup-request": "Đã đóng cửa sổ đăng nhập.",
-    "auth/popup-blocked": "Trình duyệt chặn cửa sổ bật lên. Cho phép cửa sổ bật lên rồi thử lại.",
+    "auth/popup-blocked": "Trình duyệt đã chặn cửa sổ Google. Bấm lại nút Google; nếu vẫn bị chặn, bấm biểu tượng chặn ở cuối thanh địa chỉ và chọn Luôn cho phép.",
     "auth/network-request-failed": "Mất kết nối mạng.", "auth/operation-not-allowed": "Cách đăng nhập này chưa bật trong Firebase (Authentication → Sign-in method).",
     "auth/account-exists-with-different-credential": "Email này đã đăng ký bằng cách khác. Hãy đăng nhập bằng cách cũ."
   };
@@ -83,7 +83,15 @@
   function run(label, p) { st.busy = label; st.err = ""; emit(); return p.then(function () { st.busy = ""; emit(); }, fail); }
 
   /* ---------- thao tác ---------- */
-  function google() { if (!auth) return; var pv = new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({ prompt: "select_account" }); return run("google", auth.signInWithPopup(pv)); }
+  /* 22/12/2026: tải sẵn phần cửa sổ Google khi cổng hiện ra. Không tải sẵn thì lần bấm đầu phải chờ mạng rồi mới mở cửa sổ; chờ lâu là trình duyệt chặn (auth/popup-blocked).
+     Dùng hàm nội bộ của SDK 10.14.1: đổi phiên bản SDK thì thử lại; hỏng cũng chỉ quay về cách cũ. */
+  var warmed = false;
+  function warm() {
+    if (warmed || !auth) return; warmed = true;
+    try { var d = auth._delegate, r = d && d._popupRedirectResolver, p = r && r._initialize && r._initialize(d); if (p && p.catch) p.catch(function () { warmed = false; }); } catch (e) { /* bỏ qua */ }
+  }
+  function google() { if (!auth) return; var pv = new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({ prompt: "select_account" }); st.busy = "google"; st.err = ""; var p = auth.signInWithPopup(pv); emit(); /* gọi mở cửa sổ trước, vẽ lại sau */
+    return p.then(function () { st.busy = ""; emit(); }, function (e) { if (e && e.code === "auth/cancelled-popup-request") return; fail(e); }); /* bấm lần nữa: lượt cũ tự hủy, không báo lỗi */ }
   function emailIn(email, pw) {
     email = toLogin(email); if (!email) { st.err = "Email hoặc tên đăng nhập không hợp lệ. Tên đăng nhập: 3–30 ký tự, chữ không dấu, số, . _ -"; emit(); return; }
     if (!pwOk(pw)) { st.err = "Mật khẩu cần ít nhất 6 ký tự."; emit(); return; }
@@ -107,34 +115,30 @@
   /* ---------- giao diện: dùng lại .card .fld .btn .note có sẵn ---------- */
   function form(inGate) {
     var u = st.user, b = st.busy, up = st.mode === "up";
-    if (u) return '<div class="au-me"><div class="av" aria-hidden="true">' + esc((u.name || shown(u.email) || "?").charAt(0).toUpperCase()) + '</div><div><div class="au-n">' + esc(u.name || shown(u.email)) + '</div><div class="xs muted">' + esc(shown(u.email)) + " · " + (u.provider === "google.com" ? "Google" : isAlias(u.email) ? "Tên đăng nhập" : "Email") + (u.provider === "password" && !u.verified && !isAlias(u.email) ? ' · ! Chưa xác minh email' : "") + '</div></div></div>' +
-      '' + syncHtml() + '<div class="au-act mt"><button class="btn" type="button" data-auout>Đăng xuất</button></div>';
-    if (inGate) return '<button class="btn au-g au-gw" type="button" data-augoogle' + (b ? " disabled" : "") + '><svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>' + (b === "google" ? "Đang mở cửa sổ Google…" : "Đăng nhập bằng Google") + "</button>" +
+    if (u) return '<div class="au-me"><div class="av" aria-hidden="true">' + esc((u.name || shown(u.email) || "?").charAt(0).toUpperCase()) + '</div><div><div class="au-n">' + esc(u.name || shown(u.email)) + '</div><div class="xs muted">' + esc(shown(u.email)) + " · " + (u.provider === "google.com" ? "Google" : isAlias(u.email) ? "Tên đăng nhập" : "Email") + (u.provider === "password" && !u.verified && !isAlias(u.email) ? ' · ! Chưa xác minh email' : "") + '</div></div><button class="btn sm" type="button" data-auout>Đăng xuất</button></div>' +
+      syncHtml();
+    if (inGate) return '<button class="btn au-g au-gw" type="button" data-augoogle' + (b && b !== "google" ? " disabled" : "") + '><svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>' + (b === "google" ? "Đang chờ cửa sổ Google… Bấm để mở lại" : "Đăng nhập bằng Google") + "</button>" +
       '<div class="au-or xs muted"><span>hoặc dùng email / tên đăng nhập</span></div>' +
       '<div class="fld"><label for="au-email">Email hoặc tên đăng nhập</label><input id="au-email" type="text" autocomplete="username" autocapitalize="off" spellcheck="false"></div>' +
       '<div class="fld"><div class="au-lrow"><label for="au-pw">Mật khẩu</label>' + (up ? "" : '<a href="#" class="xs" data-aureset>Quên mật khẩu?</a>') + '</div><input id="au-pw" type="password" autocomplete="' + (up ? "new-password" : "current-password") + '" placeholder="' + (up ? "Ít nhất 6 ký tự" : "") + '"></div>' +
       '<button class="btn pri au-g" type="button" data-auemail' + (b ? " disabled" : "") + ">" + (b === "email" ? "Đang xử lý…" : up ? "Tạo tài khoản" : "Đăng nhập") + "</button>" + msgs() +
       '<p class="xs muted au-c">' + (up ? 'Đã có tài khoản? <a href="#" data-aumode="in">Đăng nhập</a>' : 'Chưa có tài khoản? <a href="#" data-aumode="up">Tạo tài khoản</a>') + "</p>" +
       '<p class="xs au-c au-skip"><a href="#" data-auskip>Dùng không đăng nhập</a> <span class="muted">· dữ liệu chỉ lưu trên máy này</span></p>';
-    return '<button class="btn pri au-g" type="button" data-augoogle' + (b ? " disabled" : "") + ">" + (b === "google" ? "Đang mở cửa sổ Google…" : "Đăng nhập bằng Google") + "</button>" +
-      '<div class="au-or xs muted"><span>hoặc dùng email / tên đăng nhập</span></div>' +
-      '<div class="fld"><label for="au-email">Email hoặc tên đăng nhập</label><input id="au-email" type="text" autocomplete="username" autocapitalize="off" spellcheck="false"></div>' +
-      '<div class="fld"><label for="au-pw">Mật khẩu</label><input id="au-pw" type="password" autocomplete="' + (up ? "new-password" : "current-password") + '" placeholder="' + (up ? "Ít nhất 6 ký tự" : "") + '"></div>' +
-      '<div class="au-act mt"><button class="btn" type="button" data-auemail' + (b ? " disabled" : "") + ">" + (b === "email" ? "Đang xử lý…" : up ? "Tạo tài khoản" : "Đăng nhập") + "</button>" +
-      (up ? "" : '<button class="btn ghost" type="button" data-aureset' + (b ? " disabled" : "") + ">Quên mật khẩu</button>") + "</div>" +
-      '<p class="xs muted mt">' + (up ? 'Đã có tài khoản? <a href="#" data-aumode="in">Đăng nhập</a>' : 'Chưa có tài khoản? <a href="#" data-aumode="up">Tạo tài khoản</a>') + "</p>" +
-      (inGate ? '<p class="xs mt"><a href="#" data-auskip>Dùng không đăng nhập</a> <span class="muted">· dữ liệu chỉ lưu trên máy này</span></p>' : "");
+    return "";
   }
   function msgs() { return (st.err ? '<div class="note warn mt">' + esc(st.err) + "</div>" : "") + (st.note ? '<div class="note mt">' + esc(st.note) + "</div>" : ""); }
-  /* Nội dung khung "Tài khoản" (app.js mở bằng drawer) */
-  function panelHtml() {
+  /* Ngăn "Tài khoản và dự án" (app.js, openHub): phần tài khoản ở trên, cấu hình Firebase ở cuối */
+  function acctHtml() {
+    if (st.user) return form(false) + msgs();
+    if (!auth) return (st.err ? '<div class="au-act"><button class="btn" type="button" data-auretry>Thử lại</button></div>' : '<p class="muted">Đang tải…</p>') + msgs();
+    return '<div class="hb-out"><div><div class="au-n">Đang dùng không đăng nhập</div><div class="xs muted">Dự án chỉ nằm trong trình duyệt này. Đăng nhập để mở được trên máy khác.</div></div><button class="btn pri" type="button" data-augate>Đăng nhập</button></div>';
+  }
+  function cfgHtml() {
     var c = config();
-    var cfg = '<details class="mt"' + "" + '><summary class="xs"><b>Cấu hình Firebase</b> <span class="muted">' + "· project " + esc(c.projectId) + (custom() ? " (tự dán)" : " (mặc định)") + '</span></summary>' +
+    return '<details class="mt"' + "" + '><summary class="xs"><b>Cấu hình Firebase</b> <span class="muted">' + "· project " + esc(c.projectId) + (custom() ? " (tự dán)" : " (mặc định)") + '</span></summary>' +
       '<p class="xs muted mt">Firebase Console → Project settings → Your apps → Web app → dán nguyên đoạn <code>firebaseConfig</code>. Đây là mã công khai, không phải mật khẩu.</p>' +
       '<div class="fld"><label for="au-cfg">Đoạn cấu hình</label><textarea id="au-cfg" rows="6" spellcheck="false" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, authDomain: &quot;…&quot;, projectId: &quot;…&quot;, … };"></textarea></div>' +
       '<div class="au-act"><button class="btn" type="button" data-aucfg>Lưu cấu hình</button>' + (custom() ? '<button class="btn ghost" type="button" data-aucfgoff>Về cấu hình mặc định</button>' : "") + "</div></details>";
-    return '<div class="crumb">Cài đặt</div><h2 id="dtitle">Tài khoản</h2><p class="muted xs" style="margin:-6px 0 12px">Đăng nhập để sau này dùng chung dữ liệu trên nhiều máy và với nhóm.</p>' +
-      (!c ? '<div class="note">Chưa cấu hình Firebase. App vẫn chạy bình thường, dữ liệu lưu trên máy này.</div>' : !auth ? (st.err ? '<div class="au-act"><button class="btn" type="button" data-auretry>Thử lại</button></div>' : '<p class="muted">Đang tải…</p>') : form(false)) + msgs() + cfg;
   }
   /* Khung đặc biệt trên cổng: hỏi chuyển dự án cũ, đang chuyển, hai nơi cùng sửa */
   function special() {
@@ -239,6 +243,7 @@
       if (!bye || !document.getElementById("au-gbox")) { el.remove(); return; }
       el.dataset.bye = "1"; genoSet(bye); setTimeout(function () { el.remove(); genoEv = ""; }, bye === "ok" ? 1200 : 900); return;
     }
+    if (!extra) warm();
     if (!el) { el = document.createElement("div"); el.id = "authgate"; el.className = "authgate"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "au-t"); document.body.appendChild(el); }
     var keep = el.querySelector("#au-email"), ev = keep ? keep.value : "";
     delete el.dataset.bye;
@@ -248,13 +253,14 @@
   }
   function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
   document.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-aumig],[data-aumigretry],[data-aumigstop],[data-ausync],[data-auretry],[data-augoogle],[data-auemail],[data-aureset],[data-auout],[data-auskip],[data-aumode],[data-aucfg],[data-aucfgoff]"); if (!t) return;
+    var t = e.target.closest("[data-aumig],[data-aumigretry],[data-aumigstop],[data-ausync],[data-auretry],[data-augoogle],[data-auemail],[data-aureset],[data-auout],[data-auskip],[data-augate],[data-aumode],[data-aucfg],[data-aucfgoff]"); if (!t) return;
     e.preventDefault(); st.note = ""; genoEv = "";
     if (t.hasAttribute("data-augoogle")) google();
     else if (t.hasAttribute("data-auemail")) emailIn(val("au-email"), (document.getElementById("au-pw") || {}).value || "");
     else if (t.hasAttribute("data-aureset")) { genoEv = "reset"; reset(val("au-email")); }
     else if (t.hasAttribute("data-auout")) signOut();
     else if (t.hasAttribute("data-auskip")) skip();
+    else if (t.hasAttribute("data-augate")) { lsSet(SKIP, null); st.err = ""; emit(); }
     else if (t.hasAttribute("data-aumig")) { var am = st.askMig; st.askMig = null; if (t.getAttribute("data-aumig") === "yes") G.Sync.migStart(am.acct); else { lsSet("geo-mig-asked-" + am.acct, "1"); lsSet("geo-acct", am.acct); location.reload(); } }
     else if (t.hasAttribute("data-aumigretry")) location.reload();
     else if (t.hasAttribute("data-aumigstop")) G.Sync.migCancel();
@@ -269,5 +275,5 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target && (e.target.id === "au-pw" || e.target.id === "au-email")) { var b = document.querySelector("[data-auemail]"); if (b) b.click(); } });
 
   if (G.Sync) G.Sync.on(function () { emit(); });
-  G.Auth = { DEF: DEF, genoMood: genoMood, waveSvg: waveSvg, sideHtml: sideHtml, ribbonSvg: ribbonSvg, hello: hello, initial: initial, parseConfig: parseConfig, validEmail: validEmail, toLogin: toLogin, isAlias: isAlias, shown: shown, pwOk: pwOk, errMsg: errMsg, start: start, panelHtml: panelHtml, state: function () { return st; }, configured: function () { return !!config(); }, onChange: function (f) { onChange = f; } };
+  G.Auth = { DEF: DEF, genoMood: genoMood, waveSvg: waveSvg, sideHtml: sideHtml, ribbonSvg: ribbonSvg, hello: hello, initial: initial, parseConfig: parseConfig, validEmail: validEmail, toLogin: toLogin, isAlias: isAlias, shown: shown, pwOk: pwOk, errMsg: errMsg, start: start, acctHtml: acctHtml, cfgHtml: cfgHtml, state: function () { return st; }, configured: function () { return !!config(); }, onChange: function (f) { onChange = f; } };
 })();

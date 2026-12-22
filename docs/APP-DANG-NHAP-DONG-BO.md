@@ -215,3 +215,10 @@ Lỗi đã tái hiện: (a) xóa rồi tải lại trang → dự án được t
 - Màn chọn dự án hiện cả dự án đang tải, kèm trạng thái đang tải / lỗi / nút Thử lại.
 - Bản nhân đôi do lỗi cũ: chỉ gỡ mục chưa từng tải dữ liệu (hash null, không có thay đổi) và đã có kho khác cùng mã. Kho có dữ liệu không đụng tới.
 - Đổi dự án chờ lưu xong rồi mới chuyển.
+
+## 19. Nút Google bị chặn cửa sổ (22/12/2026)
+
+- Nguyên nhân: lần bấm đầu, Firebase SDK tải thêm phần cửa sổ rồi mới gọi `window.open`. Mạng chậm thì đã quá thời gian trình duyệt cho phép sau cú bấm → `auth/popup-blocked`.
+- Cách sửa: tải sẵn khi cổng đăng nhập hiện ra (`warm()` trong auth.js, dùng hàm nội bộ của SDK 10.14.1; nâng SDK phải thử lại). Nút Google bấm lại được khi đang chờ. Báo lỗi ghi rõ cách cho phép cửa sổ.
+- Không dùng cách chuyển trang (redirect): web chạy ở github.io, khác tên miền xác thực, trình duyệt mới chặn lưu trữ chéo nên redirect không tin cậy.
+- Đăng nhập khi đang dùng không đăng nhập: bấm Đăng nhập trong ngăn Tài khoản và dự án → hiện lại trang đăng nhập (một biểu mẫu duy nhất).

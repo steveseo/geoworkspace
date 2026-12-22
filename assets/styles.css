@@ -380,6 +380,14 @@ div.w-last .w-dom{white-space:normal}button.w-last b{white-space:normal;display:
 .btn.danger:hover{background:var(--err-bg)}
 .btn.danger:disabled:hover{background:transparent}
 .rpg .rpx{display:flex;flex-direction:column;gap:6px}.rpx h2{margin:0;font-size:15px;font-weight:600}.rpx p{margin:0;color:var(--muted);font-size:13px}.rpf{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.rpf .btn{flex:none}
+/* Ngăn Tài khoản và dự án */
+.hb-acct{padding-bottom:18px}.hb-acct .au-me>div:nth-child(2){flex:1;min-width:0}.hb-acct .au-me .btn{flex:none}.hb-acct .au-me .av{background:var(--primary);color:#fff}.hb-out{display:flex;align-items:center;justify-content:space-between;gap:16px}.hb-out .btn{flex:none}
+.hb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 6px}.hb-head h4{margin:0;font-size:14px;font-weight:600}.hb-head h4 .muted{font-weight:400}
+.hb-list{margin-bottom:12px}.hb-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.hb-row>.btn{flex:none}
+.hb-open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:4px 8px 4px 0;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.hb-open b{font-size:14px;font-weight:600}.hb-open:hover b{color:var(--primary)}.hb-open:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.hb-open .w-av{width:40px;height:40px}.hb-on{color:var(--primary)}
+.hb-back{border:0;background:none;padding:0;margin:0 0 8px;color:var(--primary);font:inherit;font-size:13px;cursor:pointer}.hb-back:hover{text-decoration:underline}
+.hb-del{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .drawer .pmseg{margin:4px 0 18px}.pmtab p{margin:0 0 10px}.pmtab .btn{margin-top:4px}.pmtab .sec{padding-bottom:18px}.pmwarn{color:var(--warn)}
 .card.danger{border-color:color-mix(in srgb,var(--err) 35%,var(--line))}
 .remind{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--warn-bg);color:var(--warn);border-radius:var(--r);padding:10px 14px;margin-bottom:16px;font-size:var(--fs-sm)}
