@@ -408,7 +408,7 @@
     var a = ptOf(A.topicMap([pg("/danh-muc/may-khoan-go-cam-tay-pin", { t: "Máy khoan gỗ cầm tay pin" }), pg("/danh-muc/may-khoan-sat-cam-tay", { t: "Máy khoan sắt cầm tay" }), pg("/danh-muc/may-han", { t: "Máy hàn" }),
       pg("/blog/khoan-go-va-khoan-sat", { t: "Máy khoan gỗ cầm tay và máy khoan sắt cầm tay dùng pin" })], {}), "/blog/khoan-go-va-khoan-sat"); return a.review;
   });
-  t("11.3", "Cùng mã model với sản phẩm thuộc danh mục → chủ đề chính là danh mục, trang khớp nhất là sản phẩm", ["/danh-muc/may-xuc-mini", "/san-pham/may-xuc-mini-kubota-u30"], function () {
+  t("11.3", "Cùng mã model với sản phẩm → chủ đề là sản phẩm đó, giống bản đồ (docs 23.1)", ["/san-pham/may-xuc-mini-kubota-u30", "/san-pham/may-xuc-mini-kubota-u30"], function () {
     var r = A.topicMap(cats6().concat([pg("/san-pham/may-xuc-mini-kubota-u30", { t: "Máy xúc mini Kubota U30", x: { crumbs: [D + "/danh-muc/may-xuc-mini"] } }), pg("/blog/review-u30", { t: "Đánh giá Kubota U30 sau 1 năm" })]), {});
     var a = ptOf(r, "/blog/review-u30"); return [rel(a.topic), rel(a.best)];
   });
@@ -570,6 +570,30 @@
     var r = A.topicMap(cores.map(function (c) { return mk(c[0], c[1]); }).concat([mk("/blog/bai", ti, h1)]), {});
     if (r.unclear.length) return "chưa rõ"; var c = r.clusters.filter(function (c) { return c.outer.length; })[0]; return c ? c.core.key.replace(D, "") : "mồ côi"; };
   var BG = [["/danh-muc/ban-go", "Bàn gỗ"], ["/danh-muc/ghe-nhua", "Ghế nhựa"]];
+  /* docs 23: một kết quả cho cả app, tên chủ đề phụ, Core chung, thuê/bán */
+  var T23 = function (L) { return A.topicMap(L.map(function (x) { return pg(x[0], { t: x[1] }); }), {}); };
+  var in23 = function (r, page) { var c = r.clusters.filter(function (c) { return c.outer.some(function (o) { return rel(o.page.key) === page; }); })[0]; return c ? rel(c.core.key) : null; };
+  t("23.1", "Chủ đề ở Phân loại trang = chỗ đứng trên bản đồ, với mọi bài", 0, function () {
+    var r = T23([["/danh-muc/may-cat-sat", "Máy cắt sắt"], ["/danh-muc/xe-lu", "Xe lu rung"], ["/danh-muc/may-han", "Máy hàn"], ["/blog/a", "Sửa máy cắt sắt tại Đồng Nai"], ["/blog/b", "Kinh nghiệm chọn xe lu rung"], ["/blog/c", "Tiệc tất niên công ty"]]), bad = 0;
+    r.clusters.forEach(function (c) { c.outer.forEach(function (o) { if (r.pt[o.page.key].topic !== c.core.key) bad++; }); }); r.orphan.concat(r.unclear).forEach(function (p) { if (r.pt[p.key].topic) bad++; }); return bad;
+  });
+  t("23.1", "Bài khớp ngang nhiều chủ đề: chưa có chủ đề, có gợi ý trong số chủ đề đó", [null, "close", true], function () {
+    var r = T23([["/danh-muc/may-khoan-go", "Máy khoan gỗ"], ["/danh-muc/may-khoan-sat", "Máy khoan sắt"], ["/danh-muc/may-han", "Máy hàn"], ["/blog/x", "Máy khoan gỗ và máy khoan sắt"]]), o = ptOf(r, "/blog/x"); return [o.topic, o.review, /may-khoan/.test(o.hint)];
+  });
+  t("23.2", "Tên chủ đề phụ không cắt đôi từ ghép: bỏ 'Cung cấp máy…', giữ 'nhà máy điện gió'", "nhà máy điện gió", function () {
+    var r = T23([["/danh-muc/may-cat-sat", "Máy cắt sắt"], ["/danh-muc/may-han", "Máy hàn"], ["/blog/1", "Cung cấp máy cắt sắt tại nhà máy điện gió Bến Tre"], ["/blog/2", "Cung cấp máy cắt sắt tại nhà máy điện gió Gia Lai"]]); return r.clusters.filter(function (c) { return c.outer.length; })[0].subs[0].name;
+  });
+  var U23 = [["/danh-muc/may-xay-dung", "Cho thuê máy xây dựng"], ["/danh-muc/cat", "Máy cắt sắt xây dựng"], ["/danh-muc/uon", "Máy uốn sắt xây dựng"], ["/danh-muc/han", "Máy hàn xây dựng"], ["/danh-muc/dam", "Máy đầm xây dựng"], ["/danh-muc/tron", "Máy trộn xây dựng"], ["/danh-muc/khoan", "Máy khoan xây dựng"]];
+  t("23.3", "Core chung: chữ 'xây dựng' đứng phụ không đủ; có nguyên cụm 'máy xây dựng' thì gắn", [null, "/danh-muc/may-xay-dung"], function () {
+    var r = T23(U23.concat([["/blog/luat", "Tổng hợp luật xây dựng mới nhất"], ["/blog/vt", "Cho thuê máy xây dựng tại Vũng Tàu"]])); return [in23(r, "/blog/luat"), in23(r, "/blog/vt")];
+  });
+  t("23.4", "Thuê/bán: bài không nói thuê → trang bán cùng máy; bài thuê → trang thuê", ["/danh-muc/xe-lu-rung", "/danh-muc/cho-thue-xe-lu-rung"], function () {
+    var r = T23([["/danh-muc/xe-lu-rung", "Xe lu rung"], ["/danh-muc/cho-thue-xe-lu-rung", "Cho thuê xe lu rung mini"], ["/danh-muc/may-han", "Máy hàn"], ["/blog/m", "Đánh giá xe lu rung mini"], ["/blog/t", "Thuê xe lu rung mini giá bao nhiêu"]]); return [in23(r, "/blog/m"), in23(r, "/blog/t")];
+  });
+  t("23.4", "Không có trang bán cùng máy → giữ trang thuê", "/danh-muc/cho-thue-xe-lu", function () { return in23(T23([["/danh-muc/cho-thue-xe-lu", "Cho thuê xe lu"], ["/danh-muc/may-han", "Máy hàn"], ["/blog/m", "Đánh giá xe lu Sakai"]]), "/blog/m"); });
+  t("23.5", "Đối thủ dùng phân nhóm của bạn: chủ đề rỗng của bạn có 1 bài sau khi bạn xếp", true, function () {
+    return /manual: opt\.manual/.test(String(GEO.Rival.compare));
+  });
   /* docs 22: tích chọn, tự phân nhóm */
   var O22 = [["https://x/a", "Xe lu"], ["https://x/b", "Máy hàn"]];
   t("22", "Gõ đúng tên chủ đề (khác hoa thường) → chủ đề đó", ["https://x/a", "core"], function () { var r = GEO.Content.tmTarget(" xe LU ", O22, []); return [r.topic, r.kind]; });

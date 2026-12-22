@@ -970,7 +970,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261222l");
+        WK = new Worker("src/worker.js?v=20261222m");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -1197,14 +1197,16 @@
   /* chủ đề chọn được = các nhánh Core; trùng tên thì thêm đường dẫn để phân biệt */
   function tmTopicOpts() {
     var R0 = TM && TM.res; if (!R0) return []; if (R0._to) return R0._to;
-    var PK = {}, BR = {}, cnt = {}; R0.pages.forEach(function (q) { PK[q.key] = q; var o = (R0.pt || {})[q.key]; if (q.cls === "core" && o && o.topic) BR[o.topic] = 1; });
+    var PK = {}, BR = {}, cnt = {}; R0.pages.forEach(function (q) { PK[q.key] = q; var o = (R0.pt || {})[q.key]; if ((q.cls === "core" || q.cls === "outer") && o) [o.topic, (o.machine || o).topic, o.hint].forEach(function (k) { if (k) BR[k] = 1; }); });
     var L = Object.keys(BR).map(function (k) { var n = tmT(PK[k] || { url: k }); cnt[n] = (cnt[n] || 0) + 1; return [k, n]; });
     L.forEach(function (x) { if (cnt[x[1]] > 1) x[1] += " (" + x[0].replace(/^https?:\/\/[^/]+/, "") + ")"; });
     L.sort(function (a, b) { return a[1].localeCompare(b[1], "vi"); });
     Object.defineProperty(R0, "_to", { value: L, enumerable: false }); return L;
   }
   function tmTodo() {
-    var R0 = TM.res, T = tmMeta().topic, has = function (p) { return !!(T[p.key] || {}).topic; }, PK = {}; R0.pages.forEach(function (q) { PK[q.key] = q; });
+    var R0 = TM.res, T = tmMeta().topic, PK = {}; R0.pages.forEach(function (q) { PK[q.key] = q; });
+    /* docs 23.6: kết luận trỏ tới trang Core không còn → bài quay lại danh sách cần phân nhóm (kết luận cũ vẫn giữ) */
+    var has = function (p) { var t = (T[p.key] || {}).topic; return !!t && (t === "none" || /^g:./.test(t) || !!PK[t] && PK[t].cls === "core"); };
     var unc = (R0.unclear || []).filter(function (p) { return !has(p); }), orp = R0.orphan.filter(function (p) { return !has(p); }), G = {};
     Object.keys(T).forEach(function (k) { var t = (T[k] || {}).topic || ""; if (!PK[k] || PK[k].cls !== "outer") return; if (/^g:./.test(t) || t === "none") (G[t] = G[t] || []).push(PK[k]); });
     return { unc: unc, orp: orp, groups: G, PK: PK };
@@ -1218,8 +1220,8 @@
     if (tmGF === "mine" && !nMine) tmGF = "all";
     var can = tmCanPick(), dis = can ? "" : " disabled";
     var tabs = [["all", "Cần phân nhóm", D.unc.length + D.orp.length], ["unc", "Khớp nhiều chủ đề", D.unc.length], ["orp", "Chưa khớp chủ đề", D.orp.length], ["mine", "Nhóm của bạn", nMine]];
-    var row = function (p, sug) { var o = PT[p.key] || {}, mc = o.machine || o, s = mc.topic && D.PK[mc.topic];
-      return "<tr>" + (can ? '<td class="tmc1">' + tmBox(p) + "</td>" : "") + '<td><a href="' + esc(p.url) + '" target="_blank" rel="noopener" title="' + esc(p.title + "\n" + p.url) + '">' + esc(tmT(p)) + "</a></td>" + (sug ? "<td>" + (s ? (can ? '<button type="button" class="tmsug" data-tmsug="' + esc(p.key) + '" title="Tích bài này và chọn chủ đề: ' + esc(tmT(s)) + '">' + esc(tmT(s)) + "</button>" : esc(tmT(s))) : '<span class="muted">Không có gợi ý</span>') + "</td>" : "") + "</tr>"; };
+    var row = function (p, sug) { var o = PT[p.key] || {}, mc = o.machine || o, s = D.PK[mc.topic || o.hint];
+      return "<tr>" + (can ? '<td class="tmc1">' + tmBox(p) + "</td>" : "") + '<td><a href="' + esc(p.url) + '" target="_blank" rel="noopener" title="' + esc(p.title + "\n" + p.url) + '">' + esc(tmT(p)) + "</a>" + (sug && (tmMeta().topic[p.key] || {}).topic ? '<div class="xs tmgone">Chủ đề bạn đã chọn không còn trên website, hãy chọn lại</div>' : "") + "</td>" + (sug ? "<td>" + (s ? (can ? '<button type="button" class="tmsug" data-tmsug="' + esc(p.key) + '" title="Tích bài này và chọn chủ đề: ' + esc(tmT(s)) + '">' + esc(tmT(s)) + "</button>" : esc(tmT(s))) : '<span class="muted">Không có gợi ý</span>') + "</td>" : "") + "</tr>"; };
     var tbl = function (L, sug, all, lbl) { return '<table class="tmgt"><thead><tr>' + (can ? '<th class="tmc1"><input type="checkbox" class="tmck1" data-tmpickall="' + esc(all) + '" aria-label="' + esc(lbl) + '" title="' + esc(lbl) + '"></th>' : "") + "<th>Bài viết</th>" + (sug ? "<th>Gần nhất theo máy</th>" : "") + "</tr></thead><tbody>" + L.map(function (p) { return row(p, sug); }).join("") + "</tbody></table>"; };
     var body;
     if (tmGF === "mine") {
@@ -1231,6 +1233,8 @@
     return '<div class="card mt tmgrp"><h3>Tự phân nhóm bài viết ' + tip("Máy không chọn thay khi một bài khớp ngang nhau với nhiều chủ đề, hoặc không khớp chủ đề nào. Bài trong một chủ đề phía trên cũng tích được để chuyển sang nhóm khác. Lựa chọn của bạn được giữ khi phân tích lại.") + '</h3><p class="xs muted">Tích các bài cùng loại, rồi xếp vào chủ đề có sẵn hoặc nhóm bạn tự đặt tên.</p>' +
       '<div class="tmgbar"><div class="seg" role="group" aria-label="Lọc bài">' + tabs.map(function (t) { return '<button type="button" data-tmgf="' + t[0] + '" aria-pressed="' + (tmGF === t[0]) + '">' + t[1] + " " + fmtN(t[2]) + "</button>"; }).join("") + '</div><input id="tmg-q" type="search" placeholder="Tìm bài, ví dụ: phun vữa" value="' + esc(tmGQ) + '" aria-label="Tìm bài"></div>' + body + "</div>";
   }
+  /* docs 23.2: bỏ nhóm không có tên, gộp nhóm trùng tên và ý định */
+  function tmSubs(L) { var by = {}, out = []; L.forEach(function (s) { if (!s.name) return; var k = s.name + "|" + s.intent; if (by[k]) by[k].pages = by[k].pages.concat(s.pages); else out.push(by[k] = { name: s.name, intent: s.intent, pages: s.pages.slice() }); }); return out; }
   function tmPicked() { return Object.keys(TMS).filter(function (k) { return TMS[k]; }); }
   function tmPickBar() {
     var K = tmPicked(), T = tmMeta().topic; if (!K.length || !tmCanPick()) return '<div id="tmpb"></div>';
@@ -1280,7 +1284,7 @@
   function tmRun(force) {
     if (isSample || tmBusy) return;
     var st = GEO.Crawler.state() || {}, m = tmMeta(), g = canMeta().gsc || webmGscLike();
-    var stamp = "tmap-26|" + (st.finishedAt || st.startedAt || "") + "|" + hstr(JSON.stringify(m.cls)) + "|" + hstr(JSON.stringify(tmSynGroups(m))) + "|" + hstr(JSON.stringify(tmManual(m))) + "|" + GEO.Algo.tmWsig(m.weights) + "|" + JSON.stringify(m.rules || []) + "|" + (g ? g.at : "") + "|" + REAL.prompts.length;
+    var stamp = "tmap-27|" + (st.finishedAt || st.startedAt || "") + "|" + hstr(JSON.stringify(m.cls)) + "|" + hstr(JSON.stringify(tmSynGroups(m))) + "|" + hstr(JSON.stringify(tmManual(m))) + "|" + GEO.Algo.tmWsig(m.weights) + "|" + JSON.stringify(m.rules || []) + "|" + (g ? g.at : "") + "|" + REAL.prompts.length;
     if (TM && TM.stamp === stamp && !force) return;
     var hit = force ? null : calcHit("tm", stamp); if (hit) { TM = hit; return; }
     tmBusy = true;
@@ -2880,7 +2884,7 @@
         var act = c.missing && c.outer.length ? (d.st === "issue" ? pill("done", "Đã tạo việc") : '<button class="btn sm pri tmact" type="button" data-tmissue="' + esc(c.core.key) + '"' + dis + ">Tạo việc (" + c.missing + " link)</button>") : "";
         return '<div class="tmdh"><div style="min-width:0"><span class="tmtag core">' + TM_LBL[c.kind || "core"] + '</span><h3><a href="' + esc(c.core.url) + '" target="_blank" rel="noopener" title="' + esc(c.core.title) + '">' + esc(tmT(c.core)) + "</a></h3></div>" + act + "</div>" + GEO.Content.tmTree(c, tmT) +
           /* 10/12/2026 (tmap-13): chủ đề phụ — nhóm bài cùng ý định, chung từ riêng (docs 11.4) */
-          ((c.subs || []).length ? '<div class="tmsubs"><span class="xs muted">Chủ đề phụ</span>' + c.subs.map(function (s) { var nm = s.pages.map(function (k) { var pp = (R0.pages.filter(function (q) { return q.key === k; })[0]) || {}; return tmT(pp); }).join("\n"); return '<span class="tmsubn" title="' + esc(nm) + '">' + esc(s.name) + ' <span class="muted">· ' + TM_INT[s.intent] + " · " + s.pages.length + " bài</span></span>"; }).join("") + "</div>" : "") +
+          ((c.subs || []).some(function (s) { return s.name; }) ? '<div class="tmsubs"><span class="xs muted">Chủ đề phụ</span>' + tmSubs(c.subs).map(function (s) { var nm = s.pages.map(function (k) { var pp = (R0.pages.filter(function (q) { return q.key === k; })[0]) || {}; return tmT(pp); }).join("\n"); return '<span class="tmsubn" title="' + esc(nm) + '">' + esc(s.name) + ' <span class="muted">· ' + TM_INT[s.intent] + " · " + s.pages.length + " bài</span></span>"; }).join("") + "</div>" : "") +
           (c.needPillar ? '<p class="tmnote">Chủ đề có ' + c.direct.length + " bài nhưng chưa có bài tổng quan (Pillar). Nên viết một Pillar dẫn link tới các bài này và về trang Core.</p>" : "") +
           (pil || dir ? '<h4 class="tmh">Bài viết (' + c.outer.length + ")</h4>" + pil + (dir ? '<ul class="tmlist">' + dir + "</ul>" + DP.nav : "") : '<p class="muted" style="margin:10px 0 0">Chưa có bài viết nào cùng chủ đề: nên viết một Pillar và vài bài Cluster.</p>') +
           ((c.items || []).length ? '<h4 class="tmh">Sản phẩm / dịch vụ (' + c.items.length + ")</h4><ul class=\"tmlist\">" + IP.items.map(function (x) { return '<li class="tmr"><span class="tmdot" style="background:var(--muted)"></span><a href="' + esc(x.url) + '" target="_blank" rel="noopener" title="' + esc(x.url) + '">' + esc(tmT(x)) + "</a></li>"; }).join("") + "</ul>" + IP.nav : "");
@@ -2903,13 +2907,13 @@
       var lnk = function (k) { var q = PK[k] || { url: k, title: k }; return '<a href="' + esc(q.url) + '" target="_blank" rel="noopener" title="' + esc(q.title + "\n" + q.url) + '">' + esc(tmT(q)) + "</a>"; };
       var sec = function (key, title, desc, n, inner) { return '<details class="card mt tmck" data-key="' + key + '"' + (n ? " open" : "") + '><summary><b>' + title + '</b> <span class="tmckn ' + (n ? "bad" : "ok") + '">' + (n ? fmtN(n) : "Không có") + '</span><div class="xs muted">' + desc + "</div></summary>" + (n ? inner : "") + "</details>"; };
       var WP = paged("tmckw", CK.wrong, 20), IP2 = paged("tmcki", CK.isolated, 30), TP2 = paged("tmckt", CK.thin, 30), DP2 = paged("tmckd", CK.dup, 20);
-      body = sec("tmck-wrong", "Trang có thể thuộc sai nhánh", "Điểm chủ đề cho thấy bài khớp nhánh khác rõ hơn nhánh đang gắn, hoặc bài chưa gắn được cụm nhưng đã rõ chủ đề.", CK.wrong.length,
+      body = sec("tmck-wrong", "Trang có thể thuộc sai nhánh", "Nội dung và link của bài nghiêng hẳn về một chủ đề khác. Bài chưa có chủ đề nằm ở tab Bản đồ, thẻ Tự phân nhóm.", CK.wrong.length,
           '<div class="tbl"><table class="tmckt"><thead><tr><th>Bài</th><th>Đang ở</th><th>Khớp hơn với</th></tr></thead><tbody>' + WP.items.map(function (w) { return "<tr><td>" + lnk(w.page) + "</td><td>" + (w.from ? lnk(w.from) : '<span class="muted">Chưa gắn cụm</span>') + "</td><td>" + lnk(w.to) + "</td></tr>"; }).join("") + "</tbody></table></div>" + WP.nav) +
         sec("tmck-iso", "Chủ đề bị cô lập", "Trang danh mục hoặc dịch vụ chưa có bài nào, và không trang nào dẫn link tới trong nội dung chính (chỉ có link menu).", CK.isolated.length, '<ul class="tmlist">' + IP2.items.map(function (k) { return '<li class="tmr no"><span class="tmdot"></span>' + lnk(k) + "</li>"; }).join("") + "</ul>" + IP2.nav) +
         sec("tmck-thin", "Nhánh thiếu bài chuyên sâu", "Trang danh mục hoặc dịch vụ chưa có bài viết nào đi sâu chủ đề.", CK.thin.length, '<ul class="tmlist">' + TP2.items.map(function (k) { return '<li class="tmr no"><span class="tmdot"></span>' + lnk(k) + "</li>"; }).join("") + "</ul>" + TP2.nav) +
         sec("tmck-dup", "Nhiều URL cùng nhu cầu", "Hai bài cùng cụm, cùng ý định, tiêu đề gần như giống nhau. Xem thêm bằng chứng ở <a href=\"#cannibal\">Cannibalization</a> trước khi gộp.", CK.dup.length,
           '<div class="tbl"><table class="tmckt"><thead><tr><th>Bài 1</th><th>Bài 2</th></tr></thead><tbody>' + DP2.items.map(function (d) { return "<tr><td>" + lnk(d[0]) + "</td><td>" + lnk(d[1]) + "</td></tr>"; }).join("") + "</tbody></table></div>" + DP2.nav) +
-        '<p class="xs muted mt">Cách tính ' + tip("Mỗi bài được chấm với từng trang Core: nội dung 30%, tiêu đề 20%, mã model / từ đặc trưng 20%, ý định 10%, link 20%. Sản phẩm thuộc danh mục tính chung nhánh danh mục. Search Console không dùng để phân loại.") + "</p>";
+        '<p class="xs muted mt">Cách tính ' + tip("Chủ đề của bài lấy theo bản đồ (tiêu đề phải có từ chính của trang Core). Cảnh báo sai nhánh chấm thêm: nội dung 30%, tiêu đề 20%, mã model / từ đặc trưng 20%, ý định 10%, link 20%. Search Console không dùng để phân loại.") + "</p>";
     } else if (tmTab === "gaps") {
       var KIND = { page: ["Nên có trang riêng", "fail"], heading: ["Thêm một tiêu đề (H2) trong trang gần nhất", "partial"], para: ["Thêm một đoạn trả lời", "open"], watch: ["Theo dõi thêm (chưa đủ lượt hiển thị để viết trang riêng)", "open"] };
       var GP = paged("tmgap", R0.gaps, 30);
@@ -2929,8 +2933,7 @@
       var PP = paged("tmpages|" + tmPF, tmPF === "all" ? allP : tmPF === "review" ? allP.filter(function (p) { return PT[p.key] && PT[p.key].review; }) : allP.filter(function (p) { return p.kind === tmPF; }), 50);
       var PKn = {}; R0.pages.forEach(function (q) { PKn[q.key] = q; });
       /* 10/12/2026 (tmap-15, docs 13.1–13.2): bài viết sửa được chủ đề và ý định; kết luận của bạn thắng máy */
-      var BR = {}; R0.pages.forEach(function (q) { var o2 = PT[q.key]; if (q.cls === "core" && o2 && o2.topic) BR[o2.topic] = 1; });
-      var BRL = Object.keys(BR).map(function (k) { return [k, tmT(PKn[k] || { url: k })]; }).sort(function (a, b) { return a[1].localeCompare(b[1], "vi"); });
+      var BRL = tmTopicOpts();
       function topicCell(p) {
         var o = PT[p.key]; if (!o || p.cls === "other" || p.cls === "home") return '<span class="muted">—</span>';
         var mc = o.machine || o, rec = m.topic[p.key] || {};
@@ -2942,7 +2945,7 @@
         var tq = o.topic && PKn[o.topic], it = TM_INT[o.intent] + (o.intentGuess ? " (đoán theo loại trang)" : "");
         var mine = o.manualTopic || o.manualIntent;
         var mTxt = mine ? '<div class="xs tmmine">Bạn đã chọn' + (o.manualTopic && mc.topic !== o.topic ? " · máy: " + esc(mc.topic ? tmT(PKn[mc.topic] || { url: mc.topic }) : "chưa rõ") : "") + (o.manualIntent && mc.intent !== o.intent ? " · máy: " + esc(TM_INT[mc.intent] || "") : "") + "</div>" : "";
-        var btn = p.cls !== "outer" ? "" : '<div class="tmedb">' + (!mine ? '<button class="btn sm ghost" type="button" data-tmtok="' + esc(p.key) + '"' + dis + ' title="Lưu kết quả máy làm kết luận đúng">Đúng</button>' : "") + '<button class="btn sm ghost" type="button" data-tmtedit="' + esc(p.key) + '"' + dis + ">Sửa</button>" + (mine ? '<button class="btn sm ghost" type="button" data-tmtreset="' + esc(p.key) + '"' + dis + ">Về máy</button>" : "") + "</div>";
+        var btn = p.cls !== "outer" ? "" : '<div class="tmedb">' + (!mine && o.review !== "close" ? '<button class="btn sm ghost" type="button" data-tmtok="' + esc(p.key) + '"' + dis + ' title="' + (o.topic ? "Giữ bài ở chủ đề này" : "Xác nhận bài không thuộc chủ đề nào") + '">Đúng</button>' : "") + '<button class="btn sm ghost" type="button" data-tmtedit="' + esc(p.key) + '"' + dis + ">Sửa</button>" + (mine ? '<button class="btn sm ghost" type="button" data-tmtreset="' + esc(p.key) + '"' + dis + ">Về máy</button>" : "") + "</div>";
         return (tq ? '<div class="tmtp">' + esc(tmT(tq)) + "</div>" : '<div class="muted">' + (o.group ? "Nhóm: " + esc(o.group) : o.manualTopic ? "Không thuộc chủ đề nào" : "Chưa rõ chủ đề") + "</div>") + (o.sec && o.sec.length ? '<div class="xs muted">Phụ: ' + o.sec.map(function (k) { return esc(tmT(PKn[k] || { url: k })); }).join(", ") + "</div>" : "") + '<div class="xs muted">' + esc(it) + "</div>" + mTxt + btn;
       }
       /* độ chính xác + gợi ý trọng số (docs 13.3–13.4) */
@@ -3003,13 +3006,13 @@
     if (isSample || rvBusy) return;
     var st = GEO.Crawler.state() || {}, m = rvMeta(), tm = tmMeta();
     var rs = m.list.map(function (x) { var d = rvData(x.domain); return d ? { domain: x.domain, pages: d.pages } : null; }).filter(Boolean);
-    var stamp = (st.finishedAt || st.startedAt || "") + "|" + m.list.map(function (x) { return x.domain + (rvData(x.domain) || {}).at; }).join(",") + "|" + hstr(JSON.stringify(tm.cls));
+    var stamp = (st.finishedAt || st.startedAt || "") + "|" + m.list.map(function (x) { return x.domain + (rvData(x.domain) || {}).at; }).join(",") + "|" + hstr(JSON.stringify([tm.cls, tm.rules || [], tmManual(tm), tm.weights || null, tmSynGroups(tm)]));
     if (RV && RV.stamp === stamp && !force) return;
     if (!rs.length) { RV = { stamp: stamp, none: true }; return; }
     rvBusy = true;
     GEO.Crawler.rows().then(afterPaint).then(function (rows) {
       var t0 = perfNow(), pages = rows.filter(function (r) { return r.state === "done" && r.result; }).map(function (r) { var p = Object.assign({}, r.result); p.url = p.url || r.url; return p; });
-      var o = { cls: tm.cls, brandWords: [REAL.project.name] };
+      var o = { cls: tm.cls, rules: tm.rules || [], manual: tmManual(tm), weights: tm.weights || null, syn: tmSynGroups(tm), brandWords: [REAL.project.name] }; /* docs 23.5: dùng chung lựa chọn của bạn */
       return inWorker("rv", [pages, rs, o], function () { return GEO.Rival.compare(pages, rs, o); }).then(function (res) { RV = { stamp: stamp, res: res, crawled: pages.length }; perfLog("Đối thủ", t0); });
     }).catch(function (e) { RV = { stamp: stamp, error: e.message || String(e) }; }).then(function () { rvBusy = false; if ((location.hash || "").slice(1) === "rival") rerender(); });
   }
@@ -7977,7 +7980,7 @@
       else if (t.hasAttribute("data-tmsynadd")) { var m8 = tmMeta(), lines = (($("tmsyn-in") || {}).value || "").split(/\n/).map(function (l) { return l.split(/[,;=]/).map(function (w) { return w.trim().toLowerCase(); }).filter(Boolean); }).filter(function (g) { return g.length >= 2; }); tmSynOpen = true; if (!lines.length) { toast("Mỗi dòng cần ít nhất 2 từ, cách nhau dấu phẩy"); return; } m8.syn = (m8.syn || []).concat(lines.map(function (g) { return { w: g, src: "user", at: new Date().toISOString() }; })); tmSynSave(m8, "Đã thêm " + lines.length + " nhóm, đang phân tích lại"); }
       else if (t.dataset.tmsyndel != null && t.dataset.tmsyndel !== "") { var m9 = tmMeta(); m9.syn = (m9.syn || []).filter(function (_, i) { return i !== +t.dataset.tmsyndel; }); tmSynOpen = true; tmSynSave(m9, "Đã xóa nhóm, đang phân tích lại"); }
       else if (t.dataset.tmgf) { tmGF = t.dataset.tmgf; rerender(); }
-      else if (t.dataset.tmsug) { var sp = (TM.res.pt || {})[t.dataset.tmsug] || {}, sk = (sp.machine || sp).topic, so = tmTopicOpts().filter(function (o) { return o[0] === sk; })[0]; TMS[t.dataset.tmsug] = true; if (so) tmTo = so[1]; tmPickSync(); }
+      else if (t.dataset.tmsug) { var sp = (TM.res.pt || {})[t.dataset.tmsug] || {}, sk = (sp.machine || sp).topic || sp.hint, so = tmTopicOpts().filter(function (o) { return o[0] === sk; })[0]; TMS[t.dataset.tmsug] = true; if (so) tmTo = so[1]; tmPickSync(); }
       else if (t.dataset.tmput) tmPut(t.dataset.tmput);
       else if (t.dataset.tmgedit != null) { tmGEd = t.dataset.tmgedit; rerender(); if ($("tmg-name")) $("tmg-name").focus(); }
       else if (t.dataset.tmgren) {

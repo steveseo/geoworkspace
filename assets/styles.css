@@ -4506,3 +4506,7 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 .tmpb input,.tmgh input{height:34px;box-sizing:border-box;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;outline-offset:1px}
 .tmpb input:focus-visible,.tmgh input:focus-visible{outline:2px solid var(--primary)}
 .tmpb.on{padding-right:120px}/* chừa chỗ cho Geno ở góc phải dưới */
+/* 22/12/2026 (docs 23): bảng Kiểm tra vừa khung ở 1280 */
+.tmckt{table-layout:fixed;width:100%}.tmckt th:first-child{width:38%}.tmckt th:first-child:nth-last-child(2){width:50%}
+.tmckt th,.tmckt td{overflow:hidden;text-overflow:ellipsis}
+.tmgone{color:var(--sc-mid)}

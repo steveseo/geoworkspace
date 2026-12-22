@@ -303,6 +303,8 @@ window.GEO = window.GEO || {};
     return {
       n: R.length,
       apply: function (x) { if (!R.length) return x; R.forEach(function (r) { var p = " " + r[0] + " "; while (x.indexOf(p) >= 0) x = x.split(p).join(" " + r[1] + " "); }); return x; },
+      /* docs 23.7: bản giữ dấu — bản đồ so chữ có dấu nên trước đây từ đồng nghĩa không tác động tới bản đồ */
+      applyK: function (x) { if (!R.length) return x; x = " " + x + " "; R.forEach(function (r) { var p = " " + normVNKeep(r[2]) + " ", q = " " + normVNKeep(r[3]) + " "; if (p === q || q.indexOf(p) >= 0) return; while (x.indexOf(p) >= 0) x = x.split(p).join(q); }); return x.trim(); },
       hits: function (x) { return R.filter(function (r) { return x.indexOf(" " + r[0] + " ") >= 0; }); }
     };
   }
@@ -749,9 +751,9 @@ window.GEO = window.GEO || {};
     /* 19/12/2026 (docs 16.2): từ có dấu từ title + H1 (slug luôn không dấu nên không dùng); bỏ cụm thương hiệu so theo bản bỏ dấu; từ dừng theo danh sách có dấu STOP_K */
     var brandTok = brandPh.map(function (b) { return b.split(" "); });
     /* 22/12/2026 (docs 21.4): "Top 10 …" là dạng bài liệt kê, không phải chủ đề ("Top Handle" không có số thì giữ) */
-    function noTop(s) { return String(s).replace(/(^|\s)top\s*\d+\+?(?=\s|$)/gi, " "); }
+    function noTop(s) { return String(s).normalize("NFC").replace(/(^|\s)top\s*\d+\+?(?=\s|$)/gi, " ").replace(/(miễn phí|free|mien phi) (vận chuyển|giao hàng|van chuyen|giao hang)/gi, " "); } /* docs 23.3: "miễn phí vận chuyển" là câu bán hàng, không phải chủ đề */
     function kTerms(s) {
-      var tk = normVNKeep(s).split(/[\s\/.-]+/).filter(Boolean), st = tk.map(function (w) { return stripMarks(w).toLowerCase(); }), drop = {};
+      var tk = SY.applyK(normVNKeep(s)).split(/[\s\/.-]+/).filter(Boolean), st = tk.map(function (w) { return stripMarks(w).toLowerCase(); }), drop = {};
       brandTok.forEach(function (b) { for (var i = 0; i + b.length <= st.length; i++) { var ok = true; for (var j = 0; j < b.length; j++) if (st[i + j] !== b[j]) { ok = false; break; } if (ok) for (var j2 = 0; j2 < b.length; j2++) drop[i + j2] = 1; } });
       return tk.filter(function (w, i) { return !drop[i] && w.length > 1 && STOP_K.indexOf(w) < 0 && !/^\d+$/.test(w); });
     }
@@ -824,6 +826,19 @@ window.GEO = window.GEO || {};
       /* trang phụ tùng / linh kiện / bo mạch / phụ kiện (docs 16.2: danh sách cấu hình theo dự án) */
       var sn = " " + normalizeVN(c.short || c.title || "") + " "; c._acc = accW.some(function (w) { return sn.indexOf(" " + w + " ") >= 0; });
     });
+    /* 22/12/2026 (docs 23.3): trang Core chung — mọi từ riêng của nó thường chỉ đứng PHỤ trong tên Core khác ("máy cắt sắt xây dựng")
+       → bài phải có nguyên cụm tên của Core ("máy xây dựng"), không gắn chỉ vì chứa "xây dựng" */
+    function phraseOf(P, name, nz) {
+      var t = nz(name).split(" ").filter(Boolean), one = P.cw.filter(function (k) { return k.indexOf(" ") < 0; }), i = 0; if (!one.length) return null;
+      while (i < t.length && one.indexOf(t[i]) < 0) i++; var j = i; while (j < t.length && one.indexOf(t[j]) >= 0) j++;
+      if (i === 0 || i >= t.length || P.cm(t[i - 1])) return null; return t.slice(i - 1, j).join(" ");
+    }
+    core.forEach(function (c) {
+      var P = c._K, one = P.cw.filter(function (k) { return k.indexOf(" ") < 0; }); c._umb = null;
+      if (!one.length || one.length > 3 || c._acc) return;
+      var oth = core.filter(function (x) { return x !== c && one.every(function (k) { return x.kset[k]; }); }); if (oth.length < 5) return;
+      if (oth.filter(function (x) { return one.indexOf(x._K.head) < 0; }).length / oth.length >= 0.6) c._umb = { k: phraseOf(P, c.short || c.title, normVNKeep), p: phraseOf(c._P, c.short || c.title, normalizeVN) };
+    });
     var VAR_W = {}; ["ngày", "tuần", "tháng", "220v", "380v", "pha", "nhật", "hàn", "trung", "cũ", "mới", "phi", "16", "25", "32", "điện", "xăng", "dầu", "diesel"].forEach(function (w) { VAR_W[w] = 1; });
     function pick(o, list, minSc) {
       var all = [], best = [], top = 0, second = 0, plainTop = false, nav =Object.keys(o.links).filter(function (k) { return coreKeys[k]; }).length > 5;
@@ -835,6 +850,8 @@ window.GEO = window.GEO || {};
         /* 10/12/2026 (tmap-11): bài phải có ít nhất một tín hiệu nhận diện của Core: cùng mã model, hoặc chứa từ đặc trưng nhất của Core
            (từ của Core có ở ít trang Core nhất) — từ chung ngành hàng như "máy xúc" không đủ (docs 10.2) */
         if (!md && !Q.sig.some(function (k) { return OS[k]; })) return;
+        var um = C._umb && (plain ? C._umb.p : C._umb.k);
+        if (!md && um && (" " + (plain ? normalizeVN : normVNKeep)([o.short, o.h1].join(" | ")) + " ").indexOf(" " + um + " ") < 0) return;
         var tx = 0; Object.keys(OS).forEach(function (k) { if (Q.S[k] && Q.D[k] <= cMax && !Q.cm(k)) tx += Q.S[k] === 2 ? 2 : 1; });
         /* bài phải nói tới ≥ một nửa số từ riêng của trang Core (vd thiếu "phụ tùng" thì không thuộc "Phụ tùng máy cắt sắt") */
         var cw = Q.cw;
@@ -872,22 +889,40 @@ window.GEO = window.GEO || {};
           second = 0; all.forEach(function (x) { if (cv.indexOf(x) < 0 || (keepV.indexOf(x) >= 0 && best.indexOf(x[0]) < 0)) second = Math.max(second, x[1]); });
         }
       }
-      return { best: best, sc: top, second: second, plain: plainTop };
+      return { best: best, sc: top, second: second, plain: plainTop, all: all };
+    }
+    /* 22/12/2026 (docs 23.4): thuê / bán — Core thắng khác loại với bài → tìm Core cùng máy (cùng từ chủ đề chính), đúng loại, điểm ≥ 60% */
+    function isRent(x) { return !!x.kset["thuê"] || !!x.set["thue"] || x.cls === "outer" && /\d\s*k?\s*\/\s*(ngày|tháng|ngay|thang)/i.test(x.short); } /* "250K/ngày" = giá thuê */
+    function rentFix(o, r) {
+      if (r.best.length !== 1 || isRent(r.best[0].core) === isRent(o)) return r;
+      if (isRent(o) && /(^| )(mua|bán)( |$)/.test(normVNKeep(o.short))) return r;
+      var B = r.best[0].core, hd = B._K.cw[0], ok = function (x) { return isRent(x[0].core) === isRent(o) && x[0].core._K.cw[0] === hd && !x[0].core._acc && x[1] >= r.sc * 0.6 && extra(x) <= 1; };
+      /* số từ riêng của Core mà bài không nói tới: "7 tấn" không vào "dắt tay" */
+      function extra(x) { return x[0].core._K.cw.filter(function (k) { return k.indexOf(" ") < 0 && !VAR_W[k] && !o.kset[k]; }).length; }
+      var L = r.all.filter(ok); if (!L.length) L = pick(o, B.cat ? prods : cats, B.cat ? 4 : 3).all.filter(ok);
+      if (!L.length) return r;
+      L.sort(function (a, b) { return extra(a) - extra(b) || b[0].core.cat - a[0].core.cat || b[1] - a[1]; });
+      if (L.length > 1 && extra(L[0]) === extra(L[1]) && L[0][0].core.cat === L[1][0].core.cat && L[0][1] === L[1][1]) return r; /* nhiều trang ngang nhau → giữ kết quả cũ */
+      return { best: [L[0][0]], sc: L[0][1], second: 0, plain: L[0][2], all: L };
     }
     var cats = clusters.filter(function (cl) { return cl.core.cat; }), prods = clusters.filter(function (cl) { return !cl.core.cat; });
     /* 10/12/2026 (tmap-15, docs 13.2): kết luận thủ công về chủ đề đặt bài vào nhánh bạn chọn; máy vẫn chấm riêng (pt.machine) */
     var manual = opts.manual || {}, clByKey = {}; clusters.forEach(function (cl) { clByKey[cl.core.key] = cl; });
+    /* 22/12/2026 (docs 23.1): MỘT kết quả máy cho cả app — place[bài] = trang Core trên bản đồ; tmTopics đọc lại, không tự chọn chủ đề nữa */
+    var place = {};
     outer.forEach(function (o) {
+      var r = pick(o, cats, 3);
+      if (!r.best.length) r = pick(o, prods, 4);
+      r = rentFix(o, r);
+      /* 10/12/2026: Core thứ hai đạt ≥ 85% điểm Core cao nhất → chưa đủ rõ, để bạn xem */
+      var st = !r.best.length ? "orphan" : r.best.length > 1 || r.second >= r.sc * 0.85 ? "unclear" : "in";
+      place[o.key] = { st: st, core: st === "in" ? r.best[0].core.key : null, sc: r.sc, second: r.second, cand: r.all.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8).map(function (x) { return x[0].core.key; }) };
       var mt = manual[o.key];
       if (mt && mt.topic === "none") { orphan.push(o); return; }
       if (mt && tmGrp(mt.topic)) return; /* docs 22: nhóm người dùng tự đặt, không có trang Core */
       if (mt && mt.topic && clByKey[mt.topic]) { clByKey[mt.topic].outer.push({ page: o, linked: !!o.links[mt.topic], score: null, manual: true }); return; }
-      var r = pick(o, cats, 3);
-      if (!r.best.length) r = pick(o, prods, 4);
-      /* 10/12/2026: Core thứ hai đạt ≥ 85% điểm Core cao nhất → chưa đủ rõ, để bạn xem */
-      if (r.best.length === 1 && r.second >= r.sc * 0.85) unclear.push(o);
-      else if (r.best.length === 1) r.best[0].outer.push({ page: o, linked: !!o.links[r.best[0].core.key], score: r.sc, plain: !!r.plain }); /* docs 16.3: plain = gắn nhờ so không dấu */
-      else if (r.best.length > 1) unclear.push(o); else orphan.push(o);
+      if (st === "in") r.best[0].outer.push({ page: o, linked: !!o.links[r.best[0].core.key], score: r.sc, plain: !!r.plain }); /* docs 16.3: plain = gắn nhờ so không dấu */
+      else (st === "unclear" ? unclear : orphan).push(o);
     });
     /* Cây trong mỗi cụm: Core → Pillar → Cluster.
        02/12/2026 (tmap-5): Pillar chọn THEO CHỦ ĐỀ — mỗi chủ đề tối đa một Pillar tự đoán: bài bao quát nhất (giống trang Core nhất),
@@ -966,7 +1001,7 @@ window.GEO = window.GEO || {};
     });
     clusters = clusters.filter(function (c) { return c.core.cat || !c.parent || c.outer.length; });
     clusters.sort(function (a, b) { return b.missing - a.missing || b.outer.length - a.outer.length; });
-    var tp = tmTopics(info, pg, clusters, orphan, core, cdf, cMax, noBrand, aff, canUrl, manual, tmWOk(opts.weights) ? opts.weights : TM_W, SY);
+    var tp = tmTopics(info, pg, clusters, orphan, core, cdf, cMax, noBrand, aff, canUrl, manual, tmWOk(opts.weights) ? opts.weights : TM_W, SY, place);
     var ikey = {}; info.forEach(function (x) { ikey[x.key] = x; });
     var manualGone = Object.keys(manual).filter(function (k) { var v = manual[k] || {}; return !ikey[k] || ikey[k].cls !== "outer" || v.topic && !tmNoCore(v.topic) && !clByKey[v.topic]; }).length;
     /* Khoảng trống: truy vấn Search Console hoặc prompt AI chưa có trang đáp ứng */
@@ -1055,7 +1090,11 @@ window.GEO = window.GEO || {};
     res.canApply = res.best.test >= res.def.test && tmWsig(best) !== tmWsig(TM_W);
     return res;
   }
-  function tmTopics(info, pg, clusters, orphan, core, cdf, cMax, noBrand, aff, canUrl, manual, TW, SY) {
+  var SUB_STOP = {}; "và cho của từ là với để theo các những một số khi nào gì ở trên trong đến tới có không đi về bằng loại máy hay".split(" ").forEach(function (w) { SUB_STOP[w] = 1; });
+  /* câu bán hàng và từ chỉ nơi chốn: chỗ ngắt cụm khi đặt tên chủ đề phụ */
+  var SUB_CUT = /(^|[^\p{L}\p{N}])(tại|ở|cho|cung cấp|bàn giao|lắp đặt|cho thuê|thuê|mua|bán|báo giá|giá tốt|giá rẻ|giá|giao ngay|giao nhanh|giao|miễn phí|vận chuyển|tận nơi|công trình|chính hãng|bảo hành|uy tín|chất lượng|dịch vụ|hướng dẫn|dự án)(?=[^\p{L}\p{N}]|$)/giu;
+  function toksOf(s) { return normVNKeep(s).split(" ").filter(Boolean); }
+  function tmTopics(info, pg, clusters, orphan, core, cdf, cMax, noBrand, aff, canUrl, manual, TW, SY, place) {
     manual = manual || {}; TW = TW || TM_W;
     var N = info.length, byKey = {};
     info.forEach(function (x) { byKey[x.key] = x; });
@@ -1076,6 +1115,10 @@ window.GEO = window.GEO || {};
     /* 10/12/2026 (tốc độ): khóa và trọng số của từng Core tính một lần; kết quả như trước */
     function rec(T, bag) { if (!T._rk) { T._rk = Object.keys(T.set); T._rw = T._rk.map(function (k) { return W[k] || idf(N, 1); }); T._ra = T._rw.reduce(function (a, b) { return a + b; }, 0); } var s = 0, K = T._rk, Wt = T._rw; for (var i = 0; i < K.length; i++) if (bag[K[i]]) s += Wt[i]; return T._ra ? s / T._ra : 0; }
     function branch(T) { return T.parent || T.key; }
+    /* tỷ lệ từ riêng của Core có trong tiêu đề bài; thiếu từ chủ đề chính hoặc là trang phụ tùng thì 0 */
+    function cover(T, x) { if (T._acc || !headIn(T, x) || T._umb && (" " + normVNKeep([x.short, x.h1].join(" | ")) + " ").indexOf(" " + T._umb.k + " ") < 0) return 0; var pl = T.noMark || x.noMark, w = (pl ? T._P : T._K).cw.filter(function (k) { return k.indexOf(" ") < 0; }), S = pl ? x.set : x.kset; return w.length ? w.filter(function (k) { return S[k]; }).length / w.length : 0; }
+    function isR(x) { return !!x.kset["thuê"] || !!x.set["thue"]; }
+    function headIn(T, x) { return T.noMark || x.noMark ? !!x.set[T._P.head] : !!x.kset[T._K.head]; }
     function uniq(T) { return Object.keys(T.set).filter(function (k) { return T.set[k] === 1 && cdf[k] === T.minDf; }); }
     function models(ms) { return ms.map(function (m) { return m.toUpperCase(); }).join(", "); }
     var pt = {};
@@ -1095,7 +1138,7 @@ window.GEO = window.GEO || {};
     core.forEach(function (T, ti) { coreIx[T.key] = ti; Object.keys(T.set).forEach(function (k) { (invK[k] = invK[k] || []).push(ti); }); T.models.forEach(function (m) { (invK["\u0001" + m] = invK["\u0001" + m] || []).push(ti); }); Object.keys(T.links).forEach(function (k) { (revL[k] = revL[k] || []).push(ti); }); });
     var mark = new Uint8Array(core.length);
     outer.forEach(function (x) {
-      var o = pt[x.key], br = {}, brBest = {}, cand = [];
+      var o = pt[x.key], br = {}, brBest = {}, cand = [], csc = [];
       var addC = function (ti) { if (!mark[ti]) { mark[ti] = 1; cand.push(ti); } };
       Object.keys(x.cb).forEach(function (k) { var l = invK[k]; if (l) for (var i = 0; i < l.length; i++) addC(l[i]); });
       x.models.forEach(function (m) { var l = invK["\u0001" + m]; if (l) for (var i = 0; i < l.length; i++) addC(l[i]); });
@@ -1111,25 +1154,35 @@ window.GEO = window.GEO || {};
         var an = (x.anchors[T.key] || []).filter(function (a) { var s = wordSet(a); return T.uq.some(function (k) { return s[k]; }) || T.uni.length && T.uni.filter(function (k) { return s[k]; }).length / T.uni.length >= 0.5; });
         var link = (x.blinks[T.key] ? 0.5 : 0) + (T.links[x.key] ? 0.3 : 0) + (an.length ? 0.2 : 0);
         var sc = TW.sem * sem + TW.head * head + TW.ent * ent + TW.intent * it + TW.link * Math.min(1, link);
-        var b = branch(T); if (!br[b] || sc > br[b]) { br[b] = sc; brBest[b] = { T: T, sem: sem, head: head, md: md, hasU: hasU, an: an, sc: sc, f: [sem, head, ent, it, Math.min(1, link)].map(function (v) { return Math.round(v * 1000) / 1000; }) }; }
+        csc.push([T, sc]); var b = branch(T); if (!br[b] || sc > br[b]) { br[b] = sc; brBest[b] = { T: T, sem: sem, head: head, md: md, hasU: hasU, an: an, sc: sc, f: [sem, head, ent, it, Math.min(1, link)].map(function (v) { return Math.round(v * 1000) / 1000; }) }; }
       });
       var L = Object.keys(br).sort(function (a, b) { return br[b] - br[a]; }), top = L.length ? br[L[0]] : 0, sec = L.length > 1 ? br[L[1]] : 0;
-      o.score = Math.round(top * 100) / 100; o.bs = {}; o.feat = {}; L.slice(0, 3).forEach(function (k) { o.bs[k] = Math.round(br[k] * 100) / 100; o.feat[k] = brBest[k].f; });
-      o.conf = top ? Math.round(top * (1 - 0.5 * sec / top) * 100) / 100 : 0;
-      o.level = o.conf >= 0.55 ? "high" : o.conf >= 0.35 ? "mid" : "low";
-      if (top < 0.3) { o.review = "low"; o.ev.push(L.length ? "Điểm khớp chủ đề thấp (" + Math.round(top * 100) + "/100)" : "Không có trang Core nào chung từ nhận diện, mã model hoặc link"); }
-      else if (sec >= top * 0.85) o.review = "close";
-      if (top >= 0.3) {
-        var B = brBest[L[0]], T = B.T; o.topic = L[0]; o.best = T.key;
-        o.sec = L.slice(1, 3).filter(function (k) { return br[k] >= 0.3 && br[k] >= top * 0.6; });
-        o.ev.push("Tiêu đề khớp " + Math.round(B.head * 100) + "% từ của “" + (T.short || T.title) + "”");
-        o.ev.push("Nội dung (tiêu đề, đoạn mở đầu, mô tả) phủ " + Math.round(B.sem * 100) + "% từ của chủ đề");
-        if (B.md.length) o.ev.push("Cùng mã model " + models(B.md)); else if (B.hasU) o.ev.push("Có từ đặc trưng của chủ đề");
+      o.score = Math.round(top * 100) / 100; o.bs = {}; var hs = 0, hb1 = null; csc.forEach(function (c) { var v = c[1] * cover(c[0], x) + (c[0].cat ? 0.05 : 0); if (cover(c[0], x) >= 0.5 && v > hs) { hs = v; hb1 = c[0].key; } }); o.feat = {}; L.slice(0, 3).forEach(function (k) { o.bs[k] = Math.round(br[k] * 100) / 100; o.feat[k] = brBest[k].f; });
+      /* 22/12/2026 (docs 23.1): chủ đề = chỗ đứng trên bản đồ; bộ chấm nội dung chỉ dùng cho bằng chứng, gợi ý (hint) và cảnh báo sai nhánh */
+      var pl = place[x.key], nm = function (T) { return "“" + (T.short || T.title) + "”"; };
+      o.alt = top >= 0.3 ? { key: L[0], best: brBest[L[0]].T.key, conf: top * (1 - 0.5 * sec / top) } : null;
+      if (pl.st === "in") {
+        var T = byKey[pl.core], bk = branch(T), B = brBest[bk] && brBest[bk].T === T ? brBest[bk] : null;
+        o.topic = o.best = T.key; o.conf = Math.round(Math.min(1, pl.sc / 10) * (1 - 0.5 * pl.second / pl.sc) * 100) / 100;
+        o.score = Math.round((br[bk] || 0) * 100) / 100; if (brBest[bk]) o.feat[T.key] = brBest[bk].f;
+        o.sec = pl.cand.filter(function (k) { return k !== T.key; }).slice(0, 2);
+        o.ev.push("Tiêu đề khớp " + Math.round((B ? B.head : rec(T, x.hb)) * 100) + "% từ của " + nm(T));
+        if (T.parent && byKey[T.parent]) o.ev.push("Sản phẩm/dịch vụ này thuộc danh mục " + nm(byKey[T.parent]));
+        var md = x.models.filter(function (m) { return T.models.indexOf(m) >= 0; }); if (md.length) o.ev.push("Cùng mã model " + models(md));
         var sh = SY ? SY.hits(" " + normalizeVN(x.txt) + " ") : []; if (sh.length) o.ev.push("Có dùng từ đồng nghĩa: " + sh.slice(0, 2).map(function (h) { return h[2] + " = " + h[3]; }).join("; "));
-        if (x.blinks[T.key]) o.ev.push("Có link trong nội dung tới trang chủ đề" + (B.an.length ? " (chữ neo: “" + B.an[0].slice(0, 50) + "”)" : ""));
+        if (x.blinks[T.key]) o.ev.push("Có link trong nội dung tới trang chủ đề" + (B && B.an.length ? " (chữ neo: “" + B.an[0].slice(0, 50) + "”)" : ""));
         if (T.links[x.key]) o.ev.push("Trang chủ đề có link tới bài");
-        if (o.review === "close") o.ev.push("Chủ đề thứ hai sát điểm: “" + (byKey[L[1]].short || byKey[L[1]].title) + "” (" + Math.round(sec * 100) + " so với " + Math.round(top * 100) + ")");
+      } else if (pl.st === "unclear") {
+        o.review = "close"; o.conf = 0.2;
+        o.hint = pl.cand.slice(0, 3).sort(function (a, c) { return (br[branch(byKey[c])] || 0) - (br[branch(byKey[a])] || 0); })[0] || null; o.sec = pl.cand.slice(0, 3);
+        o.ev.push("Khớp ngang nhau với: " + o.sec.map(function (k) { return nm(byKey[k]); }).join(", "));
+      } else {
+        o.review = "low"; o.conf = top ? 0.1 : 0;
+        /* gợi ý chỉ khi tiêu đề có từ chủ đề chính của Core (giữ dấu) — tránh gợi ý "Xe lu" cho bài "Máy cắt uốn thép" */
+        o.hint = hb1;
+        o.ev.push(o.hint ? "Gần nhất: " + nm(byKey[o.hint]) + ", nhưng thiếu từ đặc trưng của trang này" : "Không có trang Core nào cùng chủ đề chính");
       }
+      o.level = o.conf >= 0.55 ? "high" : o.conf >= 0.35 ? "mid" : "low";
     });
     /* 10/12/2026 (tmap-15, docs 13.2): áp kết luận thủ công lên kết quả hiển thị; kết quả máy giữ ở o.machine */
     var coreK = {}; core.forEach(function (c) { coreK[c.key] = 1; });
@@ -1143,7 +1196,29 @@ window.GEO = window.GEO || {};
     var sdf = {}; info.forEach(function (x) { Object.keys(x.set).forEach(function (k) { sdf[k] = (sdf[k] || 0) + 1; }); });
     var SW = {}; Object.keys(sdf).forEach(function (k) { SW[k] = idf(N, sdf[k]); });
     function itOf(x) { return x.itMan || x.intentRaw || "info"; }
-    function origOf(key, xs) { var ws = key.split(" "); for (var i = 0; i < xs.length; i++) { var raw = xs[i].txt.split(/[\s\/|,.:;()–-]+/).filter(Boolean); for (var j = 0; j + ws.length <= raw.length; j++) { var ok = true; for (var q = 0; q < ws.length; q++) if (normalizeVN(raw[j + q]) !== ws[q]) { ok = false; break; } if (ok) return raw.slice(j, j + ws.length).join(" ").toLowerCase(); } } return key; }
+/* 22/12/2026 (docs 23.2): tên chủ đề phụ = cụm từ dài nhất có trong ≥ 60% tiêu đề, cắt hai đầu các từ của Core, từ bán hàng, từ nối; không có cụm đủ nghĩa → "" (không hiện) */
+    function subName(core, xs) {
+      var CW = {}; toksOf(String([core.short, core.h1].join(" | ")).normalize("NFC").replace(SUB_CUT, " ")).forEach(function (w) { CW[w] = 1; }); var cnt = {}, need = Math.max(2, Math.ceil(xs.length * 0.6));
+      var weak = function (w) { return !!CW[w] || !!SUB_STOP[w] || /^\d+$/.test(w); };
+      xs.forEach(function (x) {
+        var seen = {}; String(x.short || "").normalize("NFC").replace(SUB_CUT, " | ").split(/[|,.:;()\[\]–—?!\/]+|\s-\s/).forEach(function (seg) { var t = toksOf(seg);
+          for (var i = 0; i < t.length; i++) for (var n = 1; n <= 8 && i + n <= t.length; n++) seen[t.slice(i, i + n).join(" ")] = 1; });
+        Object.keys(seen).forEach(function (k) { cnt[k] = (cnt[k] || 0) + 1; });
+      });
+      var K = Object.keys(cnt).filter(function (k) { return cnt[k] >= need; }), best = "", bs = 0;
+      /* cụm tối đa: bỏ cụm nằm trọn trong cụm dài hơn có cùng số bài → không bao giờ cắt đôi từ ghép ("cung cấp máy" → "cấp máy") */
+      K = K.filter(function (k) { return !K.some(function (q) { return q.length > k.length && cnt[q] === cnt[k] && (" " + q + " ").indexOf(" " + k + " ") >= 0; }); });
+      K.forEach(function (k) {
+        var t = k.split(" "); while (t.length && weak(t[0])) t.shift(); while (t.length && weak(t[t.length - 1])) t.pop();
+        if (!t.length || t.length > 5) return; var one = t.length === 1;
+        if (one && !/^[a-z]{3,}$/.test(t[0]) && !MODEL_RE.test(t[0])) return;
+        if (t.filter(function (w) { return CW[w]; }).length > 1) return;
+        var sc = Math.min(t.length, 4) * 10 + cnt[k]; if (sc > bs) { bs = sc; best = t.join(" "); }
+      });
+      /* giữ cách viết hoa của tiêu đề gốc ("KCN", "Đồng Nai") */
+      if (best) xs.some(function (x) { var t = String(x.short).normalize("NFC"), i = t.toLowerCase().indexOf(best); if (i < 0) return false; best = t.slice(i, i + best.length); return true; });
+      return best;
+    }
     var dup = [];
     clusters.forEach(function (cl) {
       var arts = cl.outer.map(function (o) { return o.page; }); cl.subs = [];
@@ -1161,10 +1236,8 @@ window.GEO = window.GEO || {};
       var G = {}; arts.forEach(function (a, i) { (G[f(i)] = G[f(i)] || []).push(i); });
       Object.keys(G).forEach(function (g) {
         var ix = G[g]; if (ix.length < 2) return;
-        var cnt = {}; ix.forEach(function (i) { Object.keys(res[i]).forEach(function (k) { cnt[k] = (cnt[k] || 0) + 1; }); });
-        var name = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || (b.indexOf(" ") > 0) - (a.indexOf(" ") > 0) || (SW[b] || 0) - (SW[a] || 0); })[0];
         var xs = ix.map(function (i) { return arts[i]; });
-        cl.subs.push({ name: name ? origOf(name, xs) : "", intent: itOf(xs[0]), pages: xs.map(function (x) { return x.key; }) });
+        cl.subs.push({ name: subName(cl.core, xs), intent: itOf(xs[0]), pages: xs.map(function (x) { return x.key; }) });
       });
       cl.subs.sort(function (a, b) { return b.pages.length - a.pages.length; });
     });
@@ -1175,11 +1248,11 @@ window.GEO = window.GEO || {};
     var wrong = [], from = {};
     clusters.forEach(function (cl) { cl.outer.forEach(function (o) { from[o.page.key] = cl.core.key; }); });
     outer.forEach(function (x) {
-      var o = pt[x.key]; if (o.manualTopic || !o.topic || o.level === "low") return;
-      var A0 = from[x.key];
-      if (!A0) { if (orphan.indexOf(x) >= 0) wrong.push({ page: x.key, from: null, to: o.topic }); return; }
-      var a = branch(byKey[A0] || { key: A0 }); if (a === o.topic) return;
-      var sa = (o.bs && o.bs[a]) || 0; if (sa < o.score * 0.7) wrong.push({ page: x.key, from: a, to: o.topic });
+      /* docs 23.1: chỉ báo khi trang kia có đủ từ chủ đề chính trong tiêu đề bài và nội dung + link nghiêng hẳn về trang đó */
+      var o = pt[x.key], al = o.alt; if (o.manualTopic || !al || al.conf < 0.45) return;
+      var A0 = from[x.key], T1 = byKey[al.best]; if (!A0 || !headIn(T1, x) || isR(T1) !== isR(x)) return;
+      var a = branch(byKey[A0] || { key: A0 }); if (a === al.key || place[x.key].cand.indexOf(al.best) < 0) return;
+      if (((o.bs && o.bs[a]) || 0) < o.bs[al.key] * 0.7) wrong.push({ page: x.key, from: A0, to: al.best });
     });
     info.forEach(function (x) { delete x.hb; delete x.cb; delete x.anchors; delete x.uq; delete x.uni; delete x.itMan; });
     return { pt: pt, check: { wrong: wrong, isolated: isolated, thin: thin, dup: dup } };

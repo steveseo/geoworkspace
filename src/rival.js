@@ -94,7 +94,7 @@ window.GEO = window.GEO || {};
   /* mine: trang của bạn (dạng kết quả quét), rivals: [{domain, pages}] */
   function compare(mine, rivals, opt) {
     opt = opt || {};
-    var me = GEO.Algo.topicMap(mine, { cls: opt.cls || {}, brandWords: opt.brandWords || [], queries: [] });
+    var me = GEO.Algo.topicMap(mine, { cls: opt.cls || {}, rules: opt.rules || [], manual: opt.manual || {}, weights: opt.weights || null, syn: opt.syn, brandWords: opt.brandWords || [], queries: [] });
     var R = rivals.filter(function (r) { return r.pages && r.pages.length; }).map(function (r) { var by = {}; r.pages.forEach(function (p) { by[p.url] = p; }); return { domain: r.domain, pages: r.pages, by: by, tm:GEO.Algo.topicMap(r.pages, { cls: {}, brandWords: [], queries: [] }) }; });
     /* từ quá phổ biến trong tên chủ đề của mọi site → không dùng để so */
     var df = {}, nCore = 0;

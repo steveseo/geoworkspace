@@ -950,3 +950,16 @@ Căn cứ: thử bản 20261222j trên mẫu của 5 website (giày – mỹ ph�
 - Dùng chung chỗ lưu với kết luận từng bài (13.1): kèm kết quả máy lúc sửa, không bị ghi đè khi phân tích lại, nằm trong sao lưu và đồng bộ. "Trả về máy" xóa kết luận chủ đề, giữ ý định.
 - "Gần nhất theo máy" = chủ đề điểm cao nhất của máy; chỉ để tham khảo, bấm vào thì tích bài và điền chủ đề, chưa lưu.
 - Sau khi xếp, bản đồ cũ vẫn hiển thị trong lúc phân tích lại. Khóa cache `tmap-26`.
+
+## 23. Một kết quả cho cả app và 7 sửa đi kèm (22/12/2026, người dùng: "Sửa cả 8")
+Khóa cache `tmap-27`. Thay phần chọn chủ đề của 11.3 và phần "sai nhánh" của 11.5.
+- **23.1 Một kết quả.** Chủ đề của bài = trang Core mà bản đồ gắn bài vào (`place`). Bộ chấm nội dung (13.4) không tự chọn chủ đề nữa, chỉ dùng cho gợi ý (`pt.hint`), bằng chứng và cảnh báo sai nhánh. Bài cùng mã model với sản phẩm → chủ đề là sản phẩm đó (trước đây ghi danh mục cha). "Cần xem xét" = bài khớp nhiều chủ đề (`close`) + bài chưa khớp (`low`). Bài khớp nhiều chủ đề không có nút "Đúng".
+- Gợi ý: tiêu đề phải có từ chủ đề chính và ≥ 50% từ riêng của trang Core; bỏ trang phụ tùng và Core chung; không đạt → "Không có gợi ý".
+- **23.2 Tên chủ đề phụ:** cụm dài nhất có trong ≥ 60% tiêu đề, ngắt ở câu bán hàng và từ chỉ nơi chốn, không cắt đôi từ ghép. Không có cụm đủ nghĩa → không hiện; trùng tên và ý định → gộp.
+- **23.3 Core chung:** ≥ 5 Core khác chứa đủ từ riêng của nó và ≥ 60% trong số đó lấy từ khác làm chủ đề chính → bài phải có nguyên cụm tên ("máy xây dựng"). "Miễn phí vận chuyển / giao hàng" là câu bán hàng, bỏ khỏi bộ từ.
+- **23.4 Thuê / bán:** Core thắng khác loại với bài → chuyển sang Core đúng loại nếu cùng từ riêng đầu tiên, điểm ≥ 60%, thiếu tối đa 1 từ riêng, không phải trang phụ tùng; nhiều trang ngang nhau hoặc không có → giữ. "250K/ngày" tính là thuê. Bài nói cả thuê và mua/bán → giữ.
+- **23.5 Đối thủ** dùng chung quy tắc, kết luận tay, từ đồng nghĩa, trọng số của bạn.
+- **23.6** Kết luận tay trỏ tới trang Core không còn → bài quay lại "Cần phân nhóm" kèm ghi chú; kết luận cũ vẫn giữ.
+- **23.7** Từ đồng nghĩa (14.1) nay tác động tới bản đồ (trước chỉ tới bộ chấm nội dung).
+- Đo 2.393 trang: trùng chủ đề hai nơi 43/233 → 220/220; cần xem xét 364 → 182; gắn/chưa rõ/chưa khớp 229/35/138 → 220/33/149; Core "Cho thuê máy xây dựng" 25 → 9 bài; cảnh báo sai nhánh 18 → 0. 5 ngành khác: không bài nào đổi chỗ.
+- Giới hạn: khoảng 94 bài không nói "thuê" vẫn ở trang cho thuê vì website không có trang bán cùng tên máy (đa số "Cung cấp máy cắt uốn thép": trang bán chỉ dùng chữ "sắt"). Khai báo đồng nghĩa hoặc tự phân nhóm.
