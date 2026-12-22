@@ -1,5 +1,37 @@
 [
   {
+    "v": "20261222q",
+    "gxs": "GXS1.04",
+    "date": "22/12/2026",
+    "items": [
+      {
+        "k": "Mới",
+        "t": "Tự phân nhóm bài viết trong Topical Map",
+        "d": "Tích chọn bài viết rồi xếp vào chủ đề có sẵn hoặc nhóm bạn tự đặt tên."
+      },
+      {
+        "k": "Cải thiện",
+        "t": "Topical Map phân nhóm chính xác hơn",
+        "d": "Bản đồ và Phân loại trang dùng chung một kết quả nên số liệu có thể khác trước. Nên xem lại các bài bạn từng bấm \"Đúng\"."
+      },
+      {
+        "k": "Cải thiện",
+        "t": "Sao lưu và xóa dự án có chỗ mới",
+        "d": "Bấm tên dự án ở góc trái dưới để sao lưu, khôi phục hoặc xóa dự án. Mục Báo cáo chỉ còn phần xuất báo cáo."
+      },
+      {
+        "k": "Cải thiện",
+        "t": "Đang tiếp tục hoàn thiện",
+        "d": "Đồng bộ dự án, Topical Map và Audit website vẫn đang được bảo trì, nâng cấp trong các bản tới."
+      },
+      {
+        "k": "Sửa lỗi",
+        "t": "Xóa, tạo và đổi dự án khi đã đăng nhập",
+        "d": "Dự án đã xóa không tự quay lại hay bị nhân đôi; tạo dự án mới không bị đưa về dự án cũ. Xóa chỉ áp dụng trên máy đang dùng."
+      }
+    ]
+  },
+  {
     "v": "20261221v",
     "gxs": "GXS1.03",
     "date": "21/12/2026",
