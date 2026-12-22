@@ -177,18 +177,19 @@ Tiện ích cài từ ZIP không tự cập nhật được (Chrome chỉ tự c
 
 | Lúc | Tư thế (ảnh `assets/geno/`) | Câu |
 |---|---|---|
-| Mở trang | 24-pilot (người dùng đổi) | Chào buổi sáng/trưa/chiều/tối (giờ < 11 / < 13 / < 18 / còn lại)! Geno chờ bạn nãy giờ đó. |
+| Mở trang | wave: vẫy tay, chớp mắt; mỗi 7 giây thay phiên với 24-pilot bay vào (người dùng đổi 22/12/2026) | Chào buổi sáng/trưa/chiều/tối (giờ < 11 / < 13 / < 18 / còn lại)! Geno chờ bạn nãy giờ đó. |
 | Ô tên đăng nhập | 14-detective | Geno đang nhớ tên bạn… |
-| Ô mật khẩu | 40-ninja | Geno quay đi rồi, không nhìn mật khẩu đâu! |
+| Ô mật khẩu | cover: che mắt, từ `assets/geno2.05.webp` | Geno che mắt rồi, không nhìn đâu! |
 | Bấm Google (busy google) | 24-pilot | Mở cửa sổ Google rồi, bạn chọn tài khoản nhé. |
 | Đang xử lý (busy khác) | 03-techbot | Đợi Geno một chút… |
-| Có lỗi | 01-original, rung nhẹ, tên "buồn" | Hình như có gì chưa đúng, bạn xem dòng báo bên cạnh nhé. |
+| Có lỗi | 01-original, rung nhẹ | Hình như có gì chưa đúng, bạn xem dòng báo bên cạnh nhé. |
 | Có thông báo (vd. đã gửi thư đặt lại) | 39-sherlock | Geno gửi thư rồi, bạn kiểm tra hộp thư nhé. |
 | Quên mật khẩu (bấm) | 39-sherlock | Geno giúp bạn tìm lại mật khẩu. |
 | Chế độ Tạo tài khoản | 17-builder | Cùng Geno tạo tài khoản mới nào! |
 | Dùng không đăng nhập | 32-camping | Ok, dữ liệu chỉ ở máy này thôi nha. (giữ ~0,9 giây rồi đóng) |
 | Đăng nhập xong | 12-celebration | Chào mừng trở lại! Vào việc thôi! (giữ ~1,2 giây rồi đóng) |
 
+- 22/12/2026: bỏ dòng tên "Geno · …" dưới hình. Hình nhiều lớp, chuyển động bằng CSS: `login-body`, `login-eyes`, `login-arm` tách từ `01-original` (tay trái xoay quanh vai, mắt chớp); `login-cover`, `login-cover-stars` cắt từ Geno 2.05 (không lấy hình sao mờ ở góc phải dưới). Bé khác nhún nhẹ và nảy khi đổi dáng.
 - Đổi tư thế khi bấm vào ô chỉ cập nhật phần Geno, không vẽ lại form (không mất con trỏ). Rời ô (không có lỗi/bận) → về lời chào.
 - Ảnh có `alt=""`; bong bóng có `aria-live="polite"`. Chuyển động tắt khi `prefers-reduced-motion`.
 

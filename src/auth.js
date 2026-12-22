@@ -87,7 +87,7 @@
      Dùng hàm nội bộ của SDK 10.14.1: đổi phiên bản SDK thì thử lại; hỏng cũng chỉ quay về cách cũ. */
   var warmed = false;
   function warm() {
-    if (warmed || !auth) return; warmed = true;
+    if (warmed || !auth) return; warmed = true; genoPre();
     try { var d = auth._delegate, r = d && d._popupRedirectResolver, p = r && r._initialize && r._initialize(d); if (p && p.catch) p.catch(function () { warmed = false; }); } catch (e) { /* bỏ qua */ }
   }
   function google() { if (!auth) return; var pv = new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({ prompt: "select_account" }); st.busy = "google"; st.err = ""; var p = auth.signInWithPopup(pv); emit(); /* gọi mở cửa sổ trước, vẽ lại sau */
@@ -163,9 +163,8 @@
       '<div class="au-act mt"><button class="btn" type="button" data-ausync="now"' + (ss.status === "busy" ? " disabled" : "") + '>Đồng bộ ngay</button>' + (ss.remoteNewer ? '<button class="btn" type="button" data-ausync="cloud">Tải bản mới</button>' : "") + "</div></div>";
   }
   /* Geno ở trang đăng nhập (docs APP-DANG-NHAP-DONG-BO mục 18). Hàm thuần: ưu tiên thành công > lỗi > bận > sự kiện > chế độ > lời chào */
-  var GENO = { "01-original": "vẫy tay", "14-detective": "thám tử", "40-ninja": "ninja che mắt", "24-pilot": "phi công", "03-techbot": "đang xử lý", "12-celebration": "ăn mừng", "39-sherlock": "Sherlock", "17-builder": "thợ xây", "32-camping": "cắm trại" };
   function genoMood(c) {
-    c = c || {}; var h = c.hour == null ? new Date().getHours() : c.hour, r = function (pose, say, shake) { return { pose: pose, say: say, name: shake ? "buồn" : GENO[pose], shake: !!shake }; };
+    c = c || {}; var h = c.hour == null ? new Date().getHours() : c.hour, r = function (pose, say, shake) { return { pose: pose, say: say, shake: !!shake }; };
     if (c.ev === "ok") return r("12-celebration", "Chào mừng trở lại! Vào việc thôi!");
     if (c.ev === "skip") return r("32-camping", "Ok, dữ liệu chỉ ở máy này thôi nha.");
     if (c.err) return r("01-original", "Hình như có gì chưa đúng, bạn xem dòng báo bên cạnh nhé.", true);
@@ -173,17 +172,22 @@
     if (c.busy) return r("03-techbot", "Đợi Geno một chút…");
     if (c.note) return r("39-sherlock", "Geno gửi thư rồi, bạn kiểm tra hộp thư nhé.");
     if (c.ev === "user") return r("14-detective", "Geno đang nhớ tên bạn…");
-    if (c.ev === "pw") return r("40-ninja", "Geno quay đi rồi, không nhìn mật khẩu đâu!");
+    if (c.ev === "pw") return r("cover", "Geno che mắt rồi, không nhìn đâu!");
     if (c.ev === "reset") return r("39-sherlock", "Geno giúp bạn tìm lại mật khẩu.");
     if (c.mode === "up") return r("17-builder", "Cùng Geno tạo tài khoản mới nào!");
-    return r("24-pilot", "Chào buổi " + (h < 11 ? "sáng" : h < 13 ? "trưa" : h < 18 ? "chiều" : "tối") + "! Geno chờ bạn nãy giờ đó.");
+    return r(c.alt ? "24-pilot" : "wave", "Chào buổi " + (h < 11 ? "sáng" : h < 13 ? "trưa" : h < 18 ? "chiều" : "tối") + "! Geno chờ bạn nãy giờ đó.");
   }
   var genoEv = "";
-  function genoNow() { return genoMood({ ev: genoEv, busy: st.busy, err: st.err, note: st.note, mode: st.mode }); }
+  var genoAlt = false; /* lời chào: bé vẫy tay và bé phi công thay phiên */
+  function genoNow() { return genoMood({ alt: genoAlt, ev: genoEv, busy: st.busy, err: st.err, note: st.note, mode: st.mode }); }
   function genoInner(m) {
-    return '<img class="au-geno' + (m.shake ? " au-shake" : "") + '" src="assets/geno/' + m.pose + '.webp?v=12" alt="" width="160" height="160">' +
-      '<div class="au-say" aria-live="polite">' + esc(m.say) + '</div><div class="au-gname">Geno · ' + esc(m.name) + "</div>";
+    /* wave, cover: hình nhiều lớp (login-*.webp) để tay vẫy, mắt chớp, sao lấp lánh; bé khác là một ảnh, nhún nhẹ */
+    var ly = GLAYER[m.pose], im = function (f, c) { return '<img class="' + c + '" src="assets/geno/' + f + '.webp?v=13" alt="">'; };
+    return '<div class="au-geno g-' + (ly ? m.pose : m.pose === "24-pilot" ? "fly" : "one") + (m.shake ? " au-shake" : "") + '" aria-hidden="true"><div class="g-bob">' + (ly ? ly.map(function (x) { return im("login-" + x, "g-ly g-" + x); }).join("") : im(m.pose, "g-ly")) + "</div></div>" +
+      '<div class="au-say" aria-live="polite">' + esc(m.say) + "</div>";
   }
+  var GLAYER = { wave: ["body", "eyes", "arm"], cover: ["cover-stars", "cover"] };
+  function genoPre() { Object.keys(GLAYER).forEach(function (k) { GLAYER[k].forEach(function (x) { new Image().src = "assets/geno/login-" + x + ".webp?v=13"; }); }); } /* tải trước để đổi dáng không chớp */
   /* Nền sóng ánh sáng (mục 18): 2 dải, mỗi dải 14 đường sin mảnh lệch pha; tự vẽ, không dùng ảnh */
   function waveSvg() {
     var out = "", W = 440, H = 520;
@@ -233,7 +237,13 @@
     return '<aside class="au-side">' + ribbonSvg(430, 580) + '<div class="au-brand"><img src="assets/logo-geoxspace-icon.png" alt="" width="96" height="65"><span>GEO<b>X</b>SPACE</span></div>' +
       '<p class="au-head">Work with ease, grow with peace.</p><ul class="au-tag"><li>Optimize your workspace</li><li>Save your time</li><li>Get every task done with ease</li></ul><div class="au-gbox"' + (gid ? ' id="' + gid + '"' : "") + '>' + genoInner(genoNow()) + "</div></aside>";
   }
-  function genoSet(ev) { genoEv = ev; var b = document.getElementById("au-gbox"); if (b) b.innerHTML = genoInner(genoNow()); }
+  /* Đang chào thì đổi bé mỗi 7 giây; chỉ thay hình, giữ bong bóng để trình đọc màn hình không đọc lại. Rời lời chào thì lần sau bắt đầu lại từ vẫy tay */
+  setInterval(function () {
+    var b = document.getElementById("au-gbox"), g = b && b.querySelector(".au-geno"); if (!g || document.hidden || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    if (genoEv || st.busy || st.err || st.note || st.mode === "up") { genoAlt = false; return; }
+    genoAlt = !genoAlt; var t = document.createElement("div"); t.innerHTML = genoInner(genoNow()); b.replaceChild(t.firstChild, g);
+  }, 7000);
+  function genoSet(ev) { if (ev === genoEv && ev !== "ok" && ev !== "skip") return; genoEv = ev; genoAlt = false; var b = document.getElementById("au-gbox"); if (b) b.innerHTML = genoInner(genoNow()); }
   /* Cổng đăng nhập: chỉ hiện khi đã có cấu hình, chưa đăng nhập, chưa chọn "Dùng không đăng nhập" */
   function gate() {
     var el = document.getElementById("authgate"), extra = special(), show = !!extra || (!!config() && st.ready && !!auth && !st.user && lsGet(SKIP) !== "1");

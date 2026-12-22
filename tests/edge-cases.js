@@ -1162,17 +1162,20 @@
   /* ---------- Đồng bộ (docs/APP-DANG-NHAP-DONG-BO.md, Đợt 2) ---------- */
   var SY = GEO.Sync._t;
   /* ---------- Geno ở trang đăng nhập (docs/APP-DANG-NHAP-DONG-BO.md mục 18) ---------- */
-  t("LG", "Lời chào theo giờ: sáng, trưa, chiều, tối", ["24-pilot", "sáng", "trưa", "chiều", "tối"], function () {
+  t("LG", "Lời chào theo giờ: sáng, trưa, chiều, tối", ["wave", "sáng", "trưa", "chiều", "tối"], function () {
     var M = GEO.Auth.genoMood; return [M({ hour: 9 }).pose, /sáng/.test(M({ hour: 9 }).say) && "sáng", /trưa/.test(M({ hour: 12 }).say) && "trưa", /chiều/.test(M({ hour: 15 }).say) && "chiều", /tối/.test(M({ hour: 21 }).say) && "tối"];
   });
-  t("LG", "Ô tên đăng nhập → thám tử; ô mật khẩu → ninja", ["14-detective", "40-ninja"], function () {
+  t("LG", "Lời chào thay phiên bé phi công, cùng câu chào; đang nhập thì không thay", ["24-pilot", true, "cover"], function () {
+    var M = GEO.Auth.genoMood; return [M({ alt: true, hour: 9 }).pose, M({ alt: true, hour: 9 }).say === M({ hour: 9 }).say, M({ alt: true, ev: "pw" }).pose];
+  });
+  t("LG", "Ô tên đăng nhập → thám tử; ô mật khẩu → che mắt", ["14-detective", "cover"], function () {
     var M = GEO.Auth.genoMood; return [M({ ev: "user", hour: 9 }).pose, M({ ev: "pw", hour: 9 }).pose];
   });
-  t("LG", "Ưu tiên: thành công > lỗi > đang bận > sự kiện", ["12-celebration", "01-original", "24-pilot", "03-techbot", "40-ninja"], function () {
+  t("LG", "Ưu tiên: thành công > lỗi > đang bận > sự kiện", ["12-celebration", "01-original", "24-pilot", "03-techbot", "cover"], function () {
     var M = GEO.Auth.genoMood;
     return [M({ ev: "ok", err: "x", busy: "email" }).pose, M({ ev: "pw", err: "x", busy: "email" }).pose, M({ ev: "pw", busy: "google" }).pose, M({ ev: "pw", busy: "email" }).pose, M({ ev: "pw", mode: "up" }).pose];
   });
-  t("LG", "Lỗi thì rung, chế độ tạo tài khoản → thợ xây, bỏ qua → cắm trại", [true, "buồn", "17-builder", "32-camping", "39-sherlock"], function () {
+  t("LG", "Lỗi thì rung, chế độ tạo tài khoản → thợ xây, bỏ qua → cắm trại", [true, undefined, "17-builder", "32-camping", "39-sherlock"], function () {
     var M = GEO.Auth.genoMood; return [!!M({ err: "Sai" }).shake, M({ err: "Sai" }).name, M({ mode: "up", hour: 9 }).pose, M({ ev: "skip" }).pose, M({ note: "Đã gửi thư" }).pose];
   });
   t("LG", "Nền sóng cột trái: 2 dải × 14 đường + 24 chấm sao, không bắt chuột", [28, 24, true, true], function () {

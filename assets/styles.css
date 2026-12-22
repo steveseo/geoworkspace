@@ -4485,17 +4485,27 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 .au-head{margin:2px 0 0;font-size:15px;font-weight:500;color:#fff}
 .au-tag{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4;color:#DDE5F7}.au-tag li{display:flex;align-items:center;gap:10px}.au-tag li:before{content:"";width:7px;height:7px;border-radius:50%;background:#12C0F5;box-shadow:0 0 8px #12C0F5}.au-tag li:nth-child(2):before{background:#1F6BFF;box-shadow:0 0 8px #1F6BFF}.au-tag li:nth-child(3):before{background:#A855F7;box-shadow:0 0 8px #A855F7}
 .au-gbox{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
-.au-geno{order:2;width:160px;height:auto;max-height:180px;object-fit:contain;animation:auIn .35s ease}
+.au-geno{order:2;position:relative;width:176px;height:176px;animation:gPop .5s cubic-bezier(.3,1.5,.5,1)}
+.g-bob{position:absolute;inset:0;transform-origin:50% 96%;animation:gBob 3s ease-in-out infinite}.g-ly{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.g-arm{transform-origin:22.3% 56%;animation:gWave 3.2s ease-in-out infinite}.g-eyes{transform-origin:50% 39.7%;animation:gBlink 4.4s linear infinite}
+.g-cover{animation:gShy 2.6s ease-in-out infinite;transform-origin:50% 96%}.g-cover-stars{animation:gStar 2.2s ease-in-out infinite}
+.g-fly{animation:gFlyIn 1.1s cubic-bezier(.2,.8,.3,1)}.g-fly .g-bob{transform-origin:50% 50%;animation:gFly 3.4s ease-in-out infinite}
+.au-geno.au-shake{animation:auShake .45s ease}
 .au-say{order:1;background:#fff;color:#0F1B3D;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;max-width:280px;position:relative}.au-say:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
-.au-gname{order:3;font-size:12px;color:#8FA3D1}
 .au-main{padding:28px;display:flex;flex-direction:column;justify-content:center}
 .au-main .au-g{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}.au-main .au-gw{margin-top:16px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
 .au-main .fld{margin-top:10px}.au-lrow{display:flex;justify-content:space-between;align-items:baseline}.au-lrow a{font-weight:500}
 .au-c{text-align:center;margin:14px 0 0}.au-skip{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
-.au-shake{animation:auShake .45s ease}
-@keyframes auIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes gPop{from{opacity:0;transform:translateY(14px) scale(.82)}to{opacity:1;transform:none}}
+@keyframes gBob{0%,100%{transform:none}50%{transform:translateY(-5px) scale(.99,1.015)}}
+@keyframes gWave{0%,52%,100%{transform:none}8%,24%,40%{transform:rotate(20deg)}16%,32%{transform:rotate(-9deg)}}
+@keyframes gBlink{0%,45%,49%,94%,98%,100%{transform:none}47%,96%{transform:scaleY(.1)}}
+@keyframes gFlyIn{from{opacity:0;transform:translate(210px,-70px) rotate(12deg) scale(.7)}to{opacity:1;transform:none}}
+@keyframes gFly{0%,100%{transform:translate(-3px,2px) rotate(-2deg)}50%{transform:translate(4px,-8px) rotate(3deg)}}
+@keyframes gShy{0%,100%{transform:rotate(-1.8deg)}50%{transform:rotate(1.8deg)}}
+@keyframes gStar{0%,100%{opacity:1;transform:none}50%{opacity:.45;transform:scale(.97)}}
 @keyframes auShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
-@media (prefers-reduced-motion:reduce){.au-geno,.au-shake{animation:none}}
+@media (prefers-reduced-motion:reduce){.au-geno,.au-geno.au-shake,.g-bob,.g-ly{animation:none}}
 @media (max-width:760px){.authgate .au-split{grid-template-columns:minmax(0,1fr)}.au-side{display:none}}
 
 .smpbox{display:flex;align-items:center;gap:20px;padding:24px}
