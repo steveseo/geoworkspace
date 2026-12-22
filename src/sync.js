@@ -181,6 +181,8 @@ window.GEO = window.GEO || {};
       ls(GONE, g); ls(MAPK, m); }
     ls(KEY, null); set({ status: user ? "ok" : "off", err: "", remoteNewer: false });
   }
+  /* Tình trạng đồng bộ của một dự án trong danh sách: "" (không đăng nhập) | cloud | wait | ok | local */
+  function slotState(s) { if (!P.acct) return ""; var i = ls("geo-sync" + P.ed + "|" + s) || {}; return i.pid && !i.hash && !i.dirty ? "cloud" : i.dirty ? "wait" : i.hash ? "ok" : "local"; }
   function goneList() { var g = P.acct ? ls(GONE) || {} : {}; return Object.keys(g).map(function (k) { return { pid: k, name: g[k].name, domain: g[k].domain }; }); }
   function goneBack(pid) {
     var g = ls(GONE) || {}, x = g[pid], m = ls(MAPK) || {}, s = Date.now().toString(36); if (!x) return;
@@ -232,7 +234,7 @@ window.GEO = window.GEO || {};
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && user && info().dirty && !busy) push(false); });
 
   G.Sync = { state: function () { return st; }, on: function (f) { subs.push(f); }, onUser: onUser, push: function () { return push(true); }, pull: function () { var id = st.pid || info().pid; return id ? pull(id) : Promise.resolve(false); },
-    removed: removed, goneList: goneList, goneBack: goneBack, waiting: waiting, retry: function () { if (user) startUp(); else location.reload(); },
+    slotState: slotState, removed: removed, goneList: goneList, goneBack: goneBack, waiting: waiting, retry: function () { if (user) startUp(); else location.reload(); },
     setUser: function (u) { user = u; },
     keepLocal: function () { return push(true); }, migStart: migStart, migCancel: migCancel, acctId: acctId,
     _t: { acctId: acctId, docId: docId, split: split, b64: b64, unb64: unb64, decide: decide, merge: merge, dirtyCall: dirtyCall } };

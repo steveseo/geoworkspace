@@ -25,11 +25,11 @@ window.GEO = window.GEO || {};
     list: function () { var l = rd(); return l.filter(function (x) { return x.slot === slot; }).concat(l.filter(function (x) { return x.slot !== slot; })); },
     others: function () { return rd().filter(function (x) { return x.slot !== slot; }); },
     /* Ghi tên/website của dự án đang mở vào danh sách */
-    note: function (name, domain) {
-      var l = rd(), r = l.filter(function (x) { return x.slot === slot; })[0];
-      if (r && r.name === name && r.domain === domain) return;
+    note: function (name, domain, av) {
+      var l = rd(), r = l.filter(function (x) { return x.slot === slot; })[0], now = Date.now(); av = av || "";
+      if (r && r.name === name && r.domain === domain && (r.av || "") === av && now - (r.at || 0) < 60000) return; /* at = lần mở gần nhất */
       if (!r) { r = { slot: slot }; l.push(r); }
-      r.name = name; r.domain = domain; wr(l);
+      r.name = name; r.domain = domain; r.at = now; if (av) r.av = av; else delete r.av; wr(l);
     },
     /* Bỏ dự án đang mở khỏi danh sách (sau khi xóa dữ liệu) */
     forget: function () { wr(rd().filter(function (x) { return x.slot !== slot; })); try { localStorage.setItem(KC, slot); } catch (e) { /* bỏ qua */ } },
@@ -38,7 +38,9 @@ window.GEO = window.GEO || {};
     /* Đồng bộ: thêm dự án có trên mây vào danh sách (chưa tải dữ liệu) */
     add: function (s, name, domain) { var l = rd(); if (l.some(function (x) { return x.slot === s; })) return; l.push({ slot: s, name: name, domain: domain }); wr(l); },
     all: function () { return rd(); },
+    /* Màn chọn dự án: mở gần nhất đứng đầu, chưa mở lần nào xếp cuối, theo tên */
+    sort: function (l) { return l.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0) || String(a.name || "").localeCompare(String(b.name || ""), "vi"); }); },
     /* Kho mới, trống → màn hình chào để tạo dự án */
-    create: function () { go(Date.now().toString(36)); }
+    create: function () { try { sessionStorage.setItem("geo-newproj", "1"); } catch (e) { /* bỏ qua */ } go(Date.now().toString(36)); }
   };
 })();

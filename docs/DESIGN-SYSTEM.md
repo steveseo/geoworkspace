@@ -200,3 +200,8 @@ Tổng quan → **Đo lường** (Web Analytics, AI Visibility) → **Kiểm tra
 ## Topical Map: tự phân nhóm (22/12/2026)
 - Một thẻ dưới bản đồ: 4 bộ lọc kèm số, ô tìm, bảng 3 cột (ô tích · Bài viết · Gần nhất theo máy). Gợi ý là chữ màu, không khung.
 - Thanh thao tác `.tmpb` chỉ hiện khi có bài được tích, dính đáy màn hình: số bài · ô chủ đề/tên nhóm · Xếp vào nhóm · Không thuộc chủ đề nào · Trả về máy · Bỏ chọn. Nút đổi thành "Tạo nhóm mới" khi tên chưa có.
+
+## Chọn dự án, Quản lý dự án, Báo cáo (22/12/2026)
+- **Chọn dự án:** dải nền sao phủ ngang màn hình (lời chào, Geno); thẻ lớn "Làm tiếp dự án gần nhất" và nút Tạo dự án mới nổi trên mép dải; bên dưới là lưới "Dự án khác" (biểu tượng · tên · tên miền · lần mở, đồng bộ), cuộn theo trang, không cuộn lồng. Chưa có biểu tượng website thì chữ cái đầu trên nền chuyển màu của thương hiệu. Ô tìm chỉ hiện từ 7 dự án, tìm cả dự án ở thẻ lớn. Vào lại màn này bằng "Tất cả dự án" ở menu tên dự án. Đang có dự án mở thì ẩn "Xem dự án mẫu" và "Mở bản sao lưu" để không ghi đè nhầm.
+- **Quản lý dự án** (ngăn bên phải, mở từ thẻ tên dự án): 3 thẻ Thông tin · Sao lưu · Xóa dự án. Không thêm mục menu trái.
+- **Báo cáo:** chỉ giữ việc xuất: 3 thẻ (Báo cáo xem nhanh, Excel gọn, Excel đầy đủ) → Tóm tắt dự án · Kiểm tra trước khi xuất. Sao lưu, khôi phục, tạo và xóa dự án không nằm ở đây. Nhắc sao lưu hiện ở menu tên dự án và thẻ Sao lưu.

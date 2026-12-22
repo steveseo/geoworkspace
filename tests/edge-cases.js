@@ -1214,6 +1214,8 @@
     try { return GEO.Fetcher.ext() === "app"; } finally { delete window.__TAURI__; }
   });
   t("SY", "Mã tài liệu trên mây riêng theo tài khoản (2 tài khoản cùng dự án không đụng nhau)", ["abc123_p1", "xyz_p1"], function () { return [GEO.Sync._t.docId("ABC-123", "p1"), GEO.Sync._t.docId("xyz", "p1")]; });
+  /* Màn chọn dự án (docs/DESIGN-SYSTEM.md) */
+  t("PJ", "Dự án mở gần nhất đứng đầu; chưa mở lần nào xếp cuối theo tên", ["b", "a", "An", "Bình"], function () { return GEO.Projects.sort([{ name: "Bình" }, { name: "a", at: 1 }, { name: "b", at: 2 }, { name: "An" }]).map(function (x) { return x.name; }); });
   /* docs 17: xóa, tạo, đổi dự án khi đã đăng nhập */
   var mg = function (o) { return SY.merge(Object.assign({ rem: { p1: { name: "A" } }, map: {}, slots: [], gone: {}, info: function () { return {}; }, cur: "", curPid: null, mk: function (i) { return "n" + i; } }, o)); };
   t("SY", "17: dự án trên mây chưa có ở máy → thêm vào danh sách", [["n0", "p1"]], function () { return mg({}).add.map(function (x) { return [x.slot, x.pid]; }); });
