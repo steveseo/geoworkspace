@@ -65,6 +65,7 @@
     n_organic: '<circle class="f" cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="6.5"/><path d="M15 15l5.5 5.5M6.5 12l2.3-2.5 2 1.5 3-3.5M12.5 7.5H14V9"/>',
     n_clipchk: '<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
     n_valid: '<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    n_tech: '<circle class="f" cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8M5.4 5.4l2 2M16.6 16.6l2 2M5.4 18.6l2-2M16.6 7.4l2-2"/>',
     n_broken: '<path class="f" d="M6 3h8l5 5v13H6z"/><path d="M6 3h8l5 5v13H6zM14 3v5h5M10 12.5l5 5M15 12.5l-5 5"/>',
     n_cal: '<rect class="f" x="3.5" y="5" width="17" height="15" rx="2"/><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>',
     n_today: '<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
@@ -192,7 +193,7 @@
   var mode = "welcome", group = "ENTITY", auditFilter = "all", auditQ = "", methF = "", lvlF = "", priF = "", confF = "", auditSel = null, entQ = "", aiTab = "overview", aiGran = "week", aiMet = "s", /* 11/12/2026: mặc định theo tuần */ aiPlat = "all", aiPeriod = "", runQ = "", runSt = "", runVer = "", runTop = "", PTOP = "";
   /* 01/12/2026: [id, tên, biểu tượng, nhóm menu] */
   var AREAS = [["overview", "Tổng quan", "home", ""],
-    ["audit", "Audit website", "audit", "Kiểm tra"], ["webm", "Web Analytics", "webm", "Kiểm tra"], ["opp", "Cơ hội SEO", "bolt", "Kiểm tra"],["pages", "Crawled Pages", "pages", "Kiểm tra"], ["links", "Internal Links", "link", "Kiểm tra"], ["cannibal", "Cannibalization", "cannibal", "Kiểm tra"], ["topicmap", "Topical Map", "topicmap", "Kiểm tra"], ["keywords", "Keyword Research", "search", "Kiểm tra"], ["rival", "Competitors", "rival", "Kiểm tra"],
+    ["audit", "Audit website", "audit", "Kiểm tra"], ["webm", "Web Analytics", "webm", "Kiểm tra"], ["opp", "Cơ hội SEO", "bolt", "Kiểm tra"], ["techseo", "Technical SEO", "n_tech", "Kiểm tra"], ["pages", "Crawled Pages", "pages", "Kiểm tra"], ["links", "Internal Links", "link", "Kiểm tra"], ["cannibal", "Cannibalization", "cannibal", "Kiểm tra"], ["topicmap", "Topical Map", "topicmap", "Kiểm tra"], ["keywords", "Keyword Research", "search", "Kiểm tra"], ["rival", "Competitors", "rival", "Kiểm tra"],
     ["ai", "AI Visibility", "ai", "Thương hiệu"], ["entity", "Entity & Brand", "entity", "Thương hiệu"],
     ["action", "Action Plan", "action", "Quản lý"], ["reports", "Báo cáo", "reports", "Quản lý"]];
   /* Bản dùng thử (18/11/2026): chỉ GEO Audit và Cannibalization. Bật bằng window.GEO_EDITION = "trial" trong index.html. */
@@ -970,7 +971,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261222v");
+        WK = new Worker("src/worker.js?v=20261222w");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -1023,15 +1024,15 @@
         calcPut("ex", { stamp: stamp, iss: x.iss, graph: x.graph || null, root: root, platform: x.platform });
         perfLog("Crawled Pages", t0);
       });
-    }).catch(function (e) { EX = { stamp: stamp, error: e.message || String(e) }; }).then(function () { exBusy = false; var h = (location.hash || "").slice(1); if (h === "pages" || h === "links" || h === "overview" || h === "") rerender(); });
+    }).catch(function (e) { EX = { stamp: stamp, error: e.message || String(e) }; }).then(function () { exBusy = false; var h = (location.hash || "").slice(1); if (h === "pages" || h === "links" || h === "techseo" || h === "overview" || h === "") rerender(); });
   }
   /* Trạng thái quét đọc xong hoặc thay đổi (đang quét) → làm mới màn nếu đang mở */
   /* 02/12/2026: khi đang quét, không đọc lại và vẽ lại cả màn sau MỖI trang — tối đa 1 lần / 4 giây (lúc xong thì làm mới ngay) */
   var exLastRefresh = 0, exRefreshT = null;
   GEO.Crawler.onChange(function (c) {
-    var h = (location.hash || "").slice(1); if ((h !== "pages" && h !== "links") || exBusy || (EX && EX.stamp === exStamp()) || !$("view").querySelector(".page")) return;
+    var h = (location.hash || "").slice(1); if ((h !== "pages" && h !== "links" && h !== "techseo") || exBusy || (EX && EX.stamp === exStamp()) || !$("view").querySelector(".page")) return;
     var wait = c && c.status === "running" ? Math.max(0, 4000 - (Date.now() - exLastRefresh)) : 0;
-    clearTimeout(exRefreshT); exRefreshT = setTimeout(function () { exLastRefresh = Date.now(); var h2 = (location.hash || "").slice(1); if ((h2 === "pages" || h2 === "links") && $("view").querySelector(".page")) rerender(); }, wait);
+    clearTimeout(exRefreshT); exRefreshT = setTimeout(function () { exLastRefresh = Date.now(); var h2 = (location.hash || "").slice(1); if ((h2 === "pages" || h2 === "links" || h2 === "techseo") && $("view").querySelector(".page")) rerender(); }, wait);
   });
   function exGraph() { if (!EX.graph) { var t0 = perfNow(); EX.graph = GEO.Explorer.linkGraph(EX.rows, EX.root); perfLog("Liên kết nội bộ", t0); } return EX.graph; }
   function exGate(title, text) {
@@ -1139,6 +1140,52 @@
       (gp && gp.from.length ? '<details class="urls" data-key="pg-from"><summary class="xs">Trang liên kết tới đây (' + gp.inN + ")</summary><ul class=\"rl xs\">" + gp.from.map(function (u) { return '<li><a href="#" data-pgu="' + esc(u) + '">' + esc(pathOnly(u)) + "</a></li>"; }).join("") + "</ul></details>" : ""));
   }
   function openPgUrl(u) { if (!EX) return; for (var i = 0; i < EX.rows.length; i++) if (EX.rows[i].url === u) { hLv = 0; openPg(i); return; } toast("Trang này không có trong lần quét"); }
+
+  /* 22/12/2026: Technical SEO — docs/TECHNICAL-SEO.md, logic ở src/tech.js */
+  var tcG = "", tcAll = false;
+  function tcData() {
+    if (!EX || !EX.rows) return null;
+    if (!EX.tech) { var st = GEO.Crawler.state() || {}; EX.tech = GEO.Tech.scan(EX.rows, exGraph(), { full: st.mode === "full" && st.status === "done" }); }
+    return EX.tech;
+  }
+  function tcLv(l) { return '<span class="tclv ' + ({ err: "tx-fail", warn: "tx-warn", ok: "tx-pass" }[l] || "muted") + '">' + GEO.Tech.LEVEL[l] + "</span>"; }
+  function tcTask(c) {
+    var i = GEO.Tech.openTask(c, S.issues); if (i) return '<a href="#" data-issue="' + S.issues.indexOf(i) + '">Xem việc</a>';
+    return '<button class="btn sm" type="button" data-tcadd="' + c.k + '"' + (SV.state.status === "readonly" ? " disabled" : "") + ">Tạo việc</button>";
+  }
+  V.techseo = function () {
+    var g = exGate("Technical SEO", "Vấn đề kỹ thuật toàn site, gom theo từng loại lỗi."); if (g.html) return g.html;
+    var D = tcData(), GR = GEO.Tech.GROUPS, bad = function (c) { return c.lv === "err" || c.lv === "warn" || c.lv === "check"; };
+    var L = D.checks.filter(function (c) { return !tcG || c.g === tcG; }), show = L.filter(function (c) { return tcAll || bad(c); }), rest = L.length - L.filter(bad).length;
+    var tiles = stTiles([["Loại lỗi cần sửa", fmtN(D.err), D.err ? "#D64545" : "#2F6BFF", "", null, "n_broken", "Chắc chắn sai, nên sửa trước"], ["Trang có lỗi", fmtN(D.badPages), D.badPages ? "#D64545" : "#2F6BFF", "Đếm mỗi trang một lần, chỉ tính mức Lỗi. Link hỏng tính cho trang chứa link.", D.pages ? D.badPages / D.pages * 100 : null, "n_pages", "Trên " + fmtN(D.pages) + " URL đã quét"],
+      ["Loại cảnh báo", fmtN(D.warn), D.warn ? "#64748B" : "#2F6BFF", "", null, "n_attn", "Có thể đúng ý, nên xem lại"], ["Mục đạt", D.ok + "/" + D.checks.length, "#2F6BFF", "", D.ok / D.checks.length * 100, "n_valid", D.na ? D.na + " mục chưa đủ dữ liệu" : "Đủ dữ liệu cho mọi mục"]]);
+    var seg = '<div class="toolbar mt"><div class="seg" role="group" aria-label="Lọc theo nhóm">' + [["", "Tất cả"]].concat(Object.keys(GR).map(function (k) { return [k, GR[k]]; })).map(function (x) { return '<button type="button" data-tcg="' + x[0] + '" aria-pressed="' + (tcG === x[0]) + '">' + x[1] + ' <span class="cnt">' + D.checks.filter(function (c) { return bad(c) && (!x[0] || c.g === x[0]); }).length + "</span></button>"; }).join("") + "</div>" +
+      (rest ? '<button class="btn sm" type="button" data-tcall aria-pressed="' + tcAll + '">' + (tcAll ? "Ẩn" : "Hiện") + " " + rest + " mục còn lại</button>" : "") + "</div>";
+    var tb = show.length ? '<div class="tbl"><table class="tctbl"><thead><tr><th>Vấn đề</th><th>Nhóm</th><th>Mức</th><th class="num">Số URL</th><th>Việc</th></tr></thead><tbody>' + show.map(function (c) {
+      var b = bad(c); return "<tr" + (b ? ' class="click" tabindex="0" data-tcopen="' + c.k + '"' : "") + '><td><div class="tcn">' + esc(c.name) + '</div><div class="muted xs">' + esc(c.why) + '</div></td><td>' + GR[c.g] + "</td><td>" + tcLv(c.lv) + '</td><td class="num">' + (b ? fmtN(c.n) : c.lv === "na" ? "—" : "0") + "</td><td>" + (b ? tcTask(c) : "") + "</td></tr>";
+    }).join("") + "</tbody></table></div>" : '<div class="card">' + empty("check", "Không thấy vấn đề", "Các mục có dữ liệu trong nhóm này đều đạt.") + "</div>";
+    return g.head + tiles + seg + tb;
+  };
+  function tcOpen(k) {
+    var D = tcData(), c = D && D.checks.filter(function (x) { return x.k === k; })[0]; if (!c) return;
+    var L = c.urls.slice(0, 200), brk = k === "brokenlink";
+    drawer('<div class="crumb">Technical SEO · ' + GEO.Tech.GROUPS[c.g] + '</div><h2 id="dtitle">' + esc(c.name) + '</h2><p style="margin:-4px 0 12px">' + tcLv(c.lv) + ' <span class="muted">· ' + fmtN(c.n) + " URL · Ưu tiên " + c.pri + "</span></p>" +
+      sec("Vì sao cần xem", "<p>" + esc(c.why) + "</p>") + sec("Cách sửa", "<p>" + esc(c.fix) + "</p><p>" + tcTask(c) + "</p>") +
+      sec("URL bị ảnh hưởng", '<ul class="tcurl">' + L.map(function (u) { return '<li><a href="#" data-pgu="' + esc(brk ? u.from[0] : u.url) + '">' + esc(pathOnly(u.url)) + "</a>" + (u.note ? '<div class="muted xs">' + esc(u.note) + "</div>" : "") + "</li>"; }).join("") + "</ul>" + (c.n > L.length ? '<p class="muted xs">Hiện ' + L.length + " trên " + fmtN(c.n) + " URL.</p>" : "") + (brk ? '<p class="muted xs">Bấm một dòng để mở trang đang chứa link hỏng.</p>' : "")));
+  }
+  function tcAdd(btn) {
+    var D = tcData(), k = btn.getAttribute("data-tcadd"), c = D && D.checks.filter(function (x) { return x.k === k; })[0], inD = !!btn.closest("#drawer"); if (!c || GEO.Tech.openTask(c, S.issues)) return;
+    btn.disabled = true;
+    SV.run(function () { return R.createIssue(REAL.project.id, GEO.Tech.task(c, D.pages)); }).then(function () { return reloadIssues(); }).then(function () { toast("Đã tạo việc trong Action Plan"); rerender(); if (inD) tcOpen(k); }, function () { btn.disabled = false; toast("Chưa tạo được việc, thử lại nhé"); });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-tcg],[data-tcall],[data-tcadd],[data-tcopen]"); if (!b) return;
+    if (b.hasAttribute("data-tcopen") && e.target.closest("a")) return; /* "Xem việc" trong dòng */
+    e.preventDefault(); e.stopPropagation();
+    if (b.hasAttribute("data-tcg")) { tcG = b.getAttribute("data-tcg"); rerender(); } else if (b.hasAttribute("data-tcall")) { tcAll = !tcAll; rerender(); }
+    else if (b.hasAttribute("data-tcadd")) tcAdd(b); else tcOpen(b.getAttribute("data-tcopen"));
+  }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.hasAttribute && e.target.hasAttribute("data-tcopen")) { e.preventDefault(); e.stopPropagation(); tcOpen(e.target.getAttribute("data-tcopen")); } }, true);
 
   V.links = function () {
     var g = exGate("Liên kết nội bộ", "Trang nào nhận ít liên kết, trang mồ côi, link hỏng và chữ liên kết chung chung. " + tip("Chỉ tính liên kết giữa các trang đã quét. Quét phạm vi Toàn bộ để số liệu đầy đủ; quét mẫu thì trang “mồ côi” có thể chỉ là chưa quét tới trang trỏ về nó.")); if (g.html) return g.html;
@@ -1565,6 +1612,7 @@
     if (m.gscSite) kinds.push("gsc"); if (m.gaProp) kinds.push("ga");
     if (!cid || !kinds.length) { if (tab === "ga") { gaDrawer(); if (GEO.GSC.ready("ga") && !gaProps) gaLoadProps(); } else { gscDrawer(); if (GEO.GSC.ready() && !gscSites) gscLoadSites(); } toast("Lần đầu: kết nối và chọn site / property."); return; }
     var need = kinds.filter(function (k) { return !GEO.GSC.ready(k); });
+    if (need.length && gdCfg().on && !GEO.GSC.ready("drive")) need.push("drive"); /* docs/SAO-LUU-DRIVE.md: xin chung một lần đăng nhập */
     webmSyncing = need.length ? "Đang đăng nhập…" : "Đang lấy số liệu…"; rerender();
     (need.length ? GEO.GSC.connect(cid, need) : Promise.resolve()).then(function () {
       var job = Promise.resolve();
@@ -3329,10 +3377,50 @@
       c("Excel gọn · 7 sheet", "Tự theo dõi, lọc và chia việc cho người làm.", isSample ? "Không có ở dự án mẫu" : "Lần cuối: " + esc(ago(m.last_export_at)), "data-export", "Xuất Excel", false, isSample) +
       c("Excel đầy đủ · 18 sheet", "Đối chiếu dữ liệu gốc: bằng chứng, lịch sử, trang đã quét.", "Không dùng để khôi phục", "data-exportfull", "Xuất đầy đủ", false, isSample || ro) + "</div>";
   }
+  /* 22/12/2026: sao lưu lên Google Drive — docs/SAO-LUU-DRIVE.md */
+  var GDL = null, gdBusy = "";
+  function gdCfg() { return (REAL && REAL.meta && REAL.meta.gd_cfg) || {}; }
+  function gdSave(p) { var c = Object.assign({}, gdCfg(), p); REAL.meta.gd_cfg = c; return R.setMeta("gd_cfg", c); }
+  function gdDraw() { if (document.querySelector(".gdsec")) openProject("backup"); }
+  function gdSec(dis) {
+    if (!GEO.Drive || !GEO.GSC) return "";
+    var c = gdCfg(), cid = pref("gsc_cid"), ch = (REAL.meta || {}).changes_since_backup || 0, b = gdBusy ? " disabled" : dis, h = '<div class="sec gdsec"><h4>Google Drive của bạn</h4>';
+    if (!cid) return h + '<p class="muted">Cần kết nối Google trước: vào <a href="#webm" data-close>Web Analytics</a>, nhập OAuth Client ID rồi quay lại đây.</p></div>';
+    GEO.GSC.preload();
+    var late = c.on && !GEO.GSC.ready("drive") && GEO.Drive.due(c, ch);
+    return h + "<p>" + (late ? '<span class="pmwarn">Đến hạn sao lưu, cần bấm để đăng nhập lại.</span> ' : "") + "Lần cuối: " + esc(ago(c.at)) + "." + (c.err ? ' <span class="tx-fail">' + esc(c.err) + "</span>" : "") + '</p><p class="muted xs">Lưu vào thư mục "' + GEO.Drive.FOLDER + '" trên Drive. App chỉ thấy file do chính nó tạo, không tự xóa bản cũ. File không mã hóa, không gồm khóa API.</p>' +
+      '<div class="gdrow"><button class="btn" type="button" data-gdup' + b + ">" + (gdBusy || "Sao lưu lên Drive") + '</button><button class="btn" type="button" data-gdlist' + b + '>Xem bản trên Drive</button><label class="gdauto">Tự sao lưu <select data-gdauto' + dis + ">" + [[0, "Tắt"], [1, "Mỗi ngày"], [7, "Mỗi 7 ngày"], [30, "Mỗi 30 ngày"]].map(function (x) { return '<option value="' + x[0] + '"' + ((c.on ? c.days : 0) === x[0] ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label></div>" +
+      (c.on ? '<p class="muted xs">Tự chạy khi app đang mở và phiên Google còn hạn (khoảng 1 giờ sau khi đăng nhập). Hết phiên thì app chỉ nhắc.</p>' : "") +
+      (GDL ? (GDL.length ? '<ul class="gdl">' + GDL.map(function (f) { return '<li><span><b>' + esc((f.appProperties || {}).pj || f.name) + '</b><small class="muted">' + esc(fmtTime(f.createdTime)) + " · " + (f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB") + '</small></span><button class="btn sm" type="button" data-gdget="' + esc(f.id) + '"' + b + ">Khôi phục</button></li>"; }).join("") + "</ul>" : '<p class="muted">Chưa có bản sao lưu nào trên Drive.</p>') : "") +
+      '<details class="gdhow"><summary>Cài đặt lần đầu trên Google Cloud</summary><ol class="xs"><li>Mở console.cloud.google.com, chọn đúng project đang có Client ID.</li><li>Tìm "Google Drive API" rồi bấm Enable.</li><li>Vào Google Auth Platform › Data Access, thêm quyền <code>…/auth/drive.file</code> rồi lưu.</li></ol></details></div>';
+  }
+  function gdRun(text, job) {
+    if (gdBusy) return Promise.resolve(); gdBusy = text; var pid = REAL.project.id;
+    var con = GEO.GSC.ready("drive") ? Promise.resolve() : GEO.GSC.connect(pref("gsc_cid"), "drive"); gdDraw();
+    return con.then(job).then(function (x) { gdBusy = ""; gdDraw(); return x; }, function (e) { gdBusy = ""; var m = (e && e.userMessage) || GEO.Drive.why(e); toast("Drive: " + m); return (REAL && REAL.project.id === pid ? gdSave({ err: m }) : Promise.resolve()).then(gdDraw); });
+  }
+  function gdUp(auto) {
+    return gdRun("Đang sao lưu…", function () {
+      return SV.flush().then(function () { return G.Backup.build(); }).then(function (b) {
+        return GEO.Drive.upload(b).then(function () { return gdSave({ at: b.manifest.created_at, name: b.name, err: "" }); }).then(function () { return R.setMeta("last_backup_at", b.manifest.created_at); }).then(function () { return R.setMeta("changes_since_backup", 0); });
+      }).then(function () { return R.getMeta(); }).then(function (m) { REAL.meta = m; GDL = null; toast(auto ? "Đã tự sao lưu lên Drive" : "Đã sao lưu lên Drive"); });
+    });
+  }
+  function gdAuto() { try { if (!isSample && REAL && REAL.meta && GEO.Drive && !gdBusy && SV.state.status !== "readonly" && navigator.onLine && GEO.GSC.ready("drive") && GEO.Drive.due(gdCfg(), REAL.meta.changes_since_backup || 0)) gdUp(true); } catch (e) { /* bỏ qua */ } }
+  setInterval(gdAuto, 6e4);
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-gdup],[data-gdlist],[data-gdget]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+    if (b.hasAttribute("data-gdup")) gdUp(false);
+    else if (b.hasAttribute("data-gdlist")) gdRun("Đang đọc Drive…", function () { return GEO.Drive.backups().then(function (l) { GDL = l; return gdCfg().err ? gdSave({ err: "" }) : null; }); });
+    else { var id = b.getAttribute("data-gdget"), f = (GDL || []).filter(function (x) { return x.id === id; })[0] || {};
+      if (+f.size > G.Backup.MAX_BYTES) { toast("File lớn hơn giới hạn khôi phục."); return; }
+      gdRun("Đang tải về…", function () { return GEO.Drive.read(id).then(G.Backup.inspect); }).then(function (x) { if (x) { pendingRestore = x; showRestorePreview(f.name || "Google Drive"); } }); }
+  }, true);
+  document.addEventListener("change", function (e) { if (!e.target.hasAttribute || !e.target.hasAttribute("data-gdauto")) return; var d = +e.target.value; gdSave(d ? { on: true, days: d } : { on: false }).then(function () { toast(d ? "Đã bật tự sao lưu lên Drive" : "Đã tắt tự sao lưu"); gdDraw(); }); });
   function backupTab() {
     var ro = SV.state.status === "readonly", m = REAL.meta || {}, why = backupWhy(), dis = ro ? " disabled" : "";
     return '<div class="sec"><h4>Tải bản sao lưu</h4><p>' + (why ? '<span class="pmwarn">' + esc(why) + "</span> " : "") + "Lần cuối: " + esc(ago(m.last_backup_at)) + '.</p><p class="muted xs">Nên làm trước khi đổi máy, đổi trình duyệt hoặc xóa dữ liệu duyệt web. File .json không mã hóa, gồm cả quyết định ở Cannibalization, Topical Map và nhóm prompt; không gồm khóa API.</p><button class="btn pri" type="button" data-backup' + dis + ">Tải bản sao lưu</button></div>" +
-      '<div class="sec"><h4>Khôi phục từ file</h4><p class="muted xs">Thay dự án đang mở bằng dự án trong file. Ứng dụng cho xem trước và nhắc lưu bản hiện tại rồi mới thay.</p><button class="btn" type="button" data-restore' + dis + ">Mở file sao lưu</button></div>" +
+      '' + gdSec(dis) + '<div class="sec"><h4>Khôi phục từ file</h4><p class="muted xs">Thay dự án đang mở bằng dự án trong file. Ứng dụng cho xem trước và nhắc lưu bản hiện tại rồi mới thay.</p><button class="btn" type="button" data-restore' + dis + ">Mở file sao lưu</button></div>" +
       (ro ? '<p class="muted xs">Tab này đang chỉ xem; sao lưu và khôi phục làm ở tab đang chỉnh sửa.</p>' : "") + (storageNote ? '<div class="note">' + ic("info") + "<span>" + esc(storageNote) + "</span></div>" : "");
   }
   /* ---------- Kiểm tra dữ liệu (Blueprint mục 4): chỉ xét đầy đủ và liên kết, không xét đúng sai ---------- */

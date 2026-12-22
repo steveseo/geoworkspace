@@ -64,7 +64,7 @@ Nhận Markdown hoặc HTML.
 - **Kho nguồn**: tên miền, loại, chỉ số (DR, traffic… nhập tay), giá, liên hệ, ghi chú, số link đã dùng; nút **Đặt link** mở form link điền sẵn nguồn, loại, giá.
 - **Dán từ Excel** (`parseLinks`): nhận tab (Excel/Sheets) hoặc CSV; cột theo tiêu đề (Nguồn, Link bài, Trang đích, Anchor, Rel, Ngày, Chi phí, Trạng thái, Loại, Ghi chú) hoặc thứ tự mặc định khi không có tiêu đề; đổi ngày dd/mm/yyyy, giá `1.500.000 đ`, trạng thái chữ tự do; bỏ dòng thiếu URL và link trùng (URL bài + trang đích). Có Xem trước.
 - **Tự kiểm tra link** (20261215ic): nút Kiểm tra link và tùy chọn tự chạy mỗi 3/7/14/30 ngày khi app đang mở (10 giây sau khi mở, xét lại mỗi giờ). Tải bài nguồn qua tiện ích GEO Helper hoặc máy quét Cloudflare (cùng nguồn tải trang của Kiểm tra web), 2 trang cùng lúc; bỏ link Dự kiến. `linkCheck` tìm thẻ <a> trỏ về trang đích (bỏ http/https, www, dấu / cuối, ? #), đọc rel và anchor, phát hiện meta robots noindex. `linkNext`: thấy link → Đã lên (cập nhật rel); đang Đã lên mà trang 200 không còn link hoặc 404/410 → Bị gỡ; lỗi mạng giữ nguyên. Kết quả lưu ở `link.chk`, cột Kiểm tra. Dự án mẫu không chạy.
-- Chưa làm: lịch và chỉ tiêu; kiểm tra index của trang nguồn trên Google.
+- Lịch và chỉ tiêu: đã làm (mục 6a). Chưa làm: kiểm tra index của trang nguồn trên Google.
 
 ## 6. Nâng cấp đợt 3 (16/12/2026, đã duyệt, làm bản 20261216we)
 

@@ -51,7 +51,7 @@
 | Không gian | Nhóm | Mục |
 |---|---|---|
 | Cả hai | (không nhóm) | Tổng quan |
-| Audit | Website Audit | Audit website, Crawled Pages, Internal Links |
+| Audit | Website Audit | Audit website, Technical SEO, Crawled Pages, Internal Links |
 | Audit | Keyword & Content | Keyword Research, Topical Map, Cannibalization |
 | Audit | AI & Brand | AI Visibility, Entity & Brand, Competitors |
 | Operations | Thực thi | Action Plan, Cơ hội SEO |
@@ -144,7 +144,7 @@
 | Nhãn | chỉ chữ màu, không viền, không nền |
 
 ### 10.2 Thanh bên (theo quy trình làm việc)
-Tổng quan → **Đo lường** (Web Analytics, AI Visibility) → **Kiểm tra** (Audit website, Crawled Pages, Internal Links) → **Nội dung** (Keyword Research, Topical Map, Cannibalization, Cơ hội SEO) → **Thương hiệu** (Entity & Brand, Competitors) → **Thực thi** (Action Plan, Báo cáo). Tên nhóm nhỏ, chữ hoa, mờ.
+Tổng quan → **Đo lường** (Web Analytics, AI Visibility) → **Kiểm tra** (Audit website, Technical SEO, Crawled Pages, Internal Links) → **Nội dung** (Keyword Research, Topical Map, Cannibalization, Cơ hội SEO) → **Thương hiệu** (Entity & Brand, Competitors) → **Thực thi** (Action Plan, Báo cáo). Tên nhóm nhỏ, chữ hoa, mờ.
 
 ### 10.3 Tổng quan (mẫu B)
 - Cột trái 320px: GEO Score (vòng + điểm từng nhóm tiêu chí), Ưu tiên hôm nay (tối đa 4 việc chưa xong, theo todayJobs), Trạng thái audit (Đạt · Một phần · Không đạt · Chưa chấm), AI Insight, Thao tác nhanh.

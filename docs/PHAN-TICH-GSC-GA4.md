@@ -1,6 +1,6 @@
 # Phân tích GSC + GA4: kiểm tra dữ liệu, điểm bất thường, so cùng kỳ (đợt 1 + 2)
 
-Người dùng duyệt 14/12/2026 (đợt 1 + 2 trong đề xuất tích hợp prompt "SEO Data Analyst"). Đợt 3 (dự đoán) và 4 (ý định truy vấn) chưa làm.
+Người dùng duyệt 14/12/2026 (đợt 1 + 2 trong đề xuất tích hợp prompt "SEO Data Analyst"). Đợt 3 (dự đoán) và 4 (ý định truy vấn) đã làm (`waForecast`, `waIntentCard`).
 
 ## Nguyên tắc
 

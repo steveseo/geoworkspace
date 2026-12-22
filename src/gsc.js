@@ -4,7 +4,7 @@
    Cần chạy qua http://localhost hoặc tên miền đã khai báo trong Client ID. */
 (function () {
   var G = window.GEO = window.GEO || {};
-  var SCOPES = { gsc: "https://www.googleapis.com/auth/webmasters.readonly", ga: "https://www.googleapis.com/auth/analytics.readonly" };
+  var SCOPES = { gsc: "https://www.googleapis.com/auth/webmasters.readonly", ga: "https://www.googleapis.com/auth/analytics.readonly", drive: "https://www.googleapis.com/auth/drive.file" /* 22/12/2026: chỉ file do app tạo */ };
   var toks = {};
   function load() {
     if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
@@ -43,6 +43,12 @@
     var h = { Authorization: "Bearer " + toks[kind].t }; if (body) h["Content-Type"] = "application/json";
     return fetch(url, { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error((j.error && j.error.message) || ("HTTP " + r.status)); e.status = r.status; throw e; } return j; }); });
+  }
+  /* 22/12/2026: gọi API trả Response (Drive cần gửi multipart và đọc văn bản) */
+  function raw(kind, url, o) {
+    if (!ready(kind)) return Promise.reject(new Error("Phiên kết nối đã hết hạn. Bấm lại để đăng nhập."));
+    o = Object.assign({}, o); o.headers = Object.assign({ Authorization: "Bearer " + toks[kind].t }, o.headers);
+    return fetch(url, o).then(function (r) { if (r.ok) return r; return r.json().catch(function () { return {}; }).then(function (j) { var e = new Error((j.error && j.error.message) || ("HTTP " + r.status)); e.status = r.status; throw e; }); });
   }
   function ymd(d) { return d.toISOString().slice(0, 10); }
   function span(days) { var end = new Date(Date.now() - 2 * 864e5), st = new Date(end.getTime() - (days - 1) * 864e5); return [ymd(st), ymd(end)]; }
@@ -305,5 +311,5 @@
       }, function (e) { if (!ready("ga") || e.status === 401 || e.status === 403) stop = true; return onPeriod(p, null, e); });
     });
   }
-  G.GSC = { ga4Pull: ga4Pull, pairPull: pairPull, preload: preload, connect: connect, ready: ready, sites: sites, pull: pull, rankPull: rankPull, ROW_CAP: ROW_CAP, gaProps: gaProps, gaPull: gaPull, revoke: revoke, trendPull: trendPull, trendStop: function () { trStop = true; } };
+  G.GSC = { raw: raw, ga4Pull: ga4Pull, pairPull: pairPull, preload: preload, connect: connect, ready: ready, sites: sites, pull: pull, rankPull: rankPull, ROW_CAP: ROW_CAP, gaProps: gaProps, gaPull: gaPull, revoke: revoke, trendPull: trendPull, trendStop: function () { trStop = true; } };
 })();

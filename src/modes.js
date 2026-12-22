@@ -6,7 +6,7 @@
     ["overview", "both", ""],
     /* 15/12/2026 bản chính thức: xếp theo quy trình (docs/DESIGN-SYSTEM.md mục 10.2) */
     ["webm", "ops", "Đo lường"], ["ai", "audit", "Đo lường"],
-    ["audit", "audit", "Kiểm tra"], ["pages", "audit", "Kiểm tra"], ["links", "audit", "Kiểm tra"],
+    ["audit", "audit", "Kiểm tra"], ["techseo", "audit", "Kiểm tra"], ["pages", "audit", "Kiểm tra"], ["links", "audit", "Kiểm tra"],
     ["keywords", "audit", "Nội dung"], ["topicmap", "audit", "Nội dung"], ["cannibal", "audit", "Nội dung"], ["opp", "audit", "Nội dung"],
     ["entity", "audit", "Thương hiệu"], ["rival", "audit", "Thương hiệu"],
     ["action", "ops", "Thực thi"], ["reports", "ops", "Thực thi"]];
