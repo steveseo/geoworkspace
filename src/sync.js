@@ -26,6 +26,21 @@ window.GEO = window.GEO || {};
     if (rh !== info.hash) return info.dirty ? "ask" : "pull";
     return info.dirty ? "push" : "none";
   }
+  /* docs 17: đối chiếu dự án trên mây với danh sách ở máy → map mới, mục cần thêm, mục nhân đôi rỗng cần gỡ */
+  function merge(o) {
+    var m = Object.assign({}, o.map), known = {}, add = [], drop = [];
+    o.slots.forEach(function (s) { known[s] = 1; });
+    Object.keys(o.rem).forEach(function (pid, i) {
+      if (o.gone[pid]) return;
+      var s = m[pid], taken = s === o.cur && o.curPid && o.curPid !== pid;
+      if (pid in m && known[s] && !taken) return;
+      if (o.curPid === pid) { m[pid] = o.cur; return; }
+      s = s && !known[s] && !taken ? s : o.mk(i);
+      m[pid] = s; known[s] = 1; add.push({ slot: s, pid: pid });
+    });
+    o.slots.forEach(function (s) { var f = o.info(s) || {}; if (s !== o.cur && f.pid && f.hash === null && !f.dirty && f.pid in m && m[f.pid] !== s && known[m[f.pid]]) drop.push(s); });
+    return { map: m, add: add, drop: drop };
+  }
   var WRITE = /^(create|update|delete|add|remove|upsert|softDelete|saveRun|deleteRun|seoRankWrite|seoMapRun|seoTarget|seoUpdate|replaceAll|clearAll)/;
   function dirtyCall(name, args) {
     if (name === "setMeta") return !!(G.Backup && G.Backup.SETTINGS_KEYS.indexOf(args && args[0]) >= 0);
@@ -34,7 +49,7 @@ window.GEO = window.GEO || {};
 
   /* ---------- trạng thái máy ---------- */
   var P = G.Projects || { slot: "", ed: "", acct: "" };
-  var KEY = "geo-sync" + P.ed + "|" + P.slot, MAPK = "geo-sync-map" + P.ed;
+  var KEY = "geo-sync" + P.ed + "|" + P.slot, MAPK = "geo-sync-map" + P.ed, GONE = "geo-sync-gone" + P.ed;
   function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
   function info(patch) { var i = ls(KEY) || {}; if (patch) { Object.assign(i, patch); ls(KEY, i); } return i; }
   function emit() { subs.forEach(function (f) { try { f(st); } catch (e) { /* bỏ qua */ } }); }
@@ -134,22 +149,20 @@ window.GEO = window.GEO || {};
   function startUp() {
     set({ status: "busy", err: "" });
     return fs().then(function () { return db.collection("projects").where("owner", "==", user.uid).get(); }).then(function (q) {
-      var rem = {}, m = ls(MAPK) || {}, known = {};
-      (G.Projects.all ? G.Projects.all() : []).forEach(function (x) { known[x.slot] = 1; });
+      var rem = {}, gone = ls(GONE) || {};
       q.forEach(function (d) { var k = d.data().pid || d.id; rem[k] = d.data(); docOf[k] = d.id; });
-      Object.keys(rem).forEach(function (pid, i) {
-        if (!(pid in m) || !known[m[pid]]) {
-          var s = m[pid] && !known[m[pid]] ? m[pid] : (Date.now() + i).toString(36);
-          m[pid] = s; G.Projects.add(s, rem[pid].name || "Dự án", rem[pid].domain || "");
-          ls("geo-sync" + P.ed + "|" + s, { pid: pid, hash: null, dirty: false });
-        }
-      });
-      ls(MAPK, m);
       return G.Repo.getProject().then(function (p) {
-        var i = info(), pid = p ? p.id : i.pid, r = pid ? rem[pid] : null;
-        /* Kho đang mở trống (máy mới / vừa chuyển xong) mà trên mây có dự án → mở dự án đầu tiên */
-        var first = Object.keys(rem)[0];
-        if (!p && !pid && first && m[first] !== P.slot) { G.Projects.open(m[first]); return; }
+        /* đang mở đúng dự án từng xóa (phục hồi bản sao lưu) hoặc trên mây không còn → bỏ đánh dấu đã xóa */
+        Object.keys(gone).forEach(function (k) { if (!rem[k] || p && p.id === k) delete gone[k]; });
+        ls(GONE, gone);
+        var g = merge({ rem: rem, map: ls(MAPK) || {}, slots: (G.Projects.all ? G.Projects.all() : []).map(function (x) { return x.slot; }), gone: gone, info: function (s) { return ls("geo-sync" + P.ed + "|" + s); }, cur: P.slot, curPid: p ? p.id : null, mk: function (i) { return (Date.now() + i).toString(36); } }), m = g.map;
+        g.add.forEach(function (x) { G.Projects.add(x.slot, rem[x.pid].name || "Dự án", rem[x.pid].domain || ""); if (x.slot !== P.slot || !p) ls("geo-sync" + P.ed + "|" + x.slot, { pid: x.pid, hash: null, dirty: false }); });
+        g.drop.forEach(function (s) { G.Projects.drop(s); ls("geo-sync" + P.ed + "|" + s, null); });
+        ls(MAPK, m);
+        var i = info(), pid = p ? p.id : gone[i.pid] ? null : i.pid, r = pid ? rem[pid] : null;
+        /* Kho đang mở trống (máy mới / vừa chuyển xong) mà trên mây có dự án → mở dự án đầu tiên; đã từng chọn dự án (tạo mới, vừa xóa) thì ở lại */
+        var first = Object.keys(rem).filter(function (k) { return !gone[k]; })[0];
+        if (!p && !pid && P.fresh && first && m[first] !== P.slot) { G.Projects.open(m[first]); return; }
         var act = decide({ hasLocal: !!p, remoteHash: r ? r.hash : null, info: i });
         if (act === "pull") return pull(pid);
         if (act === "push") return push(true);
@@ -159,6 +172,23 @@ window.GEO = window.GEO || {};
       });
     }).catch(function (e) { set({ status: "err", err: msg(e) }); });
   }
+  /* docs 17: gọi sau khi xóa dự án khỏi máy. Bản trên tài khoản giữ nguyên, chỉ nhớ để không tự tải lại */
+  function removed(p) {
+    clearTimeout(timer); if (unlisten) unlisten(); unlisten = null;
+    if (P.acct && p) { var g = ls(GONE) || {}, m = ls(MAPK) || {}; var twin = G.Projects.all().filter(function (x) { return x.slot !== P.slot && (ls("geo-sync" + P.ed + "|" + x.slot) || {}).pid === p.id; })[0];
+      if (twin) m[p.id] = twin.slot; /* còn bản trùng ở kho khác: vẫn đồng bộ với bản đó */
+      else { g[p.id] = { name: p.name, domain: p.domain, at: Date.now() }; delete m[p.id]; }
+      ls(GONE, g); ls(MAPK, m); }
+    ls(KEY, null); set({ status: user ? "ok" : "off", err: "", remoteNewer: false });
+  }
+  function goneList() { var g = P.acct ? ls(GONE) || {} : {}; return Object.keys(g).map(function (k) { return { pid: k, name: g[k].name, domain: g[k].domain }; }); }
+  function goneBack(pid) {
+    var g = ls(GONE) || {}, x = g[pid], m = ls(MAPK) || {}, s = Date.now().toString(36); if (!x) return;
+    delete g[pid]; ls(GONE, g); m[pid] = s; ls(MAPK, m);
+    G.Projects.add(s, x.name, x.domain); ls("geo-sync" + P.ed + "|" + s, { pid: pid, hash: null, dirty: false }); G.Projects.open(s);
+  }
+  /* Kho đang mở là dự án trên tài khoản nhưng máy chưa có dữ liệu */
+  function waiting() { var i = info(), g = ls(GONE) || {}; return P.acct && i.pid && !g[i.pid] ? i.pid : null; }
   function listen(pid) {
     if (unlisten) unlisten();
     unlisten = pref(pid).onSnapshot(function (d) {
@@ -202,7 +232,8 @@ window.GEO = window.GEO || {};
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && user && info().dirty && !busy) push(false); });
 
   G.Sync = { state: function () { return st; }, on: function (f) { subs.push(f); }, onUser: onUser, push: function () { return push(true); }, pull: function () { var id = st.pid || info().pid; return id ? pull(id) : Promise.resolve(false); },
+    removed: removed, goneList: goneList, goneBack: goneBack, waiting: waiting, retry: function () { if (user) startUp(); else location.reload(); },
     setUser: function (u) { user = u; },
     keepLocal: function () { return push(true); }, migStart: migStart, migCancel: migCancel, acctId: acctId,
-    _t: { acctId: acctId, docId: docId, split: split, b64: b64, unb64: unb64, decide: decide, dirtyCall: dirtyCall } };
+    _t: { acctId: acctId, docId: docId, split: split, b64: b64, unb64: unb64, decide: decide, merge: merge, dirtyCall: dirtyCall } };
 })();

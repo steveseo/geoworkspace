@@ -207,3 +207,11 @@ Tiện ích cài từ ZIP không tự cập nhật được (Chrome chỉ tự c
 - Chú thích đồng bộ giữ nguyên ở cuối. Rộng tối đa 860 px.
 - Nền dải trên đổi (người dùng gửi ảnh mẫu dải lụa sóng xanh-tím, có watermark pngtree → không dùng ảnh, tự vẽ SVG theo phong cách): `GEO.Auth.ribbonSvg()` — nền gần đen #050818 → #0B1030, một bó 22 sợi sóng chạy chéo từ dưới trái lên trên phải, màu xanh #1F6BFF → cyan #12C0F5 → tím #A855F7, mờ dần sang trái (bên trái tối để chữ dễ đọc); 4 sợi sáng dày có quầng; 36 hạt sáng dọc dải. Vị trí tính cố định (không ngẫu nhiên) để lần nào cũng giống nhau. `aria-hidden`, không bắt chuột.
 - Dùng nền dải lụa cho cả cột trái trang đăng nhập (người dùng: "Dùng cho cả hai"): `ribbonSvg(w, h)` nhận khung (mặc định 960×120 cho dải ngang; cột trái dùng 430×580, độ uốn sóng tăng theo chiều cao; khung dọc thì dải chạy thoai thoải ở nửa dưới — từ 100% cao bên trái lên 50% bên phải — để không đè lên chữ). Nền cột trái đổi cùng màu radial với dải trên. `waveSvg()` cũ giữ lại nhưng không còn dùng ở giao diện.
+
+## 17. Xóa, tạo, đổi dự án khi đã đăng nhập (22/12/2026)
+Lỗi đã tái hiện: (a) xóa rồi tải lại trang → dự án được tải về lại và nhân thành hai; (b) "+ Tạo dự án mới" → bị đưa về dự án đầu tiên trên mây; (c) đổi sang dự án chưa có trên máy → hiện màn chọn dự án, không báo đang tải hay lỗi.
+- **Xóa = xóa khỏi máy này.** Bản trên tài khoản và máy khác giữ nguyên. Máy ghi `geo-sync-gone<ed>` = {mã dự án: {name, domain, at}}, bỏ liên kết kho, nên không tự tải lại. Màn chọn dự án có dòng "Đã xóa khỏi máy này, vẫn còn trên tài khoản: … (Tải lại)". Tải lại hoặc phục hồi bản sao lưu của dự án đó → bỏ đánh dấu.
+- **Tự mở dự án đầu tiên** chỉ khi máy chưa từng chọn dự án (`geo-current` chưa có).
+- Màn chọn dự án hiện cả dự án đang tải, kèm trạng thái đang tải / lỗi / nút Thử lại.
+- Bản nhân đôi do lỗi cũ: chỉ gỡ mục chưa từng tải dữ liệu (hash null, không có thay đổi) và đã có kho khác cùng mã. Kho có dữ liệu không đụng tới.
+- Đổi dự án chờ lưu xong rồi mới chuyển.

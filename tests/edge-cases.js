@@ -1214,6 +1214,14 @@
     try { return GEO.Fetcher.ext() === "app"; } finally { delete window.__TAURI__; }
   });
   t("SY", "Mã tài liệu trên mây riêng theo tài khoản (2 tài khoản cùng dự án không đụng nhau)", ["abc123_p1", "xyz_p1"], function () { return [GEO.Sync._t.docId("ABC-123", "p1"), GEO.Sync._t.docId("xyz", "p1")]; });
+  /* docs 17: xóa, tạo, đổi dự án khi đã đăng nhập */
+  var mg = function (o) { return SY.merge(Object.assign({ rem: { p1: { name: "A" } }, map: {}, slots: [], gone: {}, info: function () { return {}; }, cur: "", curPid: null, mk: function (i) { return "n" + i; } }, o)); };
+  t("SY", "17: dự án trên mây chưa có ở máy → thêm vào danh sách", [["n0", "p1"]], function () { return mg({}).add.map(function (x) { return [x.slot, x.pid]; }); });
+  t("SY", "17: dự án đã xóa khỏi máy → không tự thêm lại", 0, function () { return mg({ gone: { p1: { name: "A" } } }).add.length; });
+  t("SY", "17: dự án đã có ở máy → không nhân đôi", [0, 0], function () { var r = mg({ map: { p1: "" }, slots: [""], curPid: "p1" }); return [r.add.length, r.drop.length]; });
+  t("SY", "17: mục nhân đôi chưa tải dữ liệu → gỡ khỏi danh sách", ["b"], function () { return mg({ map: { p1: "" }, slots: ["", "b"], curPid: "p1", info: function (s) { return s === "b" ? { pid: "p1", hash: null, dirty: false } : { pid: "p1", hash: "h" }; } }).drop; });
+  t("SY", "17: mục nhân đôi có dữ liệu hoặc có thay đổi → giữ nguyên", [], function () { return mg({ map: { p1: "" }, slots: ["", "b", "c"], curPid: "p1", info: function (s) { return s === "b" ? { pid: "p1", hash: "h" } : s === "c" ? { pid: "p1", hash: null, dirty: true } : {}; } }).drop; });
+  t("SY", "17: kho đang mở chứa dự án khác → dự án trên mây nhận kho mới", ["n0"], function () { return mg({ map: { p1: "x" }, slots: ["x"], cur: "x", curPid: "p9" }).add.map(function (x) { return x.slot; }); });
   t("SY", "Mã tài khoản ngắn: chữ thường + số, 12 ký tự", "abcdef123456", function () { return SY.acctId("AbC-dEf_123456XYZ"); });
   t("SY", "Chia mảnh rồi ghép lại đúng nguyên văn", true, function () { var s = new Array(2501).join("xy"); var p = SY.split(s, 700); return p.length === 8 && p.join("") === s; });
   t("SY", "Chuỗi rỗng → 1 mảnh rỗng", [""], function () { return SY.split("", 700); });

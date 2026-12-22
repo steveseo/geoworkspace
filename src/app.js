@@ -970,7 +970,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261222m");
+        WK = new Worker("src/worker.js?v=20261222n");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -7553,16 +7553,16 @@
   }
   function openDelete(thenCreate) {
     drawer('<div class="crumb">' + (thenCreate ? "Tạo dự án mới" : "Xóa dự án") + '</div><h2 id="dtitle">' + (thenCreate ? "Tạo dự án mới" : "Xóa dự án khỏi trình duyệt") + "</h2>" +
-      '<p>' + (thenCreate ? "Để tạo dự án mới, dự án hiện tại sẽ bị xóa khỏi trình duyệt này." : "Dự án <b>" + esc(REAL.project.name) + "</b> và toàn bộ dữ liệu của nó sẽ bị xóa khỏi trình duyệt này. Các dự án khác giữ nguyên.") + " Bạn có thể khôi phục lại từ bản sao lưu.</p>" +
+      '<p>' + (thenCreate ? "Để tạo dự án mới, dự án hiện tại sẽ bị xóa khỏi trình duyệt này." : "Dự án <b>" + esc(REAL.project.name) + "</b> và toàn bộ dữ liệu của nó sẽ bị xóa khỏi trình duyệt này. Các dự án khác giữ nguyên." + (GEO.Projects.acct ? " Nếu dự án đã đồng bộ, bản trên tài khoản và ở máy khác vẫn còn; bạn tải lại được ở màn chọn dự án." : "")) + " Bạn có thể khôi phục lại từ bản sao lưu.</p>" +
       '<p style="margin:14px 0 8px"><b>Bước 1.</b> Tải bản sao lưu (nên làm).</p><button class="btn pri" type="button" data-backup>Tải bản sao lưu</button>' +
       '<div class="fld" style="margin-top:18px"><label for="del-confirm"><b>Bước 2.</b> Gõ tên dự án <b>' + esc(REAL.project.name) + "</b> để xác nhận</label><input id=\"del-confirm\" autocomplete=\"off\"></div>" +
       '<button class="btn danger" type="button" id="del-go" data-delgo="' + (thenCreate ? "new" : "del") + '" disabled>' + (thenCreate ? "Xóa và tạo dự án mới" : "Xóa dự án") + "</button>");
   }
   function doDelete(btn, thenCreate) {
-    btn.disabled = true;
+    btn.disabled = true; var gone = REAL && REAL.project;
     R.clearAll().then(function () { return GEO.Crawler.clear(); }).then(function () {
-      G.Tabs.broadcast(); GEO.Projects.forget(); renderProjList();
-      REAL = null; S = G.SAMPLE; isSample = true; mode = "welcome"; closeDrawer();
+      GEO.Projects.forget(); if (GEO.Sync) GEO.Sync.removed(gone); G.Tabs.broadcast();
+      REAL = null; renderProjList(); S = G.SAMPLE; isSample = true; mode = "welcome"; closeDrawer();
       history.replaceState(null, "", location.pathname + location.search);
       $("shell").hidden = true; $("welcome").hidden = false; $("w-create").hidden = true; $("w-main").hidden = false;
       SV.bind(null, null); SV.setReadonly(false);
@@ -7586,12 +7586,31 @@
       bd.innerHTML = (A.ribbonSvg ? A.ribbonSvg() : A.waveSvg()) + '<img class="w-logo" src="assets/logo-geoxspace-icon.png" alt="" width="40" height="27"><div class="w-hi"><b>' + esc(A.hello(new Date().getHours(), u)) + '</b><span>Hôm nay mình làm dự án nào nhỉ?</span></div><img class="w-geno" src="assets/geno/24-pilot.webp?v=12" alt="" width="64" height="64">';
     }
     var cr = $("start-create");
-    el.innerHTML = GEO.Projects.others().map(function (x) {
+    el.innerHTML = GEO.Projects.all().map(function (x) {
       return '<button class="w-card" type="button" data-projopen="' + esc(x.slot) + '"><span class="w-av">' + esc(A && A.initial ? A.initial(x.name) : "?") + '</span><b>' + esc(x.name || "(chưa đặt tên)") + '</b><span class="w-dom">' + esc(x.domain || "") + "</span></button>";
     }).join("");
     if (cr) el.appendChild(cr);
+    renderProjSync();
   }
-  function openProjSwitch(slot) { SV.flush(); GEO.Projects.open(slot); }
+  /* docs đăng nhập 17: dự án đang tải từ tài khoản, và dự án đã xóa khỏi máy nhưng còn trên tài khoản */
+  function renderProjSync() {
+    var Y = GEO.Sync, w = $("w-sync"), g = $("w-gone"); if (!Y || !w || !g) return;
+    var s = Y.state(), cur = GEO.Projects.all().filter(function (x) { return x.slot === GEO.Projects.slot; })[0], h = "";
+    if (!REAL && cur && Y.waiting()) {
+      var nm = "<b>" + esc(cur.name || "(chưa đặt tên)") + "</b>", again = ' <button class="lnk" type="button" data-syretry>Thử lại</button>';
+      h = s.status === "err" ? "Chưa tải được dự án " + nm + ". " + esc(s.err) + again : s.status === "ok" ? "Không tìm thấy dự án " + nm + " trên tài khoản, và máy này chưa có dữ liệu của dự án." + again : !navigator.onLine ? "Cần kết nối mạng để tải dự án " + nm + " từ tài khoản." + again : "Đang tải dự án " + nm + " từ tài khoản…";
+    }
+    if (h) h = "<span>" + h + "</span>";
+    w.hidden = !h; if (w.innerHTML !== h) w.innerHTML = h;
+    var l = Y.goneList(); g.hidden = !l.length;
+    g.innerHTML = l.length ? "Đã xóa khỏi máy này, vẫn còn trên tài khoản: " + l.map(function (x) { return esc(x.name || x.domain) + ' (<button class="lnk" type="button" data-goneback="' + esc(x.pid) + '">Tải lại</button>)'; }).join(", ") : "";
+  }
+  /* Chờ lưu xong (tối đa 5 giây) rồi mới chuyển, để không mất phần vừa sửa */
+  function leaveTo(go) { SV.flush(); var n = 0; (function w() { if (SV.hasPending() && SV.state.status === "saving" && n++ < 50) setTimeout(w, 100); else go(); })(); }
+  function openProjSwitch(slot) {
+    if (slot !== GEO.Projects.slot) { leaveTo(function () { GEO.Projects.open(slot); }); return; }
+    if (REAL) location.reload(); else if (GEO.Sync && GEO.Sync.waiting() && GEO.Sync.state().status !== "busy") GEO.Sync.retry();
+  }
 
   /* ---------- Tạo và sửa dự án ---------- */
   function showCreate() {
@@ -7781,7 +7800,8 @@
     $("start-sample").onclick = enterSample;
     $("start-create").onclick = showCreate;
     renderProjList();
-    document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-smpreal]")) { exitSample(); setTimeout(function () { var c = $("start-create"); if (c) c.click(); }, 0); return; } var b = e.target.closest && e.target.closest("[data-projopen]"); if (b) openProjSwitch(b.dataset.projopen); });
+    if (GEO.Sync) GEO.Sync.on(function () { if (!$("welcome").hidden) renderProjList(); });
+    document.addEventListener("click", function (e) { var y = e.target.closest && e.target.closest("[data-syretry],[data-goneback]"); if (y) { if (y.hasAttribute("data-goneback")) GEO.Sync.goneBack(y.dataset.goneback); else GEO.Sync.retry(); return; } if (e.target.closest && e.target.closest("[data-smpreal]")) { exitSample(); setTimeout(function () { var c = $("start-create"); if (c) c.click(); }, 0); return; } var b = e.target.closest && e.target.closest("[data-projopen]"); if (b) openProjSwitch(b.dataset.projopen); });
     $("start-restore").onclick = pickRestore;
     $("restore-file").onchange = function () { onRestoreFile(this.files[0]); };
     $("c-cancel").onclick = function () { $("w-create").hidden = true; $("w-main").hidden = false; };
@@ -8131,7 +8151,7 @@
       else if (t.hasAttribute("data-prebackup")) doBackup(t).then(function () { var r = document.querySelector("[data-doreplace]"); if (r) r.disabled = false; t.textContent = "Đã tải bản sao lưu hiện tại"; }).catch(function () {});
       else if (t.hasAttribute("data-doreplace")) doReplace(t);
       else if (t.hasAttribute("data-snooze")) { snoozed = true; route(); }
-      else if (t.hasAttribute("data-newproj")) { SV.flush(); GEO.Projects.create(); }
+      else if (t.hasAttribute("data-newproj")) leaveTo(GEO.Projects.create);
       else if (t.hasAttribute("data-delproj")) openDelete(false);
       else if (d.delgo) doDelete(t, d.delgo === "new");
       else if (t.hasAttribute("data-retry")) SV.retry();

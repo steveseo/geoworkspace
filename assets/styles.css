@@ -221,6 +221,7 @@ tbody tr.click:hover{background:var(--surface-2)}
 .welcome .w-head h1{font-size:15px;font-weight:600;margin:0}
 .w-links{font-size:13px;color:var(--muted)}.w-links .lnk{background:none;border:0;padding:0;color:var(--primary);font:inherit;cursor:pointer}.w-links .lnk:hover{text-decoration:underline}
 .w-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+#w-sync .lnk,#w-gone .lnk{border:0;background:none;padding:0;color:var(--primary);font:inherit;cursor:pointer}#w-sync b{font-weight:600}#w-gone{margin:12px 0 0}
 .w-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
 .w-card:hover{border-color:var(--primary)}
 .w-card b{font-size:14px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

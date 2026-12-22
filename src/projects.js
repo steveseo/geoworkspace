@@ -16,9 +16,10 @@ window.GEO = window.GEO || {};
   function wr(l) { try { localStorage.setItem(KL, JSON.stringify(l)); } catch (e) { /* bỏ qua */ } }
   var slot = ""; try { slot = localStorage.getItem(KC) || ""; } catch (e) { /* bỏ qua */ }
   if (!/^[a-z0-9]{0,16}$/.test(slot)) slot = "";
+  var fresh = false; try { fresh = localStorage.getItem(KC) === null; } catch (e) { /* bỏ qua */ } /* máy chưa từng chọn dự án */
   function go(s) { try { localStorage.setItem(KC, s); } catch (e) { /* bỏ qua */ } location.href = location.pathname + location.search; }
   GEO.Projects = {
-    slot: slot, acct: ACCT, ed: ED,
+    slot: slot, acct: ACCT, ed: ED, fresh: fresh,
     suffix: ED + (slot ? "-p" + slot : ""),
     /* [{slot, name, domain}] — dự án đang mở đứng đầu */
     list: function () { var l = rd(); return l.filter(function (x) { return x.slot === slot; }).concat(l.filter(function (x) { return x.slot !== slot; })); },
@@ -31,7 +32,8 @@ window.GEO = window.GEO || {};
       r.name = name; r.domain = domain; wr(l);
     },
     /* Bỏ dự án đang mở khỏi danh sách (sau khi xóa dữ liệu) */
-    forget: function () { wr(rd().filter(function (x) { return x.slot !== slot; })); },
+    forget: function () { wr(rd().filter(function (x) { return x.slot !== slot; })); try { localStorage.setItem(KC, slot); } catch (e) { /* bỏ qua */ } },
+    drop: function (s) { if (s !== slot) wr(rd().filter(function (x) { return x.slot !== s; })); },
     open: function (s) { if (s !== slot) go(s); },
     /* Đồng bộ: thêm dự án có trên mây vào danh sách (chưa tải dữ liệu) */
     add: function (s, name, domain) { var l = rd(); if (l.some(function (x) { return x.slot === s; })) return; l.push({ slot: s, name: name, domain: domain }); wr(l); },
