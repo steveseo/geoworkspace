@@ -687,7 +687,9 @@ details.urls>summary{cursor:pointer;color:var(--primary);padding:3px 0}
 .pfgrp>summary .muted{font-size:12px}
 .pfbar{width:90px;height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;display:inline-block}
 .pfbar i{display:block;height:100%;background:var(--primary);border-radius:99px}
-.aptbl.no-imp .c-imp,.aptbl.no-own .c-own,.aptbl.no-due .c-due{display:none}
+.aptbl.no-imp .c-imp,.aptbl.no-own .c-own,.aptbl.no-due .c-due,.aptbl.no-prio .c-prio{display:none}
+.aptbl .c-src,.aptbl .c-due{white-space:nowrap}
+.aptbl.aptbl thead th.c-src{width:132px!important}.aptbl td.c-src{overflow:hidden;text-overflow:ellipsis}
 details.srcset{margin-bottom:12px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
 details.srcset>summary{cursor:pointer;display:flex;align-items:center;gap:8px}
 details.srcset[open]>summary{margin-bottom:8px}
@@ -741,8 +743,8 @@ details.srcset[open]>summary{margin-bottom:8px}
 @media (max-width:760px){.cfull{margin-left:0}.ctbl th:nth-child(4),.ctbl td:nth-child(4){display:none}}
 .ctbl td:first-child{white-space:normal}
 .ctbl{table-layout:fixed;width:100%}
-.ctbl th:nth-child(2){width:180px}.ctbl th:nth-child(3){width:130px}.ctbl th:nth-child(4){width:96px}
-.ctbl .cfull{white-space:normal;overflow-wrap:anywhere}
+.ctbl th:nth-child(2){width:132px}.ctbl th:nth-child(3){width:86px}.ctbl th:nth-child(4){width:84px}
+.ctbl .cfull{white-space:normal;overflow-wrap:break-word}
 .ctbl td:nth-child(3) .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:760px){.ctbl th:nth-child(2){width:120px}.ctbl .cmeta{flex-direction:column}}
 .ctbl .cname{flex-wrap:nowrap;align-items:flex-start}.ctbl .ccode{flex:none;margin-top:1px}.ctbl .cname b{min-width:0}
@@ -778,7 +780,7 @@ details.srcset[open]>summary{margin-bottom:8px}
 [data-badge="minimal"] .cmeta,[data-badge="minimal"] .critmeta{gap:6px}
 [data-badge="minimal"] .cmeta .lvp+.prio::before,[data-badge="minimal"] .critmeta .lvp+.prio::before{content:"·";color:var(--muted);margin-right:6px;font-weight:400}
 [data-badge="minimal"] .ctbl .ctr:nth-child(2){text-align:left}
-[data-badge="minimal"] .ctbl th:nth-child(2){text-align:left;width:150px}
+[data-badge="minimal"] .ctbl th:nth-child(2){text-align:left;width:132px}
 .critissue{display:flex;align-items:center;gap:8px}
 .lhoppi{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.lhoppi>div{min-width:0}.lhoppi .btn{flex:none}
 /* Quét: phát hiện trực tiếp + ô tiến độ nổi */
@@ -3861,7 +3863,7 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .csf>span em{font-style:normal;font-weight:400;font-size:12px}
 
 /* hy: 5 nút chọn việc trên một hàng */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .seg.cstask{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));flex-wrap:nowrap}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .seg.cstask{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));flex-wrap:nowrap}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .seg.cstask button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px;padding-right:6px;font-size:12.5px}
 @media (max-width:1180px){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .seg.cstask{grid-template-columns:repeat(3,minmax(0,1fr))}}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .seg.cstask>button[data-cstask]{padding:0 4px!important;font-size:12px!important;min-width:0}
@@ -4466,3 +4468,23 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 @keyframes auShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.au-geno,.au-shake{animation:none}}
 @media (max-width:760px){.authgate .au-split{grid-template-columns:minmax(0,1fr)}.au-side{display:none}}
+
+.smpbox{display:flex;align-items:center;gap:20px;padding:24px}
+.smpbox img{flex:none;width:72px;height:72px;object-fit:contain}
+.smpbox h2{margin:0 0 4px}.smpbox p{margin:0 0 6px}.smpbox .btn{margin-top:6px}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #view table.aptbl.aptbl thead th.c-src{width:132px!important}
+/* 22/12/2026: Topical Map dạng cây Core → Pillar → Cluster */
+.tmtree{display:flex;flex-direction:column;align-items:center;margin:14px 0 6px;padding:14px 8px;border:1px solid var(--line);border-radius:12px}
+.tmlvl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%}
+.tmcol{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.tmcn{display:block;width:2px;height:14px;background:var(--line)}
+.tmn{border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-align:center;font-size:13px;width:100%;max-width:220px;min-width:0;background:var(--card,#fff)}
+.tmn span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmn small{display:block;font-size:11px;color:var(--muted)}.tmn small.tmw{color:var(--sc-mid)}
+.tmn.core{background:#0F1B3D;color:#fff;border-color:#0F1B3D;max-width:260px}.tmn.core small{color:#9FB0D6}
+.tmn.pil{border-color:var(--primary);color:var(--primary);font-weight:500}
+.tmn.grp{border-style:dashed}
+.tmn.miss{border:1px dashed var(--sc-mid);color:var(--sc-mid)}
+.tmn.more{border:0;color:var(--muted);font-size:12px;padding:2px}
+.tmmore{margin:8px 0 0}

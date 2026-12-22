@@ -294,5 +294,21 @@
     flush();
     return out.join("");
   }
-  GEO.Content = { postDate: postDate, calMonth: calMonth, goalStats: goalStats, postTrend: postTrend, topQueries: topQueries, ideas: ideas, preview: preview, ukey: ukey, ymd: ymdOf, STATUS: STATUS, TASKS: TASKS, TPL: TPL, VOICE: VOICE, voiceText: voiceText, fill: fill, scrub: scrub, split: split, plain: plain, check: check, build: build, newPost: newPost, mergeLinks: mergeLinks, TYPES: TYPES, EEAT: EEAT, BLOCK: BLOCK, typeVars: typeVars, FORMAT: FORMAT, CLICHE: CLICHE, antiAI: antiAI, aiIssues: aiIssues, LTYPES: LTYPES, LSTATUS: LSTATUS, ATYPES: ATYPES, anchorType: anchorType, anchorMix: anchorMix, linkStats: linkStats, parseLinks: parseLinks, host: host, newLink: newLink, newSource: newSource, linkCheck: linkCheck, linkNext: linkNext, dueCheck: dueCheck };
+  function dueShort(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || "")); if (!m) return String(d || "");
+    return m[3] + "/" + m[2] + (+m[1] === new Date().getFullYear() ? "" : "/" + m[1]);
+  }
+  /* 22/12/2026: cây Core → Pillar → Cluster cho khung chi tiết Topical Map (docs DESIGN-SYSTEM "Topical Map dạng cây") */
+  function tmTree(c, T) {
+    var e = function (x) { return String(x == null ? "" : x).replace(/[&<>"]/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]; }); };
+    T = T || function (p) { return p.title || p.url || ""; };
+    var node = function (cls, p, sub, warn) { return '<div class="tmn ' + cls + '" title="' + e((p.title || "") + "\n" + (p.url || "")) + '"><span>' + e(T(p)) + "</span><small" + (warn ? ' class="tmw"' : "") + ">" + e(sub) + "</small></div>"; };
+    var kids = function (L, miss) { var h = L.slice(0, 4).map(function (k) { return node("clu", k.page, k.linked ? "Cluster" : "Chưa link", !k.linked); }).join(""); return h + (L.length > 4 ? '<div class="tmn more">+' + (L.length - 4) + " bài</div>" : ""); };
+    var br = (c.pillars || []).map(function (P) { var ok = P.toCore && P.fromCore; return '<div class="tmcol">' + node("pil", P.page, ok ? "Pillar" : "Pillar · Chưa link", !ok) + (P.kids.length ? '<i class="tmcn"></i>' + kids(P.kids) : "") + "</div>"; });
+    if ((c.direct || []).length) br.push('<div class="tmcol"><div class="tmn grp"><span>Bài chưa có Pillar</span><small>' + c.direct.length + " bài gắn thẳng Core</small></div><i class=\"tmcn\"></i>" + kids(c.direct) + "</div>");
+    if (c.needPillar) br.push('<div class="tmcol"><div class="tmn miss"><span>Nên có Pillar</span><small>Chủ đề còn thiếu</small></div></div>');
+    var more = br.length > 4 ? '<p class="xs muted tmmore">+' + (br.length - 4) + " nhánh khác (xem danh sách bên dưới)</p>" : "";
+    return '<div class="tmtree">' + node("core", c.core, "Core") + (br.length ? '<i class="tmcn"></i><div class="tmlvl">' + br.slice(0, 4).join("") + "</div>" + more : "") + "</div>";
+  }
+  GEO.Content = { postDate: postDate, calMonth: calMonth, goalStats: goalStats, postTrend: postTrend, topQueries: topQueries, ideas: ideas, preview: preview, ukey: ukey, ymd: ymdOf, STATUS: STATUS, TASKS: TASKS, TPL: TPL, VOICE: VOICE, voiceText: voiceText, fill: fill, scrub: scrub, split: split, plain: plain, check: check, build: build, newPost: newPost, mergeLinks: mergeLinks, TYPES: TYPES, EEAT: EEAT, BLOCK: BLOCK, typeVars: typeVars, FORMAT: FORMAT, CLICHE: CLICHE, antiAI: antiAI, aiIssues: aiIssues, LTYPES: LTYPES, LSTATUS: LSTATUS, ATYPES: ATYPES, anchorType: anchorType, anchorMix: anchorMix, linkStats: linkStats, parseLinks: parseLinks, host: host, newLink: newLink, newSource: newSource, linkCheck: linkCheck, linkNext: linkNext, dueCheck: dueCheck, dueShort: dueShort, tmTree: tmTree };
 })();

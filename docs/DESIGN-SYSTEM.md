@@ -183,3 +183,16 @@ Tổng quan → **Đo lường** (Web Analytics, AI Visibility) → **Kiểm tra
 
 ## Thẻ số liệu Tổng quan không icon (18/12/2026)
 - Nhãn sát lề trái, nguồn (GA4/GSC) chữ nhỏ bên phải; số + so sánh cùng hàng (xuống dòng khi hẹp); đường xu hướng; dòng chân: số đếm 'TB …/ngày' (rê chuột xem cao nhất), CTR 'Cao nhất …%' (ngày ≥ 20 lượt hiển thị), vị trí 'Tốt nhất …'.
+
+## Rà bố trí 22/12/2026 (người dùng: "Sửa cả 4")
+
+- **Bảng tiêu chí Audit**: cột Mức 132 px, Trạng thái 86 px, Bằng chứng 84 px (trước 150/130/96) → cột Tiêu chí rộng thêm ~74 px; ở 1280 tên tiêu chí không còn gãy giữa chữ (bỏ `overflow-wrap:anywhere`, chỉ xuống dòng giữa các từ).
+- **Bảng Action Plan**: cột "Thứ tự" ẩn khi không việc nào có điểm thứ tự (lớp `no-prio`); cột Nguồn rộng 132 px (trước 104), Nguồn và Hạn không xuống dòng, quá dài thì "…"; ngày hạn rút gọn `GEO.Content.dueShort("2026-11-30")` → "30/11" (khác năm nay → "30/11/2025"; sai định dạng → giữ nguyên). Ô Hạn có `title` ghi ngày đầy đủ.
+- **Mục chưa có trong dự án mẫu** (7 mục): thay khung chữ mờ bằng khung giới thiệu: Geno 72 px · tên mục · 1 câu "mục này làm gì" · 1 dòng "Dự án mẫu chưa quét website nên chưa có dữ liệu ở đây." · nút "Tạo dự án thật" (thoát mẫu, mở form tạo dự án).
+- **Tạo lệnh AI**: 6 nút loại lệnh xếp lưới 3 cột × 2 hàng đều nhau (trước lưới 5 cột từ khi có 5 loại → nút thứ 6 "Backlink" rơi lẻ xuống hàng 2). Đổi số loại lệnh thì đổi số cột cho chia hết.
+
+## Topical Map dạng cây (22/12/2026, người dùng: "Áp dụng topical map trên bản test")
+- Tab Bản đồ, khung chi tiết chủ đề: đầu khung vẽ cây 3 tầng **Core → Pillar → Cluster** (theo minh họa `mockups/nang-cap-7-muc.html#tm`). Danh sách bài chi tiết vẫn giữ bên dưới.
+- Core: ô nền xanh đậm. Pillar: ô viền xanh. Cluster: ô viền xám, tối đa 4 ô mỗi Pillar, còn lại gộp "+N bài". Bài chưa link đúng chiều: chữ cam "Chưa link".
+- Bài gắn thẳng vào Core (chưa có Pillar) gom thành một nhánh "Bài chưa có Pillar". Chủ đề `needPillar` thêm ô viền cam nét đứt "Nên có Pillar" (chủ đề còn thiếu).
+- Tối đa 4 nhánh ngang; còn lại ghi "+N nhánh". Hàm thuần `GEO.Content.tmTree(c, title)` trả HTML để kiểm thử.

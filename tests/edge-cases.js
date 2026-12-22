@@ -570,6 +570,28 @@
     var r = A.topicMap(cores.map(function (c) { return mk(c[0], c[1]); }).concat([mk("/blog/bai", ti, h1)]), {});
     if (r.unclear.length) return "chưa rõ"; var c = r.clusters.filter(function (c) { return c.outer.length; })[0]; return c ? c.core.key.replace(D, "") : "mồ côi"; };
   var BG = [["/danh-muc/ban-go", "Bàn gỗ"], ["/danh-muc/ghe-nhua", "Ghế nhựa"]];
+  /* docs 20: gom danh mục biến thể */
+  t("20", "Bài thuê đầm cóc không nói thời hạn → danh mục chung, không vào 'theo tháng'", "/danh-muc/cho-thue-may-dam-coc", function () { return oneH([["/danh-muc/cho-thue-may-dam-coc", "Cho thuê máy đầm cóc"], ["/danh-muc/cho-thue-may-dam-coc-theo-thang", "Cho thuê máy đầm cóc theo tháng"], ["/danh-muc/may-han", "Máy hàn"]], "Thuê máy đầm cóc tại Long An giao nhanh"); });
+  t("20", "Bài nói 'theo tháng' → danh mục 'theo tháng'", "/danh-muc/cho-thue-may-dam-coc-theo-thang", function () { return oneH([["/danh-muc/cho-thue-may-dam-coc", "Cho thuê máy đầm cóc"], ["/danh-muc/cho-thue-may-dam-coc-theo-thang", "Cho thuê máy đầm cóc theo tháng"], ["/danh-muc/may-han", "Máy hàn"]], "Thuê máy đầm cóc theo tháng giá rẻ"); });
+  t("20", "Chỉ có 220V và 380V, bài không nói điện áp → không tự chọn bên nào (mồ côi, vì từ đặc trưng là 220v/380v)", "mồ côi", function () { return oneH([["/danh-muc/may-uon-sat-220v", "Máy uốn sắt 220V"], ["/danh-muc/may-uon-sat-380v", "Máy uốn sắt 380V"], ["/danh-muc/may-han", "Máy hàn"]], "Kinh nghiệm chọn máy uốn sắt cho công trình"); });
+  /* docs 19: bài mồ côi — cổng danh mục, trang chính sách */
+  t("19", "Trang 'Chính sách bảo mật' là loại Khác, không phải bài viết", "other", function () { var r = A.topicMap([pg("/pages/ps-01", { t: "Chính sách bảo mật" }), pg("/danh-muc/may-han", { t: "Máy hàn" })], {}); return r.pages.filter(function (p) { return /ps-01/.test(p.key); })[0].cls; });
+  t("19", "Bài 'Giới thiệu máy uốn sắt mới' (không phải nguyên cụm 'Giới thiệu') vẫn là bài viết", "outer", function () { var r = A.topicMap([pg("/blog/gioi-thieu-may-uon-moi", { t: "Giới thiệu máy uốn sắt mới" }), pg("/danh-muc/may-han", { t: "Máy hàn" })], {}); return r.pages.filter(function (p) { return /may-uon-moi/.test(p.key); })[0].cls; });
+  t("19", "Bài 'Hướng dẫn chọn máy hàn' không bị nhận là trang chính sách", "outer", function () { var r = A.topicMap([pg("/blog/huong-dan-chon-may-han", { t: "Hướng dẫn chọn máy hàn" }), pg("/danh-muc/may-han", { t: "Máy hàn" })], {}); return r.pages.filter(function (p) { return /huong-dan/.test(p.key); })[0].cls; });
+  /* docs 18: Core gần trùng — (C) cỡ đường kính, (A) trang linh kiện, (B) thuê/bán */
+  t("18", "(C) d16 không phải mã model: bài máy uốn sắt D16 không vào máy cắt sắt D16", "/danh-muc/may-uon-sat", function () { return oneH([["/danh-muc/may-uon-sat", "Máy uốn sắt"], ["/san-pham/may-cat-sat-d16", "Máy cắt sắt thủy lực D16"]], "Kinh nghiệm dùng máy uốn sắt D16"); });
+  t("18", "(C) mã model thật vẫn nhận: GQ40", "/san-pham/may-cat-sat-gq40", function () { return oneH([["/san-pham/may-cat-sat-gq40", "Máy cắt sắt GQ40"], ["/danh-muc/may-han", "Máy hàn điện tử"]], "Hướng dẫn bảo dưỡng GQ40"); });
+  t("18", "(A) Web khác: bài iPhone 15 không vào 'Ốp lưng iPhone 15'", "/san-pham/iphone-15", function () { return oneH([["/san-pham/iphone-15", "iPhone 15 Pro"], ["/san-pham/op-lung-iphone-15", "Ốp lưng iPhone 15 Pro"], ["/san-pham/sac-du-phong", "Sạc dự phòng"]], "Đánh giá iPhone 15 Pro sau 1 năm"); });
+  t("18", "(B) Bài có 'thuê' → trang thuê", "/san-pham/cho-thue-may-uon-b16", function () { return oneH([["/san-pham/may-uon-b16", "Máy uốn sắt B16 Nhật Bản"], ["/san-pham/cho-thue-may-uon-b16", "Cho thuê máy uốn sắt B16 Nhật Bản"]], "Cho thuê máy uốn sắt B16 tại Bình Dương"); });
+  t("18", "(B) Bài không có 'thuê' → trang bán", "/san-pham/may-uon-b16", function () { return oneH([["/san-pham/may-uon-b16", "Máy uốn sắt B16 Nhật Bản"], ["/san-pham/cho-thue-may-uon-b16", "Cho thuê máy uốn sắt B16 Nhật Bản"]], "Cách vận hành máy uốn sắt B16 Nhật Bản"); });
+  t("18", "(B) Khác máy (khác từ chủ đề chính) → không phân xử, vẫn chưa rõ", "chưa rõ", function () { return oneH([["/san-pham/may-cat-b16", "Máy cắt sắt B16"], ["/san-pham/cho-thue-may-uon-b16", "Cho thuê máy uốn sắt B16"]], "Máy B16 dùng cho công trình"); });
+  /* docs 17: bỏ câu quảng cáo sau dấu ngăn và cụm địa danh sau "tại" khi ghép cụm */
+  var BD = [["/danh-muc/cho-thue-may-be-dai-sat", "Cho thuê máy bẻ đai sắt theo ngày - Thủ tục đơn giản, giao máy nhanh"], ["/danh-muc/may-han", "Máy hàn điện tử"], ["/danh-muc/long-den", "Long đền vuông máy cắt uốn sắt"]];
+  t("17", "'Long Thành' không khớp 'Long đền' (vào Máy hàn)", "/danh-muc/may-han", function () { return oneH([["/danh-muc/long-den", "Long đền vuông máy cắt uốn sắt"], ["/danh-muc/may-han", "Máy hàn điện tử"]], "Cung cấp máy hàn tại Long Thành, Đồng Nai"); });
+  t("17", "Web du lịch: Core có địa danh → bài giữ địa danh, vào đúng tour", "/danh-muc/tour-da-lat", function () { return oneH([["/danh-muc/tour-da-lat", "Tour Đà Lạt"], ["/danh-muc/tour-phu-quoc", "Tour Phú Quốc"]], "Kinh nghiệm du lịch tại Đà Lạt"); });
+  t("17", "Web du lịch: bài Phú Quốc không vào tour Đà Lạt", "/danh-muc/tour-phu-quoc", function () { return oneH([["/danh-muc/tour-da-lat", "Tour Đà Lạt"], ["/danh-muc/tour-phu-quoc", "Tour Phú Quốc"]], "Ăn gì khi đi tour tại Phú Quốc"); });
+  t("17", "Đoạn đầu chỉ có từ thương mại → ghép thêm đoạn sau", "/danh-muc/may-cat-sat", function () { return oneH([["/danh-muc/may-cat-sat", "Giá tốt - Máy cắt sắt"], ["/danh-muc/may-han", "Máy hàn"]], "Cách bảo dưỡng máy cắt sắt"); });
+  t("17", "Không có dấu ngăn, không có 'tại' → như cũ", "/danh-muc/may-cat-sat", function () { return oneH([["/danh-muc/may-cat-sat", "Máy cắt sắt"], ["/danh-muc/may-han", "Máy hàn"]], "Cách dùng máy cắt sắt"); });
   t("16.7", "Khác nghĩa khi bỏ dấu: 'Máy bán hàng tự động' không vào 'Máy bàn'", "mồ côi", function () { return oneH([["/dm/may-ban", "Máy bàn"], ["/dm/may-han", "Máy hàn"]], "Máy bán hàng tự động"); });
   t("16.7", "Nhiều từ giống khi bỏ dấu: 'Bán gỗ thông' không vào 'Bàn gỗ thông'", "mồ côi", function () { return oneH([["/dm/ban-go-thong", "Bàn gỗ thông"], ["/dm/ghe-nhua", "Ghế nhựa"]], "Bán gỗ thông giá tốt"); });
   t("16.7", "Title có dấu, H1 không dấu → vẫn vào đúng Core (title đủ tín hiệu)", "/danh-muc/ban-go", function () { return oneH(BG, "Cách lau bàn gỗ", "Cach lau ban go"); });
@@ -1124,6 +1146,15 @@
   });
   t("LG", "Dải lụa khung dọc cho cột đăng nhập; cột trái dùng dải lụa", [true, true, true], function () {
     var h = GEO.Auth.ribbonSvg(430, 580); return [/viewBox="0 0 430 580"/.test(h), /viewBox="0 0 960 120"/.test(GEO.Auth.ribbonSvg()), GEO.Auth.sideHtml().indexOf('viewBox="0 0 430 580"') > 0];
+  });
+  t("UI", "tmTree: Core, Pillar, Cluster, +N, nhánh chưa Pillar, ô Nên có Pillar", [1, 1, 5, "+2 bài", 1, 1, 1], function () {
+    var pg = function (n) { return { key: n, url: "https://a.vn/" + n, title: n }; };
+    var c = { core: pg("core"), needPillar: true, pillars: [{ page: pg("p1"), toCore: true, fromCore: true, kids: [1, 2, 3, 4, 5, 6].map(function (i) { return { page: pg("k" + i), linked: i !== 2 }; }) }], direct: [{ page: pg("d1"), linked: true }] };
+    var h = GEO.Content.tmTree(c, function (p) { return p.title; }), n = function (re) { return (h.match(re) || []).length; };
+    return [n(/tmn core/g), n(/tmn pil"/g), n(/tmn clu"/g), (h.match(/\+\d+ bài/) || [""])[0], n(/Chưa link/g), n(/Bài chưa có Pillar/g), n(/tmn miss/g)];
+  });
+  t("UI", "Ngày hạn rút gọn: cùng năm → dd/mm, khác năm → dd/mm/yyyy, sai → giữ nguyên", ["30/11", "05/01/2025", "", "abc"], function () {
+    var D = GEO.Content.dueShort, y = new Date().getFullYear(); return [D(y + "-11-30"), D("2025-01-05"), D(""), D("abc")];
   });
   /* ---------- Báo cập nhật tiện ích (docs/APP-DANG-NHAP-DONG-BO.md mục 17) ---------- */
   t("EX", "So phiên bản tiện ích theo từng số (1.10 mới hơn 1.9)", [true, true, false, false, false], function () {

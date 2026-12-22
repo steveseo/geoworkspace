@@ -283,6 +283,8 @@ window.GEO = window.GEO || {};
        - "Trùng thật" khi ≥ 2 truy vấn cùng tranh, hoặc 1 truy vấn ≥ 100 lượt hiển thị, hoặc dữ liệu quét cũng thấy giống; còn lại là "Nghi trùng". */
   var MODEL_RE = /^(?=.*[a-z])(?=.*\d)[a-z0-9]{3,}$/;
   /* số + đơn vị (640kg, 5hp, 220v, 2m3…) là thông số, không phải mã model */
+  /* 21/12/2026 (docs 18.1): cỡ đường kính (d16, phi25, 3ly) không phải mã model */
+  var SIZE_RE = /^(d\d{1,2}|phi\d+|\d+(ly|li))$/;
   var UNIT_RE = /^\d+(kg|g|t|tan|tons?|mm|cm|m|m2|m3|km|w|kw|kva|hp|ps|v|a|ah|l|lit|ml|cc|inch|in|rpm|bar|mpa|psi|kn|hz|d|vnd)$/;
   function canHostRaw(u) { return canHost(u); }
   /* 10/12/2026 (docs 14.1): từ đồng nghĩa theo ngành — thay mọi biến thể bằng từ đầu nhóm trên chuỗi đã chuẩn hóa (" … "); không gộp mã model */
@@ -634,6 +636,9 @@ window.GEO = window.GEO || {};
     if (p.pageType === "product" || p.pageType === "collection") return "core";
     if (p.pageType === "article") return "outer";
     if (p.pageType === "bloglist") return "other";
+    /* 21/12/2026 (docs 19.2): trang chính sách nhận theo tiêu đề khi đường dẫn không lộ (vd /pages/chinh-sach-bao-mat, /pages/frontpage) */
+    var tt0 = String(p.title || "").split(/\s+[-|\u2013\u2014:\u00bb]\s+/)[0].trim().toLowerCase();
+    if (/^(chính sách|điều khoản)(\s|$)/.test(tt0) || /^(giới thiệu|trang chủ|liên hệ|about us|hỏi đáp về thanh toán|hướng dẫn mua hàng|hướng dẫn thanh toán)$/.test(tt0)) return "other";
     /* bài review thường gắn schema Product kèm Review → trong /blog/ chỉ tin og:type=product hoặc đường dẫn /products/ */
     if (OUTER_RE.test(path) && !(p.ogType === "product" || /\/products?\//i.test(path))) return "outer"; /* /blog/, /tin-tuc/… luôn là Outer dù chữ trong slug giống trang dịch vụ */
     /* 09/12/2026: schema Service chỉ tính khi trang không có dấu hiệu bài viết; Offer đứng riêng không đủ để là Core (bài viết hay gắn Offer khi nhắc tới dịch vụ) */
@@ -739,7 +744,7 @@ window.GEO = window.GEO || {};
       var u = canUrl(p.finalUrl || p.url), path = canPath(p.finalUrl || p.url), slug = (path.split("/").filter(Boolean).slice(-1)[0] || "").replace(/[-_]+/g, " ");
       var t = terms(noBrand([stripAffix(decodeEnt(p.title), aff), decodeEnt((p.h1text || []).join(" ")), slug].join(" "))).filter(function (w) { return !/^\d+$/.test(w); });
       var set = {}; t.forEach(function (w) { set[w] = 1; }); for (var i = 0; i + 1 < t.length; i++) set[t[i] + " " + t[i + 1]] = 2;
-      var models = t.filter(function (w) { return MODEL_RE.test(w) && !UNIT_RE.test(w); });
+      var models = t.filter(function (w) { return MODEL_RE.test(w) && !UNIT_RE.test(w) && !SIZE_RE.test(w); });
       var ktxt = [stripAffix(decodeEnt(p.title), aff), decodeEnt((p.h1text || []).join(" "))].join(" "), kt = kTerms(ktxt), kset = {};
       kt.forEach(function (w) { kset[w] = 1; }); for (var ki = 0; ki + 1 < kt.length; ki++) kset[kt[ki] + " " + kt[ki + 1]] = 2;
       /* docs 16.3: trang không dấu = title + H1 không có chữ nào ngoài ASCII */
@@ -803,8 +808,9 @@ window.GEO = window.GEO || {};
       /* trang phụ tùng / linh kiện / bo mạch / phụ kiện (docs 16.2: danh sách cấu hình theo dự án) */
       var sn = " " + normalizeVN(c.short || c.title || "") + " "; c._acc = accW.some(function (w) { return sn.indexOf(" " + w + " ") >= 0; });
     });
+    var VAR_W = {}; ["ngày", "tuần", "tháng", "220v", "380v", "pha", "nhật", "hàn", "trung", "cũ", "mới", "phi", "16", "25", "32", "điện", "xăng", "dầu", "diesel"].forEach(function (w) { VAR_W[w] = 1; });
     function pick(o, list, minSc) {
-      var best = [], top = 0, second = 0, plainTop = false, nav =Object.keys(o.links).filter(function (k) { return coreKeys[k]; }).length > 5;
+      var all = [], best = [], top = 0, second = 0, plainTop = false, nav =Object.keys(o.links).filter(function (k) { return coreKeys[k]; }).length > 5;
       list.forEach(function (cl) {
         var C = cl.core;
         /* docs 16.3: bài hoặc Core viết không dấu → so bằng bộ từ bỏ dấu (cách cũ); cả hai có dấu → chỉ so có dấu */
@@ -824,8 +830,32 @@ window.GEO = window.GEO || {};
         if (cw.length >= 2 && !hasHead) tx = 0;
         var sc = tx + md + (tx + md >= 2 && !nav ? (o.links[cl.core.key] ? 3 : 0) + (cl.core.links[o.key] ? 2 : 0) : 0);
         if (sc < minSc) return;
+        all.push([cl, sc, plain]);
         if (sc > top) { second = Math.max(second, top); top = sc; best = [cl]; plainTop = plain; } else if (sc === top) best.push(cl); else second = Math.max(second, sc);
       });
+      /* 21/12/2026 (docs 18.3): ≥ 2 Core sát điểm, cùng từ chủ đề chính, lẫn trang thuê và trang không thuê → bài có "thuê" giữ trang thuê, không có giữ trang không thuê */
+      var ct = all.filter(function (x) { return x[1] >= top * 0.85; });
+      if (ct.length >= 2 && ct.every(function (x) { return x[0].core._K.head === ct[0][0].core._K.head; })) {
+        var isR = function (x) { return !!x[0].core.kset["thuê"] || !!x[0].core.set["thue"]; }, aR = !!o.kset["thuê"] || !!o.set["thue"];
+        var keep = ct.filter(function (x) { return isR(x) === aR; });
+        if (keep.length && keep.length < ct.length) {
+          top = 0; best = []; keep.forEach(function (x) { if (x[1] > top) { top = x[1]; best = [x[0]]; plainTop = x[2]; } else if (x[1] === top) best.push(x[0]); });
+          second = 0; all.forEach(function (x) { if (ct.indexOf(x) < 0 || (keep.indexOf(x) >= 0 && best.indexOf(x[0]) < 0)) second = Math.max(second, x[1]); });
+        }
+      }
+      /* 21/12/2026 (docs 20): danh mục biến thể cùng máy (theo tháng, 220V, Nhật…) — bài nói biến thể nào vào biến thể đó, không nói → danh mục chung */
+      var cv = all.filter(function (x) { return x[1] >= top * 0.85; });
+      if (cv.length >= 2 && cv.every(function (x) { return x[0].core.cat && x[0].core._K.head === cv[0][0].core._K.head; })) {
+        var vOf = function (x) { return x[0].core._K.cw.filter(function (k) { return VAR_W[k]; }); };
+        var hitV = function (x) { return vOf(x).filter(function (k) { return o.kset[k]; }).length; };
+        var mx = Math.max.apply(null, cv.map(hitV)), keepV;
+        if (mx > 0) keepV = cv.filter(function (x) { return hitV(x) === mx; });
+        else { var mn = Math.min.apply(null, cv.map(function (x) { return vOf(x).length; })); keepV = cv.filter(function (x) { return vOf(x).length === mn; }); }
+        if (keepV.length && keepV.length < cv.length) {
+          top = 0; best = []; keepV.forEach(function (x) { if (x[1] > top) { top = x[1]; best = [x[0]]; plainTop = x[2]; } else if (x[1] === top) best.push(x[0]); });
+          second = 0; all.forEach(function (x) { if (cv.indexOf(x) < 0 || (keepV.indexOf(x) >= 0 && best.indexOf(x[0]) < 0)) second = Math.max(second, x[1]); });
+        }
+      }
       return { best: best, sc: top, second: second, plain: plainTop };
     }
     var cats = clusters.filter(function (cl) { return cl.core.cat; }), prods = clusters.filter(function (cl) { return !cl.core.cat; });

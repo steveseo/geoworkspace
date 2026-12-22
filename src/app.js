@@ -970,7 +970,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261222a");
+        WK = new Worker("src/worker.js?v=20261222j");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -1036,7 +1036,7 @@
   function exGraph() { if (!EX.graph) { var t0 = perfNow(); EX.graph = GEO.Explorer.linkGraph(EX.rows, EX.root); perfLog("Liên kết nội bộ", t0); } return EX.graph; }
   function exGate(title, text) {
     var hd = head(title, text, '<div style="display:flex;gap:8px"><button class="btn sm" type="button" data-exre>Tải lại</button><button class="btn sm danger" type="button" data-swopen' + (SV.state.status === "readonly" ? " disabled" : "") + '>Xóa dữ liệu quét</button></div>');
-    if (isSample) return { html: head(title, text) + '<div class="card"><p class="muted">Tính năng chạy trên dự án thật sau khi quét website.</p></div>' };
+    if (isSample) return { html: head(title, text) + sampleBox(title, "Phân tích các trang đã quét trên website: lỗi title, H1, nội dung mỏng và liên kết giữa các trang.") };
     exRun(false);
     if (!EX || exBusy) return { html: hd + '<div class="card"><p class="muted">Đang đọc dữ liệu quét…</p></div>' };
     if (EX.error) return { html: hd + '<div class="card"><p class="ferr" style="display:block">Lỗi: ' + esc(EX.error) + "</p></div>" };
@@ -1216,7 +1216,7 @@
   function tmRun(force) {
     if (isSample || tmBusy) return;
     var st = GEO.Crawler.state() || {}, m = tmMeta(), g = canMeta().gsc || webmGscLike();
-    var stamp = "tmap-21|" + (st.finishedAt || st.startedAt || "") + "|" + hstr(JSON.stringify(m.cls)) + "|" + hstr(JSON.stringify(tmSynGroups(m))) + "|" + hstr(JSON.stringify(tmManual(m))) + "|" + GEO.Algo.tmWsig(m.weights) + "|" + JSON.stringify(m.rules || []) + "|" + (g ? g.at : "") + "|" + REAL.prompts.length;
+    var stamp = "tmap-24|" + (st.finishedAt || st.startedAt || "") + "|" + hstr(JSON.stringify(m.cls)) + "|" + hstr(JSON.stringify(tmSynGroups(m))) + "|" + hstr(JSON.stringify(tmManual(m))) + "|" + GEO.Algo.tmWsig(m.weights) + "|" + JSON.stringify(m.rules || []) + "|" + (g ? g.at : "") + "|" + REAL.prompts.length;
     if (TM && TM.stamp === stamp && !force) return;
     var hit = force ? null : calcHit("tm", stamp); if (hit) { TM = hit; return; }
     tmBusy = true;
@@ -2220,7 +2220,7 @@
   }
   function waYmLabel(k) { return "Tháng " + (+k.slice(5, 7)) + "/" + k.slice(0, 4); }
   V.webm = function () {
-    if (isSample) return '<div class="card"><h2>Web Analytics</h2><p class="muted">Tính năng chạy trên dự án thật.</p></div>';
+    if (isSample) return sampleBox("Web Analytics", "Xem lượt truy cập, từ khóa và trang nổi bật từ Search Console và Google Analytics.");
     if (pref("gsc_cid") && GEO.GSC) GEO.GSC.preload();
     var m = webmMeta(), S = m.snaps, GA = m.ga, ro = SV.state.status === "readonly" ? " disabled" : "";
     var tabs = '<div class="seg" role="tablist">' + [["gsc", "Search Console"], ["ga", "Google Analytics"], ["yoy", "So sánh năm"], ["dx", "Chẩn đoán"]].map(function (t) { return '<button type="button" data-webmtab="' + t[0] + '" aria-pressed="' + (webmTab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>";
@@ -2257,7 +2257,7 @@
   };
   /* 10/12/2026: mục Cơ hội SEO — tách 3 thẻ hành động khỏi Web Analytics */
   V.opp = function () {
-    if (isSample) return '<div class="card"><h2>Cơ hội SEO</h2><p class="muted">Tính năng chạy trên dự án thật.</p></div>';
+    if (isSample) return sampleBox("Cơ hội SEO", "Tìm từ khóa sắp lên top và bài đang tụt hạng để ưu tiên tối ưu trước.");
     var S = webmMeta().snaps, s = S[webmSel] || S[0];
     if (!s) return '<div class="card"><p class="muted">Cần số liệu Search Console: vào <a href="#webm">Web Analytics</a> để kết nối hoặc nhập file.</p></div>';
     return webmOpp(s);
@@ -2651,7 +2651,7 @@
       .catch(function (e) { toast("Không lưu được: " + (e && e.message || e)); SEOD = null; seoLoad(); });
   }
   V.keywords = function () {
-    if (isSample) return '<div class="card"><h2>Keyword Research</h2><p class="muted">Tính năng chạy trên dự án thật.</p></div>';
+    if (isSample) return sampleBox("Keyword Research", "Gom và phân nhóm từ khóa cho website, kèm ý định tìm kiếm của từng nhóm.");
     var m = kwMeta(), ro = SV.state.status === "readonly", dis = ro ? " disabled" : "", mt = REAL.meta || {};
     if (SEOD && SEOD.pid !== REAL.project.id) SEOD = null;
     if (!SEOD) seoLoad();
@@ -2780,7 +2780,7 @@
     }).join("") + '</div><p class="xs muted">Màu: xanh lá = tối ưu trang, vàng = thêm mục, xanh dương = cần trang mới. Bấm cụm để xem trong bảng.</p>' + PG.html;
   }
   V.topicmap = function () {
-    if (isSample) return '<div class="card"><h2>Topical Map</h2><p class="muted">Tính năng chạy trên dự án thật sau khi quét website.</p></div>';
+    if (isSample) return sampleBox("Topical Map", "Vẽ bản đồ chủ đề từ các trang đã quét và chỉ ra chủ đề còn thiếu.");
     tmRun(false);
     var ro = SV.state.status === "readonly", dis = ro ? " disabled" : "", m = tmMeta();
     var intro = head("Topical Map", "<b>Core</b>: trang kiếm tiền (danh mục, sản phẩm, dịch vụ). <b>Pillar</b>: bài tổng quan của một chủ đề. <b>Cluster</b>: bài con đi sâu một ý. " + tip("Cluster dẫn link về Pillar, Pillar dẫn link về Core, Core dẫn link lại Pillar. Pillar tự chọn trong cụm từ 3 bài: bài từ 1.000 chữ (đếm theo âm tiết), từ 3 tiêu đề H2, có link (chiều nào cũng được) với ít nhất min(3, số bài còn lại) bài cùng cụm; nhiều bài đạt thì ưu tiên bài giống trang Core nhất, rồi link vào/ra, số chữ chỉ cộng tối đa 3 điểm. Pillar dưới 1.500 chữ HOẶC dẫn link tới dưới 5 bài cùng cụm được gợi ý “cần mở rộng”. Phân loại trang và cụm tính từ dữ liệu quét; phần Khoảng trống dùng thêm truy vấn Search Console hoặc prompt (vẫn bằng thuật toán, không dùng AI). Theo mô hình Topical Map của Koray Tuğberk Gübür: khuyến nghị, không phải tài liệu chính thức của Google."),
@@ -2813,7 +2813,7 @@
         var dir = DP.items.map(function (o) { return tmLi(o.page, o.linked, "", "Chưa link về Core"); }).join("");
         var IP = paged("tmi|" + ck, c.items || [], 20);
         var act = c.missing && c.outer.length ? (d.st === "issue" ? pill("done", "Đã tạo việc") : '<button class="btn sm pri tmact" type="button" data-tmissue="' + esc(c.core.key) + '"' + dis + ">Tạo việc (" + c.missing + " link)</button>") : "";
-        return '<div class="tmdh"><div style="min-width:0"><span class="tmtag core">' + TM_LBL[c.kind || "core"] + '</span><h3><a href="' + esc(c.core.url) + '" target="_blank" rel="noopener" title="' + esc(c.core.title) + '">' + esc(tmT(c.core)) + "</a></h3></div>" + act + "</div>" +
+        return '<div class="tmdh"><div style="min-width:0"><span class="tmtag core">' + TM_LBL[c.kind || "core"] + '</span><h3><a href="' + esc(c.core.url) + '" target="_blank" rel="noopener" title="' + esc(c.core.title) + '">' + esc(tmT(c.core)) + "</a></h3></div>" + act + "</div>" + GEO.Content.tmTree(c, tmT) +
           /* 10/12/2026 (tmap-13): chủ đề phụ — nhóm bài cùng ý định, chung từ riêng (docs 11.4) */
           ((c.subs || []).length ? '<div class="tmsubs"><span class="xs muted">Chủ đề phụ</span>' + c.subs.map(function (s) { var nm = s.pages.map(function (k) { var pp = (R0.pages.filter(function (q) { return q.key === k; })[0]) || {}; return tmT(pp); }).join("\n"); return '<span class="tmsubn" title="' + esc(nm) + '">' + esc(s.name) + ' <span class="muted">· ' + TM_INT[s.intent] + " · " + s.pages.length + " bài</span></span>"; }).join("") + "</div>" : "") +
           (c.needPillar ? '<p class="tmnote">Chủ đề có ' + c.direct.length + " bài nhưng chưa có bài tổng quan (Pillar). Nên viết một Pillar dẫn link tới các bài này và về trang Core.</p>" : "") +
@@ -2995,7 +2995,7 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast("Đã sao chép prompt: dán vào ChatGPT, Gemini…"); }, fb); else fb();
   }
   V.rival = function () {
-    if (isSample) return '<div class="card"><h2>Đối thủ</h2><p class="muted">Tính năng chạy trên dự án thật sau khi quét website.</p></div>';
+    if (isSample) return sampleBox("Đối thủ", "So sánh website của bạn với đối thủ: số trang, chủ đề và từ khóa.");
     rvRun(false);
     var ro = SV.state.status === "readonly", dis = ro ? " disabled" : "", m = rvMeta();
     var intro = head("Đối thủ", "So chủ đề, độ sâu nội dung và schema của bạn với đối thủ, rồi gợi ý việc nên làm. " + tip("Ứng dụng đọc sitemap của đối thủ, quét tối đa khoảng 450 trang (danh mục, dịch vụ, bài viết; trang sản phẩm chỉ lấy mẫu), đi chậm và tôn trọng robots.txt. Chỉ so cấu trúc và nội dung đọc được: không có traffic hay thứ hạng, nên “đối thủ có” chưa chắc là “đối thủ mạnh nhờ nó”."));
@@ -3096,7 +3096,7 @@
     }).catch(function (e) { CAN = { stamp: stamp, error: e.message || String(e) }; }).then(function () { canBusy = false; if ((location.hash || "").slice(1) === "cannibal") rerender(); });
   }
   V.cannibal = function () {
-    if (isSample) return '<div class="card"><h2>Cannibalization</h2><p class="muted">Tính năng chạy trên dự án thật sau khi quét website. Dự án mẫu không có dữ liệu quét.</p></div>';
+    if (isSample) return sampleBox("Cannibalization", "Tìm các trang đang tranh nhau cùng một từ khóa và gợi ý cách xử lý.");
     canRun(false);
     var ro = SV.state.status === "readonly", dis = ro ? " disabled" : "", m = canMeta(), g = m.gsc;
     var intro = '<div class="card"><div class="cardhead"><div><h2>Cannibalization</h2><div class="sub">Nhiều trang cùng nhắm một ý định có thể giành thứ hạng của nhau. Đây là dấu hiệu cần xem, chưa phải kết luận.</div></div></div>' +
@@ -3223,7 +3223,7 @@
       sel("issSort", issSort, [["smart", "Sắp xếp: gợi ý ưu tiên"], ["plain", "Sắp xếp: ưu tiên P1→P3"]]) + tip("Gợi ý ưu tiên = Ưu tiên (P1 3, P2 2, P3 1) + Ảnh hưởng (High 3, Med 2, Low hoặc trống 1) + loại tiêu chí (V 2, R 1, H 0) + số trang bị ảnh hưởng (≥ 2 trang: 1, ≥ 20 trang: 2) + quá hạn 1 + đang làm 1. Chỉ để sắp thứ tự làm việc, không phải điểm GEO.") +
       sel("issSt", issSt, [["", "Trạng thái: tất cả"], ["open", "Mở"], ["in_progress", "Đang làm"], ["done", "Xong"]]) + sel("issPri", issPri, [["", "Ưu tiên: tất cả"], ["P1", "P1"], ["P2", "P2"], ["P3", "P3"]]) +
       ((issQ || issSt || issPri) ? '<button class="btn sm" type="button" data-iclear>Xóa bộ lọc</button>' : "") + "</div>";
-    function dueTxt(i) { return i.due ? (overdue(i) ? '<span class="pill st-fail">Quá hạn ' + esc(i.due) + "</span>" : "Hạn " + esc(i.due)) : ""; }
+    function dueTxt(i) { var d = GEO.Content.dueShort(i.due); return i.due ? (overdue(i) ? '<span class="pill st-fail" title="' + esc(i.due) + '">Quá hạn ' + esc(d) + "</span>" : '<span title="' + esc(i.due) + '">Hạn ' + esc(d) + "</span>") : ""; }
     var body, APG = null;
     if (!S.issues.length) body = '<div class="card">' + empty("action", "Chưa có việc nào", isSample ? "" : "Tạo việc từ GEO Audit (nút “Thêm vào Action Plan” trong tiêu chí), từ thông tin AI nói sai, hoặc bấm “+ Thêm việc”.") + "</div>";
     else if (!list.length) body = '<div class="card">' + empty("search", "Không tìm thấy việc phù hợp", 'Thử bỏ bớt bộ lọc. <button class="btn sm" type="button" data-iclear>Xóa bộ lọc</button>') + "</div>";
@@ -3233,8 +3233,8 @@
       var canSel = !isSample && !ro, ids = {}; S.issues.forEach(function (i) { ids[i.id] = 1; }); Object.keys(apSel).forEach(function (k) { if (!ids[k]) delete apSel[k]; });
       var nSel = Object.keys(apSel).length, selTd = function (i) { return canSel ? '<td class="c-sel"><input type="checkbox" data-isel="' + esc(i.id) + '"' + (apSel[i.id] ? " checked" : "") + ' aria-label="Chọn việc ' + esc(i.title) + '"></td>' : ""; };
       var bulk = canSel && nSel ? '<div class="apbulk" role="status"><b>Đã chọn ' + nSel + ' việc</b><button class="btn sm danger" type="button" data-iseldel>Xóa ' + nSel + ' việc</button><button class="btn sm" type="button" data-iselclr>Bỏ chọn</button></div>' : "";
-      body = bulk + '<div class="tbl"><table class="aptbl' + (canSel ? " sel" : "") + (hasImp ? "" : " no-imp") + (hasOwn ? "" : " no-own") + (hasDue ? "" : " no-due") + '"><thead><tr>' + (canSel ? '<th class="c-sel"><input type="checkbox" data-iselall%SELALL% aria-label="Chọn mọi việc trên trang này"></th>' : "") + '<th>Thứ tự</th><th>Việc</th><th>Nguồn</th><th>Ưu tiên</th><th class="c-imp">Ảnh hưởng</th><th>Trạng thái</th><th class="c-own">Phụ trách</th><th class="c-due">Hạn</th></tr></thead><tbody>' +
-        (APG = paged("aplist|" + issQ + issSt + issPri + issSort, list, 50)).items.map(function (i) { var k = S.issues.indexOf(i); return '<tr class="click" tabindex="0" data-issue="' + k + '">' + selTd(i) + '<td>' + (i.prio ? '<span class="prioscore" title="' + esc(i.prio.parts.map(function (p) { return p[0] + " +" + p[1]; }).join("\n")) + '">' + i.prio.value + "</span>" : "") + "</td><td>" + esc(i.title) + '</td><td class="muted">' + esc(i.source) + '</td><td><span class="prio ' + esc(i.priority) + '">' + esc(i.priority) + "</span></td><td class=\"c-imp\">" + (i.impact ? esc(i.impact) : '<span class="muted">—</span>') + "</td><td>" + pill(i.status) + "</td><td class=\"c-own\">" + (i.owner ? esc(i.owner) : '<span class="muted">—</span>') + "</td><td class=\"c-due\">" + (i.due ? dueTxt(i) : '<span class="muted">—</span>') + "</td></tr>"; }).join("") + "</tbody></table></div>" + APG.nav;
+      body = bulk + '<div class="tbl"><table class="aptbl' + (canSel ? " sel" : "") + (hasImp ? "" : " no-imp") + (hasOwn ? "" : " no-own") + (hasDue ? "" : " no-due") + (list.some(function (i) { return i.prio; }) ? "" : " no-prio") + '"><thead><tr>' + (canSel ? '<th class="c-sel"><input type="checkbox" data-iselall%SELALL% aria-label="Chọn mọi việc trên trang này"></th>' : "") + '<th class="c-prio">Thứ tự</th><th>Việc</th><th class="c-src">Nguồn</th><th>Ưu tiên</th><th class="c-imp">Ảnh hưởng</th><th>Trạng thái</th><th class="c-own">Phụ trách</th><th class="c-due">Hạn</th></tr></thead><tbody>' +
+        (APG = paged("aplist|" + issQ + issSt + issPri + issSort, list, 50)).items.map(function (i) { var k = S.issues.indexOf(i); return '<tr class="click" tabindex="0" data-issue="' + k + '">' + selTd(i) + '<td class="c-prio">' + (i.prio ? '<span class="prioscore" title="' + esc(i.prio.parts.map(function (p) { return p[0] + " +" + p[1]; }).join("\n")) + '">' + i.prio.value + "</span>" : "") + "</td><td>" + esc(i.title) + '</td><td class="muted c-src">' + esc(i.source) + '</td><td><span class="prio ' + esc(i.priority) + '">' + esc(i.priority) + "</span></td><td class=\"c-imp\">" + (i.impact ? esc(i.impact) : '<span class="muted">—</span>') + "</td><td>" + pill(i.status) + "</td><td class=\"c-own\">" + (i.owner ? esc(i.owner) : '<span class="muted">—</span>') + "</td><td class=\"c-due\">" + (i.due ? dueTxt(i) : '<span class="muted">—</span>') + "</td></tr>"; }).join("") + "</tbody></table></div>" + APG.nav;
       body = body.replace("%SELALL%", APG.items.length && APG.items.every(function (i) { return apSel[i.id]; }) ? " checked" : "");
     }
     var done = S.issues.filter(function (i) { return i.status === "done"; }).length;
@@ -7425,6 +7425,9 @@
     $("samplebar").hidden = false; $("robar").hidden = true; $("failbar").hidden = true; setProjCard(); renderSave(SV.state);
     if (location.hash) route(); else location.hash = "#" + HOME;
   }
+  function sampleBox(t, w) {
+    return '<div class="card smpbox"><img src="assets/geno/39-sherlock.webp?v=12" alt="" width="72" height="72"><div><h2>' + esc(t) + '</h2><p>' + esc(w) + '</p><p class="muted xs">Dự án mẫu chưa quét website nên chưa có dữ liệu ở đây.</p><button class="btn pri sm" type="button" data-smpreal>Tạo dự án thật</button></div></div>';
+  }
   function exitSample() { mode = "welcome"; closeDrawer(); if ($("geno")) $("geno").hidden = true; history.replaceState(null, "", location.pathname + location.search); $("shell").hidden = true; $("welcome").hidden = false; document.title = "GEO Intelligence Workspace"; }
 
   var snoozed = false, pendingRestore = null;
@@ -7712,7 +7715,7 @@
     $("start-sample").onclick = enterSample;
     $("start-create").onclick = showCreate;
     renderProjList();
-    document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-projopen]"); if (b) openProjSwitch(b.dataset.projopen); });
+    document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-smpreal]")) { exitSample(); setTimeout(function () { var c = $("start-create"); if (c) c.click(); }, 0); return; } var b = e.target.closest && e.target.closest("[data-projopen]"); if (b) openProjSwitch(b.dataset.projopen); });
     $("start-restore").onclick = pickRestore;
     $("restore-file").onchange = function () { onRestoreFile(this.files[0]); };
     $("c-cancel").onclick = function () { $("w-create").hidden = true; $("w-main").hidden = false; };

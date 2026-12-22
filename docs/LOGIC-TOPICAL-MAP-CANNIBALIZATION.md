@@ -809,3 +809,110 @@ Trang `tests/tmap-bench.html` có nút **Tải Excel bài thay đổi** (CSV UTF
 - 5 nhóm: chưa rõ → Core, Core → chưa rõ, Core → mồ côi, đổi Core, mồ côi → Core (+ "khác": chưa rõ ↔ mồ côi).
 - Lấy mẫu: nhóm ≤ 10 bài → chấm hết; nhóm > 10 → 10 bài, chọn cố định theo băm URL (tải lại vẫn ra cùng mẫu).
 - Không tự kết luận đúng/sai. Tỉ lệ đúng = đúng / (đúng + sai), tính riêng từng nhóm; "chưa đủ dữ liệu" không tính. Chưa đặt mục tiêu % khi mới có 1 website.
+
+## 17. Bỏ câu quảng cáo và cụm địa danh khi ghép cụm (21/12/2026, người dùng: "Sửa 1 và 2") — ĐÃ THỬ, KHÔNG ÁP DỤNG
+Căn cứ: rà trên 2.393 trang thật. Bài "Cho thuê máy bẻ đai sắt SVBDS tại sân bay Long Thành" mồ côi vì từ đặc trưng của Core "Cho thuê máy bẻ đai sắt theo ngày - Thủ tục đơn giản…" là "tục, giản" (lấy từ câu quảng cáo). "Long Thành" khớp nhầm "Long đền vuông…" qua từ "long".
+Phạm vi: chỉ bộ từ ghép cụm (`set` phần title/H1 và `kset`). Slug, ý định, khoảng trống, Cannibalization, Keyword giữ nguyên.
+
+### 17.1 Câu quảng cáo
+- Tách title (đã bỏ đuôi lặp) và H1 theo dấu ngăn " - ", " – ", " — ", " | " (có khoảng trắng hai bên; "GQ-40" không bị tách).
+- Lấy đoạn đầu nếu đoạn đó có ≥ 2 từ có nghĩa (không phải từ dừng, không phải từ thương mại `TM_COMM`). Không đủ thì ghép thêm đoạn kế tiếp cho tới khi đủ.
+- Mã model vẫn lấy từ cả title (không mất "380V" nằm sau dấu ngăn).
+
+### 17.2 Cụm địa danh sau "tại"
+- Cụm địa danh = phần từ chữ "tại" tới dấu ngăn kế tiếp hoặc hết câu (vd "tại sân bay Long Thành", "tại Thị Trấn Long Thành, Long Thành, Đồng Nai").
+- Không dùng danh sách địa danh (mỗi website phục vụ vùng khác nhau). Quyết định theo dữ liệu chính website:
+  - **Trang Core: luôn giữ** cụm này (Core tên có địa danh thì địa danh là chủ đề, vd "Tour Đà Lạt").
+  - **Bài viết: bỏ** cụm này khỏi bộ từ ghép cụm, TRỪ KHI cụm đó có trong tên một trang Core (cụm ≥ 2 từ: có cặp 2 từ liền nhau trong bộ từ Core; cụm 1 từ: có từ đó). Khi đó giữ nguyên.
+  - Phần còn lại phải có ≥ 2 từ có nghĩa; không đủ thì giữ nguyên.
+- Hệ quả: web dịch vụ (Core không có địa danh) → bài dự án theo khu vực ghép đúng dịch vụ; web du lịch / bất động sản (Core có địa danh) → không đổi. Bỏ cả cụm nên "long" của "Long Thành" không còn khớp "Long đền".
+
+### 17.3 Kiểm thử
+| Ca | Kỳ vọng |
+|---|---|
+| Core "Cho thuê máy X theo ngày - Thủ tục đơn giản" ↔ bài "Cho thuê máy X tại sân bay Long Thành" | Gắn vào Core |
+| Core "Long đền vuông máy Y" ↔ bài "Cho thuê máy X tại Long Thành" | Không gắn vào Long đền |
+| Web du lịch: Core "Tour Đà Lạt", "Tour Phú Quốc" ↔ bài "Kinh nghiệm du lịch tại Đà Lạt" | Gắn Tour Đà Lạt (không cắt) |
+| Title không có dấu ngăn / không có "tại" | Bộ từ như cũ |
+| Đoạn đầu chỉ có từ thương mại ("Giá tốt - Máy cắt sắt GQ40") | Ghép thêm đoạn sau |
+| Hồi quy bench 2.393 trang | Gộp nhầm 0/12; báo số gắn / chưa rõ / mồ côi trước-sau |
+Khóa cache Topical Map tăng 1.
+
+### 17.4 Kết quả đo và quyết định (21/12/2026)
+Bench 2.393 trang, 409 bài viết, gộp nhầm tính trên 12 cặp nhãn:
+| Phiên bản | Gắn được | Chưa rõ | Mồ côi | Gộp nhầm |
+|---|---|---|---|---|
+| Gốc (đang dùng) | 209 | 61 | 139 | 0 |
+| Sửa 1 + 2 | 192 | 97 | 120 | 4 (bài GT412 vào "Phụ tùng GT412") |
+| Sửa 1 + 2 + từ chủ đề chính làm tín hiệu nhận diện | 161 | 162 | 86 | 0 |
+| Chỉ sửa 2 (địa danh) | 208 | 62 | 139 | 0 (1 bài đúng → chưa rõ) |
+- 4 bài Long Thành không bài nào vào đúng cụm ở mọi phiên bản.
+- Nguyên nhân: bỏ câu quảng cáo làm đổi "từ hiếm nhất" của Core sang chữ phụ (vd "tự" của "tự động") → bài mất tín hiệu nhận diện; website có nhiều Core gần trùng (5+ trang "Cho thuê máy bẻ đai sắt…", hàng chục trang linh kiện cùng model) → ngang điểm → chưa rõ.
+- Quyết định: hoàn nguyên `src/algo.js`, giữ khóa cache `tmap-21`. Giữ 5 ca kiểm thử mục 17 (đang đúng với thuật toán gốc). Hướng tiếp theo: xử lý Core gần trùng và trang linh kiện (điểm 4 của lần rà).
+
+## 18. Giảm "chưa rõ" do Core gần trùng (21/12/2026, người dùng: "Làm cả 3")
+Căn cứ: 61 bài chưa rõ trên 2.393 trang (1.965 Core, ~827 trang linh kiện): 37 bài có trang linh kiện cùng model chen vào, 25 bài ngang điểm giữa trang thuê và trang bán cùng máy, 18 bài chỉ khớp nhờ cỡ đường kính đọc nhầm là model. Mỗi cách đo riêng trên bench; cách nào không tốt hơn thì bỏ.
+
+### 18.1 (C) Cỡ đường kính không phải mã model
+- Không coi là model: `d` + 1–2 chữ số (d16, d25), `phi` + số (phi25), số + `ly`/`li` (3ly). Vẫn là từ bình thường trong bộ từ.
+
+### 18.2 (A) Trang linh kiện — ĐÃ THỬ, KHÔNG ÁP DỤNG
+- Tên trang = đoạn đầu title trước dấu ngăn " - ", " | " (bỏ đuôi lặp), tách từ có dấu.
+- Trang X là **linh kiện của** Core Y khi tên X chứa trọn tên Y (≥ 2 từ, có ≥ 2 từ không phải từ thương mại) ở sau ít nhất 1 từ đầu. Vd "Dao máy cắt sắt BX25" chứa "máy cắt sắt bx25".
+- Phần đầu (vd "dao", "xi lanh cắt") là **từ linh kiện**. Bài chỉ được gắn vào trang linh kiện khi có từ đầu tiên của phần này; không có thì trang linh kiện không được điểm (kể cả khi trùng model).
+- Không dùng danh sách từ ngành: web khác ("Ốp lưng iPhone 15" chứa "iPhone 15") áp được như nhau.
+
+### 18.3 (B) Phân xử thuê / bán
+- Chỉ khi có ≥ 2 Core đạt từ 85% điểm cao nhất và **cùng từ chủ đề chính**: Core có chữ "thuê" trong tên là trang thuê.
+- Bài có chữ "thuê" → giữ các trang thuê; không có → giữ các trang không thuê. Nhóm giữ lại rỗng thì không phân xử.
+- Còn đúng 1 trang → gắn; còn nhiều → chưa rõ như cũ. Không cộng điểm ghép cụm.
+
+### 18.4 Kết quả đo (21/12/2026, bench 2.393 trang, 409 bài)
+| Phiên bản | Gắn được | Chưa rõ | Mồ côi | Gộp nhầm /12 |
+|---|---|---|---|---|
+| Gốc | 209 | 61 | 139 | 0 |
+| + C | 209 | 55 | 145 | 0 |
+| + C + A | 210 | 55 | 144 | 0 |
+| + C + A + B | 221 | 43 | 145 | 0 |
+| **+ C + B (áp dụng)** | **221** | **43** | **145** | **0** |
+- C: 6 bài trước chỉ khớp nhờ "D16/D25/D32" → mồ côi (đúng thực tế hơn, chưa có Core phù hợp).
+- A: chỉ đổi 2 bài và đi ngược quyết định mục 15.1 (bỏ quy tắc "phụ kiện nhường máy chính" vì trùng model chưa chứng minh là máy chính; ca kiểm thử 159 thất bại) → bỏ.
+- B: 12 bài chưa rõ → gắn. Đọc tay 13 bài đổi sang Core: ~10 đúng; đáng ngờ: "Đầm cóc và đầm bàn: khác nhau thế nào" (bài so sánh → đầm bàn), "Cung cấp máy cắt uốn thép D25" (→ trang cho thuê máy cắt sắt thép, do "cung cấp" không phải "thuê"), "8 mẫu máy cắt uốn thép" (→ danh mục máy uốn sắt).
+- Khóa cache `tmap-22`.
+
+## 19. Bài mồ côi: cổng từ đặc trưng cho danh mục, trang chính sách (21/12/2026, người dùng: "Sửa và đo")
+Căn cứ: 145 bài mồ côi trên bench — 50 bài có danh mục phù hợp nhưng bị cổng từ đặc trưng chặn (từ hiếm nhất của tên danh mục là chữ phụ: "220v", "theo", "qua", "nhỏ"); 9 trang chính sách bị xếp là bài viết.
+
+### 19.1 Cổng từ đặc trưng cho danh mục — ĐÃ THỬ, KHÔNG ÁP DỤNG
+- Trang **danh mục**: bài qua cổng nhận diện khi có mã model chung, từ đặc trưng, HOẶC **từ chủ đề chính** (`head`) của danh mục. Các điều kiện sau giữ nguyên (độ phủ từ riêng, bắt buộc có từ chủ đề chính, ngưỡng 3 điểm, 85% → chưa rõ).
+- Trang sản phẩm / dịch vụ lẻ: giữ nguyên (bắt từ đặc trưng hoặc model) để không gộp nhầm giữa các model.
+- Lần thử mục 17 nới cho mọi Core làm "chưa rõ" tăng 61 → 162, nên chỉ áp cho danh mục.
+
+### 19.2 Trang chính sách theo tiêu đề
+- Phần đầu tiêu đề (trước " - ", " | ", " : ") BẮT ĐẦU bằng "chính sách" / "điều khoản", hoặc ĐÚNG BẰNG: giới thiệu, trang chủ, liên hệ, about us, hỏi đáp về thanh toán, hướng dẫn mua hàng, hướng dẫn thanh toán → loại **Khác**. Chỉ khớp nguyên cụm để "Giới thiệu máy uốn sắt mới", "Hướng dẫn chọn máy hàn" vẫn là bài viết (như quy tắc đường dẫn mục 1.2 bước 2). Sửa tay và quy tắc đường dẫn của người dùng vẫn thắng.
+
+### 19.3 Kết quả đo (so với bản C+B: 221 / 43 / 145 / 0 trên 409 bài)
+| Phiên bản | Gắn được | Chưa rõ | Mồ côi | Gộp nhầm /12 |
+|---|---|---|---|---|
+| + 19.1 cổng danh mục | 214 | 85 | 110 | 0 |
+| **+ 19.2 trang chính sách (áp dụng)** | **221** | **43** | **138** (402 bài) | **0** |
+- 19.1: 133 bài đổi chỗ; 38 bài đang gắn đúng thành chưa rõ (vd máy cắt sắt cầm tay giữa "Cho thuê máy cắt sắt thủy lực cầm tay" và "Cho thuê máy cắt sắt cầm tay" — hai danh mục gần trùng cùng nhận) → bỏ. Gốc vấn đề là website có nhiều danh mục gần trùng tên; nới cổng làm chúng tranh nhau.
+- 19.2: 7 trang chính sách/giới thiệu/trang chủ ra khỏi danh sách bài viết, không đổi bài nào khác. "Hỏi đáp về thanh toán" nằm trong /blogs/ nên vẫn là bài viết (đường dẫn bài viết thắng).
+- Khóa cache `tmap-23`.
+
+## 20. Gom danh mục biến thể (21/12/2026, người dùng: "Gom biến thể rồi đo")
+Căn cứ: 160 danh mục, 135 cặp gần trùng — phần lớn là biến thể cùng máy (theo ngày/tuần/tháng, 220V/380V, 1 pha/3 pha, Nhật/Hàn/Trung Quốc, cũ/mới, phi 16/25/32). Breadcrumb của website lỗi nên không suy được cha – con từ cấu trúc.
+- Áp dụng sau bước 18.3, khi còn ≥ 2 **danh mục** sát điểm (≥ 85% điểm cao nhất) cùng từ chủ đề chính.
+- Từ biến thể: ngày, tuần, tháng, 220v, 380v, pha, nhật, hàn, trung, cũ, mới, phi, 16, 25, 32, điện, xăng, dầu, diesel.
+- Bài có từ biến thể trùng với danh mục → giữ danh mục trùng nhiều từ biến thể nhất với bài.
+- Bài không có từ biến thể nào của các danh mục đó → giữ danh mục ít từ biến thể nhất (danh mục chung).
+- Sau khi lọc vẫn ngang → chưa rõ như cũ.
+
+### 20.1 Kết quả đo (bench 2.393 trang, 402 bài)
+| Phiên bản | Gắn được | Chưa rõ | Mồ côi | Gộp nhầm /12 |
+|---|---|---|---|---|
+| Trước (C+B+19.2) | 221 | 43 | 138 | 0 |
+| **+ 20 gom biến thể (áp dụng)** | **229** | **35** | 138 | **0** |
+- 8 bài chưa rõ → gắn. Đọc tay: 6 đúng (vd "THUÊ THÁNG máy đầm bàn" → "Cho thuê máy đầm bàn theo tháng"; "Xe lu dắt tay Sakai cũ" → "Xe lu dắt tay cũ").
+- 2 đáng ngờ: "Cho thuê xe lu rung dắt tay… 250K/ngày" → danh mục "theo tháng" (website không có danh mục "theo ngày" cho máy này); "Xe lu Sakai SW350 cũ" → "Xe lu rung nhỏ chính hãng" thay vì danh mục đã qua sử dụng (tên danh mục ghi "đã qua sử dụng", không có chữ "cũ").
+- Khóa cache `tmap-24`.
