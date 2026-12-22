@@ -916,3 +916,37 @@ Căn cứ: 160 danh mục, 135 cặp gần trùng — phần lớn là biến th
 - 8 bài chưa rõ → gắn. Đọc tay: 6 đúng (vd "THUÊ THÁNG máy đầm bàn" → "Cho thuê máy đầm bàn theo tháng"; "Xe lu dắt tay Sakai cũ" → "Xe lu dắt tay cũ").
 - 2 đáng ngờ: "Cho thuê xe lu rung dắt tay… 250K/ngày" → danh mục "theo tháng" (website không có danh mục "theo ngày" cho máy này); "Xe lu Sakai SW350 cũ" → "Xe lu rung nhỏ chính hãng" thay vì danh mục đã qua sử dụng (tên danh mục ghi "đã qua sử dụng", không có chữ "cũ").
 - Khóa cache `tmap-24`.
+
+## 21. Sửa cho ngành khác (22/12/2026, người dùng: "Sửa 4 lỗi dễ")
+Căn cứ: thử bản 20261222j trên mẫu của 5 website (giày – mỹ phẩm, nệm, cà phê, nha khoa, máy ảnh).
+### 21.1 Cỡ đường kính d16, d25
+- Chỉ coi là cỡ khi title + H1 có: sắt, thép, uốn, khoan, phi, bu lông, đường kính. Ngành khác (Nikon D90) vẫn là mã model. Sửa lỗi do mục 18.1 gây ra.
+### 21.2 Trang danh mục, thương hiệu, tour bị xếp là bài viết
+- `/thuong-hieu/x`, `/nhan-hieu/x`, `/brand/x` → danh mục. `/tour/x` → sản phẩm.
+- Schema CollectionPage **kèm** ItemList → danh mục, trừ title bắt đầu bằng tin tức, blog, kiến thức, cẩm nang… (chuyên mục blog của WordPress cũng gắn CollectionPage nhưng thường không có ItemList).
+- Có dấu hiệu bài viết (schema Article, og:type=article, /blog/…) → không áp dụng. Quy tắc dùng chung với Cannibalization (cùng hàm phân loại).
+### 21.3 Thông số không phải mã model
+- spf50, 128gb, 200mb, 5ct, 3pcs, 5in1, 1m6, 160x200, 1m2x2m. Chỉ áp cho Topical Map; Cannibalization vẫn cần để tách "Nệm 1m6" với "Nệm 1m8".
+### 21.4 Chữ liệt kê
+- Bỏ "Top N" trước khi tách từ ("Top Handle" giữ nguyên). "mua", "mẫu" là từ thương mại — chỉ trong bộ từ có dấu (không dấu trùng "mưa", "màu").
+### 21.5 Kết quả đo (bài viết / gắn được / chưa rõ / mồ côi) — áp dụng cả 4
+| Bộ dữ liệu | Trước | Sau |
+|---|---|---|
+| Máy xây dựng (2.393 trang) | 402/229/35/138, gộp nhầm 0/12 | không đổi bài nào, gộp nhầm 0/12 |
+| Máy ảnh (mẫu 330) | 80/10/1/69 | 30/4/1/25 |
+| Nệm (mẫu 302) | 102/23/2/77 | 85/12/6/67 |
+| Giày – mỹ phẩm (mẫu 277) | 130/40/6/84 | 130/37/6/87 |
+| Cà phê, nha khoa | — | không đổi |
+- 67 trang danh mục / thương hiệu ra khỏi danh sách bài viết (50 máy ảnh, 17 nệm); đọc tay đường dẫn: đều đúng.
+- Bỏ được 7 bài gắn sai: 3 bài SPF50, 4 bài "Top N mẫu".
+- Mất 2 bài đang đúng: "So sánh Sony ZV-1 II vs ZV-1F", "Top 10 mẫu gối mát mùa hè" → mồ côi. Thêm 1 bài sai: "Canon EOS R3" → "Canon EOS R50 V". Thêm 1 bài đúng: "Mua nệm Kim Cương".
+- Số bài gắn được không tăng: lỗi từ đặc trưng (mục 19.1) vẫn là nguyên nhân chính của bài mồ côi.
+- Khóa cache `tmap-25`, `can-9`.
+
+## 22. Tích chọn và tự phân nhóm (22/12/2026, người dùng: "Cái nào khó thì để người dùng họ tích tự phân nhóm theo ý họ")
+- Tab Bản đồ, thẻ "Tự phân nhóm bài viết" thay hai khung "chưa gắn được" và "chưa rõ". Bài trong chi tiết chủ đề cũng tích được để chuyển nhóm.
+- Đích: chủ đề Core có sẵn, "Không thuộc chủ đề nào", hoặc **nhóm tự đặt** (lưu `topic = "g:Tên"`, tối đa 60 ký tự, bỏ ký tự HTML, không phân biệt hoa thường khi trùng tên).
+- Nhóm tự đặt không có trang Core: bài không vào cụm nào, không tính mồ côi / chưa rõ, tính vào phần đã gắn của độ gom cụm. Độ đúng và gợi ý trọng số (13.3, 13.4) coi như không thuộc Core nào.
+- Dùng chung chỗ lưu với kết luận từng bài (13.1): kèm kết quả máy lúc sửa, không bị ghi đè khi phân tích lại, nằm trong sao lưu và đồng bộ. "Trả về máy" xóa kết luận chủ đề, giữ ý định.
+- "Gần nhất theo máy" = chủ đề điểm cao nhất của máy; chỉ để tham khảo, bấm vào thì tích bài và điền chủ đề, chưa lưu.
+- Sau khi xếp, bản đồ cũ vẫn hiển thị trong lúc phân tích lại. Khóa cache `tmap-26`.

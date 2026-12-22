@@ -4488,3 +4488,21 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 .tmn.miss{border:1px dashed var(--sc-mid);color:var(--sc-mid)}
 .tmn.more{border:0;color:var(--muted);font-size:12px;padding:2px}
 .tmmore{margin:8px 0 0}
+/* 22/12/2026 (docs 22): tích chọn, tự phân nhóm bài ở Topical Map */
+.tmck1{width:16px;height:16px;flex:none;margin:0;accent-color:var(--primary);cursor:pointer}
+.tmgrp h3{margin:0 0 4px}.tmgrp>p{margin:0 0 12px}
+.tmgbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+.tmgbar input[type=search]{flex:1 1 180px;min-width:0}
+.tmgt{table-layout:fixed;width:100%}
+.tmgt th,.tmgt td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;text-align:left}
+.tmgt th.tmc1,.tmgt td.tmc1{width:40px;text-overflow:clip}.tmgt .tmck1{display:block}
+.tmgt th:nth-child(3),.tmgt td:nth-child(3){width:38%}
+.tmsug{display:block;max-width:100%;padding:0;border:0;background:none;font:inherit;color:var(--primary);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.tmsug:hover{text-decoration:underline}
+.tmgb+.tmgb{margin-top:20px}.tmgh{display:flex;gap:10px;align-items:center;min-height:32px}.tmgh input{width:260px}
+.tmpb.on{position:sticky;bottom:12px;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:0 6px 24px rgba(15,27,61,.16)}
+.tmpb b{font-weight:600;white-space:nowrap}.tmpb input{flex:1 1 180px;min-width:180px;max-width:420px}
+.tmgt td a{color:inherit;text-decoration:none}.tmgt td a:hover{color:var(--primary);text-decoration:underline}
+.tmpb input,.tmgh input{height:34px;box-sizing:border-box;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;outline-offset:1px}
+.tmpb input:focus-visible,.tmgh input:focus-visible{outline:2px solid var(--primary)}
+.tmpb.on{padding-right:120px}/* chừa chỗ cho Geno ở góc phải dưới */

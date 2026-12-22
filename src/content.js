@@ -310,5 +310,27 @@
     var more = br.length > 4 ? '<p class="xs muted tmmore">+' + (br.length - 4) + " nhánh khác (xem danh sách bên dưới)</p>" : "";
     return '<div class="tmtree">' + node("core", c.core, "Core") + (br.length ? '<i class="tmcn"></i><div class="tmlvl">' + br.slice(0, 4).join("") + "</div>" + more : "") + "</div>";
   }
-  GEO.Content = { postDate: postDate, calMonth: calMonth, goalStats: goalStats, postTrend: postTrend, topQueries: topQueries, ideas: ideas, preview: preview, ukey: ukey, ymd: ymdOf, STATUS: STATUS, TASKS: TASKS, TPL: TPL, VOICE: VOICE, voiceText: voiceText, fill: fill, scrub: scrub, split: split, plain: plain, check: check, build: build, newPost: newPost, mergeLinks: mergeLinks, TYPES: TYPES, EEAT: EEAT, BLOCK: BLOCK, typeVars: typeVars, FORMAT: FORMAT, CLICHE: CLICHE, antiAI: antiAI, aiIssues: aiIssues, LTYPES: LTYPES, LSTATUS: LSTATUS, ATYPES: ATYPES, anchorType: anchorType, anchorMix: anchorMix, linkStats: linkStats, parseLinks: parseLinks, host: host, newLink: newLink, newSource: newSource, linkCheck: linkCheck, linkNext: linkNext, dueCheck: dueCheck, dueShort: dueShort, tmTree: tmTree };
+  /* 22/12/2026 (docs 22): tích chọn nhiều bài rồi tự phân nhóm ở Topical Map */
+  function tmGroupName(s) { return String(s || "").normalize("NFC").replace(/[<>"'&|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60); }
+  /* chữ gõ → chủ đề có sẵn (trùng tên), nhóm đã có (không phân biệt hoa thường), hoặc nhóm mới "g:Tên" */
+  function tmTarget(txt, opts, groups) {
+    var raw = String(txt || "").normalize("NFC").trim(), low = raw.toLowerCase(); if (!raw) return null;
+    var hit = (opts || []).filter(function (o) { return String(o[1]).normalize("NFC").trim().toLowerCase() === low; })[0]; if (hit) return { topic: hit[0], name: hit[1], kind: "core" };
+    var nm = tmGroupName(raw); if (!nm) return null;
+    var g = (groups || []).filter(function (x) { return x.toLowerCase() === nm.toLowerCase(); })[0];
+    return g ? { topic: "g:" + g, name: g, kind: "group" } : { topic: "g:" + nm, name: nm, kind: "new" };
+  }
+  /* topic "" = trả về máy (giữ ý định nếu bạn đã chọn). Lưu kèm kết quả máy lúc sửa như docs 13.1 */
+  function tmAssign(topics, keys, topic, pt, sig, at) {
+    var n = 0;
+    keys.forEach(function (k) {
+      var po = (pt || {})[k], old = topics[k] || {}; if (!po) return;
+      if (!topic && !old.intent) { if (topics[k]) { delete topics[k]; n++; } return; }
+      var mc = po.machine || po;
+      topics[k] = { topic: topic || undefined, intent: old.intent || undefined, at: at, ver: "tmap-15", wsig: sig, m: { topic: mc.topic || null, intent: mc.intent || null, level: mc.level || null, feat: po.feat || null } }; n++;
+    });
+    return n;
+  }
+  function tmGroups(topics) { var s = {}; Object.keys(topics || {}).forEach(function (k) { var t = (topics[k] || {}).topic; if (/^g:./.test(t || "")) s[t.slice(2)] = 1; }); return Object.keys(s).sort(function (a, b) { return a.localeCompare(b, "vi"); }); }
+  GEO.Content = { postDate: postDate, calMonth: calMonth, goalStats: goalStats, postTrend: postTrend, topQueries: topQueries, ideas: ideas, preview: preview, ukey: ukey, ymd: ymdOf, STATUS: STATUS, TASKS: TASKS, TPL: TPL, VOICE: VOICE, voiceText: voiceText, fill: fill, scrub: scrub, split: split, plain: plain, check: check, build: build, newPost: newPost, mergeLinks: mergeLinks, TYPES: TYPES, EEAT: EEAT, BLOCK: BLOCK, typeVars: typeVars, FORMAT: FORMAT, CLICHE: CLICHE, antiAI: antiAI, aiIssues: aiIssues, LTYPES: LTYPES, LSTATUS: LSTATUS, ATYPES: ATYPES, anchorType: anchorType, anchorMix: anchorMix, linkStats: linkStats, parseLinks: parseLinks, host: host, newLink: newLink, newSource: newSource, linkCheck: linkCheck, linkNext: linkNext, dueCheck: dueCheck, dueShort: dueShort, tmTree: tmTree, tmTarget: tmTarget, tmAssign: tmAssign, tmGroups: tmGroups, tmGroupName: tmGroupName };
 })();

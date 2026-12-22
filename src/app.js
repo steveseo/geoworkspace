@@ -970,7 +970,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261222j");
+        WK = new Worker("src/worker.js?v=20261222l");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -1185,11 +1185,75 @@
   var TM_INT = { info: "Thông tin", compare: "So sánh", buy: "Giao dịch", nav: "Điều hướng" };
   var TM_OPT = [["cat", "Core · Danh mục"], ["prod", "Core · Sản phẩm"], ["svc", "Core · Dịch vụ"], ["pillar", "Pillar (bài tổng quan)"], ["cluster", "Cluster (bài con)"], ["other", "Khác (bỏ qua)"]];
   /* 02/12/2026: dòng gọn — chỉ tên bài (rê chuột xem đường dẫn); chỉ ghi chữ khi còn thiếu liên kết */
-  function tmLi(page, ok, okTxt, noTxt, tag) { return '<li class="tmr ' + (ok ? "ok" : "no") + '"><span class="tmdot"></span>' + (tag === "pillar" ? '<span class="tmtag pillar">Pillar</span>' : tag === "pillarS" ? '<span class="tmtag pillar" title="Máy tự đề xuất, cần bạn duyệt: đánh dấu Pillar trong tab Phân loại trang">Pillar đề xuất</span>' : "") + '<a href="' + esc(page.url) + '" target="_blank" rel="noopener" title="' + esc(page.title + "\n" + page.url) + '">' + esc(tmT(page)) + "</a>" + (ok ? "" : '<span class="tmmiss">' + noTxt + "</span>") + "</li>"; }
+  function tmLi(page, ok, okTxt, noTxt, tag) { return '<li class="tmr ' + (ok ? "ok" : "no") + '">' + tmBox(page) + '<span class="tmdot"></span>' + (tag === "pillar" ? '<span class="tmtag pillar">Pillar</span>' : tag === "pillarS" ? '<span class="tmtag pillar" title="Máy tự đề xuất, cần bạn duyệt: đánh dấu Pillar trong tab Phân loại trang">Pillar đề xuất</span>' : "") + '<a href="' + esc(page.url) + '" target="_blank" rel="noopener" title="' + esc(page.title + "\n" + page.url) + '">' + esc(tmT(page)) + "</a>" + (ok ? "" : '<span class="tmmiss">' + noTxt + "</span>") + "</li>"; }
   function tmMeta() { var m = (REAL && REAL.meta && REAL.meta.tmap) || {}; m.cls = m.cls || {}; m.dec = m.dec || {}; m.topic = m.topic || {}; return m; }
   /* 10/12/2026 (tmap-15, docs 13.1): chỉ gửi chủ đề/ý định thủ công vào thuật toán; bản lưu đầy đủ giữ kết quả máy lúc sửa */
   function tmManual(m) { var o = {}; Object.keys(m.topic).forEach(function (k) { var r = m.topic[k] || {}; if (r.topic || r.intent) o[k] = { topic: r.topic, intent: r.intent }; }); return o; }
   var tmTEdit = "";
+  /* ---------- 22/12/2026 (docs 22): tích chọn nhiều bài, tự phân nhóm ---------- */
+  var TMS = {}, tmGF = "all", tmGQ = "", tmTo = "", tmSoft = false, tmGEd = "";
+  function tmCanPick() { return SV.state.status !== "readonly"; }
+  function tmBox(p) { return tmCanPick() && p.cls === "outer" ? '<input type="checkbox" class="tmck1" data-tmpick="' + esc(p.key) + '"' + (TMS[p.key] ? " checked" : "") + ' aria-label="Chọn bài: ' + esc(tmT(p)) + '">' : ""; }
+  /* chủ đề chọn được = các nhánh Core; trùng tên thì thêm đường dẫn để phân biệt */
+  function tmTopicOpts() {
+    var R0 = TM && TM.res; if (!R0) return []; if (R0._to) return R0._to;
+    var PK = {}, BR = {}, cnt = {}; R0.pages.forEach(function (q) { PK[q.key] = q; var o = (R0.pt || {})[q.key]; if (q.cls === "core" && o && o.topic) BR[o.topic] = 1; });
+    var L = Object.keys(BR).map(function (k) { var n = tmT(PK[k] || { url: k }); cnt[n] = (cnt[n] || 0) + 1; return [k, n]; });
+    L.forEach(function (x) { if (cnt[x[1]] > 1) x[1] += " (" + x[0].replace(/^https?:\/\/[^/]+/, "") + ")"; });
+    L.sort(function (a, b) { return a[1].localeCompare(b[1], "vi"); });
+    Object.defineProperty(R0, "_to", { value: L, enumerable: false }); return L;
+  }
+  function tmTodo() {
+    var R0 = TM.res, T = tmMeta().topic, has = function (p) { return !!(T[p.key] || {}).topic; }, PK = {}; R0.pages.forEach(function (q) { PK[q.key] = q; });
+    var unc = (R0.unclear || []).filter(function (p) { return !has(p); }), orp = R0.orphan.filter(function (p) { return !has(p); }), G = {};
+    Object.keys(T).forEach(function (k) { var t = (T[k] || {}).topic || ""; if (!PK[k] || PK[k].cls !== "outer") return; if (/^g:./.test(t) || t === "none") (G[t] = G[t] || []).push(PK[k]); });
+    return { unc: unc, orp: orp, groups: G, PK: PK };
+  }
+  function tmGFilter(L) { var q = normTxt(tmGQ); return q ? L.filter(function (p) { return normTxt(tmT(p) + " " + p.url).indexOf(q) >= 0; }) : L; }
+  function normTxt(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase().trim(); }
+  function tmShown(D) { return tmGFilter(tmGF === "unc" ? D.unc : tmGF === "orp" ? D.orp : D.unc.concat(D.orp)); }
+  function tmGroupCard() {
+    var D = tmTodo(), PT = TM.res.pt || {}, gk = Object.keys(D.groups).sort(function (a, b) { return (a === "none") - (b === "none") || a.localeCompare(b, "vi"); }), nMine = gk.reduce(function (a, k) { return a + D.groups[k].length; }, 0);
+    if (!D.unc.length && !D.orp.length && !nMine) return "";
+    if (tmGF === "mine" && !nMine) tmGF = "all";
+    var can = tmCanPick(), dis = can ? "" : " disabled";
+    var tabs = [["all", "Cần phân nhóm", D.unc.length + D.orp.length], ["unc", "Khớp nhiều chủ đề", D.unc.length], ["orp", "Chưa khớp chủ đề", D.orp.length], ["mine", "Nhóm của bạn", nMine]];
+    var row = function (p, sug) { var o = PT[p.key] || {}, mc = o.machine || o, s = mc.topic && D.PK[mc.topic];
+      return "<tr>" + (can ? '<td class="tmc1">' + tmBox(p) + "</td>" : "") + '<td><a href="' + esc(p.url) + '" target="_blank" rel="noopener" title="' + esc(p.title + "\n" + p.url) + '">' + esc(tmT(p)) + "</a></td>" + (sug ? "<td>" + (s ? (can ? '<button type="button" class="tmsug" data-tmsug="' + esc(p.key) + '" title="Tích bài này và chọn chủ đề: ' + esc(tmT(s)) + '">' + esc(tmT(s)) + "</button>" : esc(tmT(s))) : '<span class="muted">Không có gợi ý</span>') + "</td>" : "") + "</tr>"; };
+    var tbl = function (L, sug, all, lbl) { return '<table class="tmgt"><thead><tr>' + (can ? '<th class="tmc1"><input type="checkbox" class="tmck1" data-tmpickall="' + esc(all) + '" aria-label="' + esc(lbl) + '" title="' + esc(lbl) + '"></th>' : "") + "<th>Bài viết</th>" + (sug ? "<th>Gần nhất theo máy</th>" : "") + "</tr></thead><tbody>" + L.map(function (p) { return row(p, sug); }).join("") + "</tbody></table>"; };
+    var body;
+    if (tmGF === "mine") {
+      body = gk.map(function (k) { var L = tmGFilter(D.groups[k]), nm = k === "none" ? "Không thuộc chủ đề nào" : k.slice(2); if (!L.length) return "";
+        var P = paged("tmgm|" + k, L, 20);
+        return '<div class="tmgb"><div class="tmgh">' + (tmGEd === k && can ? '<input id="tmg-name" value="' + esc(nm) + '" maxlength="60" aria-label="Tên nhóm"><button class="btn sm pri" type="button" data-tmgren="' + esc(k) + '">Lưu tên</button><button class="btn sm" type="button" data-tmgedit="">Hủy</button>' :
+          "<b>" + esc(nm) + '</b><span class="xs muted">' + D.groups[k].length + " bài" + (k === "none" ? "" : " · chưa có trang Core") + "</span>" + (k !== "none" && can ? '<button class="btn sm ghost" type="button" data-tmgedit="' + esc(k) + '">Đổi tên</button>' : "")) + "</div>" + tbl(P.items, false, k, "Chọn cả " + L.length + " bài trong nhóm") + P.nav + "</div>"; }).join("") || '<p class="muted">Không có bài nào khớp.</p>';
+    } else { var S = tmShown(D), P2 = paged("tmgrp|" + tmGF, S, 20); body = S.length ? tbl(P2.items, true, "*", "Chọn cả " + S.length + " bài đang lọc") + P2.nav : '<p class="muted">' + (tmGQ ? "Không có bài nào khớp." : "Không còn bài nào cần phân nhóm.") + "</p>"; }
+    return '<div class="card mt tmgrp"><h3>Tự phân nhóm bài viết ' + tip("Máy không chọn thay khi một bài khớp ngang nhau với nhiều chủ đề, hoặc không khớp chủ đề nào. Bài trong một chủ đề phía trên cũng tích được để chuyển sang nhóm khác. Lựa chọn của bạn được giữ khi phân tích lại.") + '</h3><p class="xs muted">Tích các bài cùng loại, rồi xếp vào chủ đề có sẵn hoặc nhóm bạn tự đặt tên.</p>' +
+      '<div class="tmgbar"><div class="seg" role="group" aria-label="Lọc bài">' + tabs.map(function (t) { return '<button type="button" data-tmgf="' + t[0] + '" aria-pressed="' + (tmGF === t[0]) + '">' + t[1] + " " + fmtN(t[2]) + "</button>"; }).join("") + '</div><input id="tmg-q" type="search" placeholder="Tìm bài, ví dụ: phun vữa" value="' + esc(tmGQ) + '" aria-label="Tìm bài"></div>' + body + "</div>";
+  }
+  function tmPicked() { return Object.keys(TMS).filter(function (k) { return TMS[k]; }); }
+  function tmPickBar() {
+    var K = tmPicked(), T = tmMeta().topic; if (!K.length || !tmCanPick()) return '<div id="tmpb"></div>';
+    var O = tmTopicOpts(), gs = GEO.Content.tmGroups(T);
+    return '<div id="tmpb" class="tmpb on"><b>Đã chọn ' + fmtN(K.length) + ' bài</b><input id="tmp-to" list="tmp-dl" autocomplete="off" placeholder="Chọn chủ đề hoặc gõ tên nhóm mới" value="' + esc(tmTo) + '" aria-label="Chủ đề hoặc tên nhóm mới"><datalist id="tmp-dl">' + gs.map(function (g) { return '<option value="' + esc(g) + '">Nhóm của bạn</option>'; }).join("") + O.map(function (o) { return '<option value="' + esc(o[1]) + '"></option>'; }).join("") + "</datalist>" +
+      '<button class="btn sm pri" type="button" data-tmput="to">' + tmPutLbl() + '</button><button class="btn sm" type="button" data-tmput="none">Không thuộc chủ đề nào</button>' + (K.some(function (k) { return (T[k] || {}).topic; }) ? '<button class="btn sm" type="button" data-tmput="back">Trả về máy</button>' : "") + '<button class="btn sm ghost" type="button" data-tmput="clear">Bỏ chọn</button></div>';
+  }
+  function tmPutLbl() { var t = GEO.Content.tmTarget(tmTo, tmTopicOpts(), GEO.Content.tmGroups(tmMeta().topic)); return t && t.kind === "new" ? "Tạo nhóm mới" : "Xếp vào nhóm"; }
+  function tmPickSync() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tmpick]"), function (x) { x.checked = !!TMS[x.dataset.tmpick]; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tmpickall]"), function (x) { var L = tmAllOf(x.dataset.tmpickall), n = L.filter(function (p) { return TMS[p.key]; }).length; x.checked = !!L.length && n === L.length; x.indeterminate = n > 0 && n < L.length; });
+    var b = $("tmpb"); if (b) b.outerHTML = tmPickBar();
+  }
+  function tmAllOf(k) { var D = tmTodo(); return k === "*" ? tmShown(D) : tmGFilter(D.groups[k] || []); }
+  function tmRegroup(m, msg) { TMS = {}; tmTo = ""; tmGEd = ""; tmSoft = true; tmSave(m).then(function () { tmRun(true); toast(msg); rerender(); }); }
+  function tmPut(how) {
+    var K = tmPicked(), m = tmMeta(), to = how === "to" ? GEO.Content.tmTarget(tmTo, tmTopicOpts(), GEO.Content.tmGroups(m.topic)) : null;
+    if (how === "clear") { TMS = {}; tmTo = ""; tmPickSync(); return; }
+    if (!K.length || !tmCanPick()) return;
+    if (how === "to" && !to) { toast("Chọn chủ đề hoặc gõ tên nhóm"); if ($("tmp-to")) $("tmp-to").focus(); return; }
+    var n = GEO.Content.tmAssign(m.topic, K, how === "to" ? to.topic : how === "none" ? "none" : "", TM.res.pt, GEO.Algo.tmWsig(m.weights), new Date().toISOString());
+    tmRegroup(m, how === "to" ? "Đã xếp " + n + " bài vào “" + to.name + "”" : how === "none" ? "Đã đánh dấu " + n + " bài không thuộc chủ đề nào" : "Đã trả " + n + " bài về kết quả máy");
+  }
   /* 10/12/2026 (docs 14): từ đồng nghĩa theo ngành — bạn nhập, hoặc AI đề xuất qua prompt sao chép và bạn duyệt */
   var tmSynOpen = false, tmSynRev = null;
   function tmSynGroups(m) { return (m.syn || []).map(function (g) { return g.w; }); }
@@ -1216,7 +1280,7 @@
   function tmRun(force) {
     if (isSample || tmBusy) return;
     var st = GEO.Crawler.state() || {}, m = tmMeta(), g = canMeta().gsc || webmGscLike();
-    var stamp = "tmap-24|" + (st.finishedAt || st.startedAt || "") + "|" + hstr(JSON.stringify(m.cls)) + "|" + hstr(JSON.stringify(tmSynGroups(m))) + "|" + hstr(JSON.stringify(tmManual(m))) + "|" + GEO.Algo.tmWsig(m.weights) + "|" + JSON.stringify(m.rules || []) + "|" + (g ? g.at : "") + "|" + REAL.prompts.length;
+    var stamp = "tmap-26|" + (st.finishedAt || st.startedAt || "") + "|" + hstr(JSON.stringify(m.cls)) + "|" + hstr(JSON.stringify(tmSynGroups(m))) + "|" + hstr(JSON.stringify(tmManual(m))) + "|" + GEO.Algo.tmWsig(m.weights) + "|" + JSON.stringify(m.rules || []) + "|" + (g ? g.at : "") + "|" + REAL.prompts.length;
     if (TM && TM.stamp === stamp && !force) return;
     var hit = force ? null : calcHit("tm", stamp); if (hit) { TM = hit; return; }
     tmBusy = true;
@@ -2785,7 +2849,8 @@
     var ro = SV.state.status === "readonly", dis = ro ? " disabled" : "", m = tmMeta();
     var intro = head("Topical Map", "<b>Core</b>: trang kiếm tiền (danh mục, sản phẩm, dịch vụ). <b>Pillar</b>: bài tổng quan của một chủ đề. <b>Cluster</b>: bài con đi sâu một ý. " + tip("Cluster dẫn link về Pillar, Pillar dẫn link về Core, Core dẫn link lại Pillar. Pillar tự chọn trong cụm từ 3 bài: bài từ 1.000 chữ (đếm theo âm tiết), từ 3 tiêu đề H2, có link (chiều nào cũng được) với ít nhất min(3, số bài còn lại) bài cùng cụm; nhiều bài đạt thì ưu tiên bài giống trang Core nhất, rồi link vào/ra, số chữ chỉ cộng tối đa 3 điểm. Pillar dưới 1.500 chữ HOẶC dẫn link tới dưới 5 bài cùng cụm được gợi ý “cần mở rộng”. Phân loại trang và cụm tính từ dữ liệu quét; phần Khoảng trống dùng thêm truy vấn Search Console hoặc prompt (vẫn bằng thuật toán, không dùng AI). Theo mô hình Topical Map của Koray Tuğberk Gübür: khuyến nghị, không phải tài liệu chính thức của Google."),
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="tablist">' + [["map", "Bản đồ"], ["check", "Kiểm tra"], ["gaps", "Khoảng trống"], ["pages", "Phân loại trang"]].map(function (t) { return '<button type="button" data-tmtab="' + t[0] + '" aria-pressed="' + (tmTab === t[0]) + '">' + t[1] + "</button>"; }).join("") + '</div><button class="btn" type="button" data-tmrun>Phân tích lại</button>' + (Object.keys(m.cls).length ? '<button class="btn danger" type="button" data-tmwipe="cls"' + dis + ">Đặt lại phân loại</button>" : "") + (Object.keys(m.dec).length ? '<button class="btn danger" type="button" data-tmwipe="dec"' + dis + ">Xóa đánh dấu</button>" : "") + "</div>");
-    if (!TM || tmBusy) return intro + '<div class="card"><p class="muted">Đang phân tích…</p></div>';
+    if (!tmBusy) tmSoft = false;
+    if (!TM || tmBusy && !(tmSoft && TM.res)) return intro + '<div class="card"><p class="muted">Đang phân tích…</p></div>';
     if (TM.error) return intro + '<div class="card"><p class="ferr" style="display:block">Lỗi: ' + esc(TM.error) + "</p></div>";
     if (!TM.crawled) return intro + '<div class="card"><p>Chưa có dữ liệu quét. Vào <a href="#audit">GEO Audit</a> › Kiểm tra tự động › Quét toàn site.</p></div>';
     var R0 = TM.res, cl = R0.clusters, miss = cl.reduce(function (a, c) { return a + c.missing; }, 0);
@@ -2822,18 +2887,16 @@
       }
       var cnt = function (f) { return cl.filter(FL[f]).length; };
       var NP = paged("tmnav|" + tmFilter, shown, 25);
-      function plain(list, key) { var P = paged(key, list, 30); return '<ul class="tmlist">' + P.items.map(function (o) { return '<li class="tmr"><span class="tmdot" style="background:var(--muted)"></span><a href="' + esc(o.url) + '" target="_blank" rel="noopener" title="' + esc(o.url) + '">' + esc(tmT(o)) + "</a></li>"; }).join("") + "</ul>" + P.nav; }
       body = (!cl.length ? '<div class="card mt"><p>Chưa nhận ra trang Core nào. Vào tab <b>Phân loại trang</b> để đánh dấu trang danh mục, sản phẩm, dịch vụ.</p></div>' :
         '<div class="tm2 mt"><div class="card tmside"><div class="tmfl" role="group" aria-label="Lọc">' + [["all", "Tất cả"], ["link", "Thiếu link"], ["pillar", "Cần Pillar"], ["ok", "Ổn"]].map(function (f) { return '<button type="button" data-tmf="' + f[0] + '" aria-pressed="' + (tmFilter === f[0]) + '"><span>' + f[1] + "</span><b>" + cnt(f[0]) + "</b></button>"; }).join("") + "</div>" +
         (shown.length ? '<div class="tmnav">' + NP.items.map(function (c) { var s = stOf(c), np = (c.pillars || []).length, nb = c.outer.length - np;
           return '<button type="button" data-tmsel="' + esc(c.core.key) + '" aria-current="' + (c === selC) + '" title="' + esc(c.core.title) + '"><span class="tmname"><b>' + esc(tmT(c.core)) + "</b><small>" + esc(TM_LBL[c.kind || "core"].replace("Core · ", "")) + (np ? " · có Pillar" : "") + " · " + nb + " bài</small></span><span class=\"tmst " + s[0] + '">' + s[1] + "</span></button>"; }).join("") + "</div>" + NP.nav : '<p class="muted xs" style="padding:10px">Không có chủ đề nào.</p>') +
         '</div><div class="card tmdetail">' + (selC ? detail(selC) : '<p class="muted">Chọn một chủ đề bên trái.</p>') + "</div></div>") +
-        (R0.orphan.length ? '<details class="card mt" data-key="tm-orphan"><summary><b>' + R0.orphan.length + " bài chưa gắn được với trang Core nào</b> <span class=\"xs muted\">(chủ đề lệch khỏi trang kiếm tiền, hoặc thiếu trang Core tương ứng)</span></summary>" + plain(R0.orphan, "tmorph") + "</details>" : "") +
-        /* 02/12/2026: bài khớp ngang nhau với nhiều trang Core — không chọn đại; bạn tự quyết bài thuộc cụm nào */
-        ((R0.unclear || []).length ? '<details class="card mt" data-key="tm-unclear"><summary><b>' + R0.unclear.length + " bài chưa rõ thuộc chủ đề nào</b> <span class=\"xs muted\">(khớp ngang nhau với nhiều trang Core: nên liên kết về trang danh mục chung)</span></summary>" + plain(R0.unclear, "tmunc") + "</details>" : "") +
+        /* 22/12/2026 (docs 22): bài chưa rõ / chưa gắn được → bạn tích chọn và tự phân nhóm */
+        (tmSoft ? '<p class="xs muted mt" role="status">Đã lưu, đang xếp lại bản đồ…</p>' : "") + tmGroupCard() +
         /* 19/12/2026 (v1.1, docs 15.5, 15.2): độ gom cụm dạng khoảng; danh sách tiêu đề khung đã bỏ để bạn kiểm tra */
         (C0.outer ? '<p class="xs muted mt">Độ gom cụm: <b>' + C0.assignLo + "–" + C0.assignHi + "%</b> bài viết đã gắn vào chủ đề (số cao tính cả " + (R0.unclear || []).length + " bài chưa rõ).</p>" : "") +
-        ((R0.tplHeads || []).length ? '<details class="card mt" data-key="tm-tpl"><summary><b>' + R0.tplHeads.length + " tiêu đề khung giao diện đã bỏ qua</b> <span class=\"xs muted\">(lặp ở thanh bên, chân trang trên nhiều trang: không tính là nội dung bài)</span></summary><ul class=\"tmlist\">" + R0.tplHeads.map(function (h) { return '<li class="tmr"><span class="tmdot" style="background:var(--muted)"></span>' + esc(h.t || h.key) + ' <span class="xs muted">· ' + h.n + " trang</span></li>"; }).join("") + "</ul></details>" : "");
+        ((R0.tplHeads || []).length ? '<details class="card mt" data-key="tm-tpl"><summary><b>' + R0.tplHeads.length + " tiêu đề khung giao diện đã bỏ qua</b> <span class=\"xs muted\">(lặp ở thanh bên, chân trang trên nhiều trang: không tính là nội dung bài)</span></summary><ul class=\"tmlist\">" + R0.tplHeads.map(function (h) { return '<li class="tmr"><span class="tmdot" style="background:var(--muted)"></span>' + esc(h.t || h.key) + ' <span class="xs muted">· ' + h.n + " trang</span></li>"; }).join("") + "</ul></details>" : "") + tmPickBar();
     } else if (tmTab === "check") {
       /* 10/12/2026 (tmap-13): kiểm tra cấp website (docs 11.5) */
       var CK = R0.check || { wrong: [], isolated: [], thin: [], dup: [] }, PK = {}; R0.pages.forEach(function (q) { PK[q.key] = q; });
@@ -2872,7 +2935,7 @@
         var o = PT[p.key]; if (!o || p.cls === "other" || p.cls === "home") return '<span class="muted">—</span>';
         var mc = o.machine || o, rec = m.topic[p.key] || {};
         if (p.cls === "outer" && tmTEdit === p.key) {
-          return '<div class="tmed"><label class="xs muted">Chủ đề</label><select data-tmt-topic aria-label="Chủ đề">' + opt([["", "Giữ của máy"], ["none", "Không thuộc chủ đề nào"]].concat(BRL), rec.topic || "") + '</select>' +
+          return '<div class="tmed"><label class="xs muted">Chủ đề</label><select data-tmt-topic aria-label="Chủ đề">' + opt([["", "Giữ của máy"], ["none", "Không thuộc chủ đề nào"]].concat(GEO.Content.tmGroups(m.topic).map(function (g) { return ["g:" + g, "Nhóm: " + g]; }), BRL), rec.topic || "") + '</select>' +
             '<label class="xs muted">Ý định</label><select data-tmt-intent aria-label="Ý định">' + opt([["", "Giữ của máy"]].concat(Object.keys(TM_INT).map(function (k) { return [k, TM_INT[k]]; })), rec.intent || "") + "</select>" +
             '<div class="tmedb"><button class="btn sm pri" type="button" data-tmtsave="' + esc(p.key) + '"' + dis + '>Lưu</button><button class="btn sm" type="button" data-tmtcancel>Hủy</button></div></div>';
         }
@@ -2880,7 +2943,7 @@
         var mine = o.manualTopic || o.manualIntent;
         var mTxt = mine ? '<div class="xs tmmine">Bạn đã chọn' + (o.manualTopic && mc.topic !== o.topic ? " · máy: " + esc(mc.topic ? tmT(PKn[mc.topic] || { url: mc.topic }) : "chưa rõ") : "") + (o.manualIntent && mc.intent !== o.intent ? " · máy: " + esc(TM_INT[mc.intent] || "") : "") + "</div>" : "";
         var btn = p.cls !== "outer" ? "" : '<div class="tmedb">' + (!mine ? '<button class="btn sm ghost" type="button" data-tmtok="' + esc(p.key) + '"' + dis + ' title="Lưu kết quả máy làm kết luận đúng">Đúng</button>' : "") + '<button class="btn sm ghost" type="button" data-tmtedit="' + esc(p.key) + '"' + dis + ">Sửa</button>" + (mine ? '<button class="btn sm ghost" type="button" data-tmtreset="' + esc(p.key) + '"' + dis + ">Về máy</button>" : "") + "</div>";
-        return (tq ? '<div class="tmtp">' + esc(tmT(tq)) + "</div>" : '<div class="muted">' + (o.manualTopic ? "Không thuộc chủ đề nào" : "Chưa rõ chủ đề") + "</div>") + (o.sec && o.sec.length ? '<div class="xs muted">Phụ: ' + o.sec.map(function (k) { return esc(tmT(PKn[k] || { url: k })); }).join(", ") + "</div>" : "") + '<div class="xs muted">' + esc(it) + "</div>" + mTxt + btn;
+        return (tq ? '<div class="tmtp">' + esc(tmT(tq)) + "</div>" : '<div class="muted">' + (o.group ? "Nhóm: " + esc(o.group) : o.manualTopic ? "Không thuộc chủ đề nào" : "Chưa rõ chủ đề") + "</div>") + (o.sec && o.sec.length ? '<div class="xs muted">Phụ: ' + o.sec.map(function (k) { return esc(tmT(PKn[k] || { url: k })); }).join(", ") + "</div>" : "") + '<div class="xs muted">' + esc(it) + "</div>" + mTxt + btn;
       }
       /* độ chính xác + gợi ý trọng số (docs 13.3–13.4) */
       var TA = GEO.Algo.tmAccuracy(m.topic), TS = GEO.Algo.tmSuggestW(m.topic), WN = { sem: "Nội dung", head: "Tiêu đề", ent: "Model / từ đặc trưng", intent: "Ý định", link: "Link" };
@@ -3080,7 +3143,7 @@
   function canSave(m) { return R.setMeta("cannibal", m).then(function () { REAL.meta.cannibal = m; }); }
   function canRun(force) {
     if (isSample || canBusy) return;
-    var st = GEO.Crawler.state() || {}, stamp = "can-8|" + (st.finishedAt || st.startedAt || "") + "|" + ((canMeta().gsc || {}).at || "") + "|" + hstr(JSON.stringify(tmSynGroups(tmMeta())));
+    var st = GEO.Crawler.state() || {}, stamp = "can-9|" + (st.finishedAt || st.startedAt || "") + "|" + ((canMeta().gsc || {}).at || "") + "|" + hstr(JSON.stringify(tmSynGroups(tmMeta())));
     if (CAN && CAN.stamp === stamp && !force) return;
     var hit = force ? null : calcHit("can", stamp); if (hit) { CAN = hit; return; }
     canBusy = true;
@@ -7752,7 +7815,7 @@
     /* Chặn link nguy hiểm (javascript:, data:…) lấy từ trang crawl hoặc file nhập; href="#" không đổi trang */
     document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[href]"); if (!a) return; var h = a.getAttribute("href").trim(); if (h === "#") { e.preventDefault(); return; } if (h.charAt(0) !== "#" && !/^(https?:|mailto:|tel:|blob:)/i.test(h) && /^[a-z][a-z0-9+.-]*:/i.test(h.replace(/[\s\x00-\x1f]/g, ""))) { e.preventDefault(); e.stopPropagation(); toast("Đã chặn một liên kết không an toàn."); } }, true);
     document.addEventListener("click", function (e) {
-      var t = e.target.closest("[data-insopen],[data-insdot],[data-wzauto],[data-wzautodo],[data-wzautox],[data-augrp],[data-ovd],[data-hxopen],[data-hxf],[data-hxcrit],[data-rcpages],[data-rcall],[data-kwtrend],[data-kwtf],[data-kwtopen],[data-kwthide],[data-kwtshowhid],[data-kwtissue],[data-enttab],[data-ovcrawl],[data-extcheck],[data-extnames],[data-extok],[data-extno],[data-extwd],[data-extclear],[data-entsync],[data-entsyncdo],[data-crwopt],[data-reeval],[data-awopen],[data-awdo],[data-wzdiscard],[data-swopen],[data-swdo],[data-evmore],[data-exre],[data-pgflt],[data-pgclear],[data-pgmore],[data-hlv],[data-pgi],[data-pgu],[data-lktab],[data-lkmore],[data-methf],[data-recissue],[data-guide],[data-rbpaste],[data-rbcheck],[data-rbfill],[data-rbapply],[data-crwchgok],[data-entdelsel],[data-pfind],[data-pfguide],[data-pfsave],[data-pfissue],[data-pfna],[data-pfcopy],[data-wzopen],[data-wzstep],[data-wznext],[data-wzsave],[data-wzdesc],[data-wzaddbranch],[data-wzadditem],[data-wzaddperson],[data-wzdel],[data-wzpaste],[data-wzmenu],[data-acsel],[data-jsyes],[data-jsno],[data-crwpages],[data-crwsupp],[data-crwxls],[data-exportfull],[data-canrun],[data-crwwipe],[data-canwipe],[data-tmwipe],[data-pgdelsel],[data-delscreen],[data-tmtab],[data-tmf],[data-tmsel],[data-pgo],[data-tmpf],[data-tmrun],[data-kwsave],[data-kwsug],[data-kwcsv],[data-kwissue],[data-kwfind],[data-kwclear],[data-kwi],[data-kwa],[data-kwv],[data-kwtab],[data-ksf],[data-kstrack],[data-kmok],[data-kmno],[data-kmset],[data-kmsave],[data-kmcancel],[data-kwdot],[data-kwopen],[data-avclear],[data-tmissue],[data-rvadd],[data-rvscan],[data-rvstop],[data-rvdel],[data-rvissue],[data-rvprompt],[data-rvno],[data-rvtab],[data-tmgap],[data-tmgapno],[data-tmtedit],[data-tmtcancel],[data-tmsynprompt],[data-tmsynread],[data-tmsynclear],[data-tmsynsave],[data-tmsynadd],[data-tmsyndel],[data-tmtsave],[data-tmtok],[data-tmtreset],[data-tmwapply],[data-tmwreset],[data-tmruleadd],[data-tmruledel],[data-canf],[data-canopen],[data-canissue],[data-canignore],[data-canreset],[data-cangsc],[data-cangscdel],[data-webmadd],[data-gscopen],[data-gscon],[data-gscpull],[data-gscoff],[data-gaopen],[data-gaon],[data-webmsync],[data-webmgran],[data-ovsrc],[data-gapull],[data-gaoff],[data-webmdel],[data-webmmore],[data-rpcopy],[data-webmtab],[data-yoym],[data-swf],[data-swmore],[data-dxbc],[data-dxbs],[data-dxbr],[data-dxbadd],[data-dxtu],[data-rptab],[data-gadel],[data-webmpg],[data-webmdays],[data-cpadd],[data-cpex],[data-cpundo],[data-cprm],[data-gsadd],[data-gscclear],[data-logclear],[data-suppsave],[data-crwrun],[data-crwregrade],[data-crwresume],[data-crwre],[data-addcand],[data-showrules],[data-auditdiff],[data-extping],[data-accrux],[data-tpreset],[data-teffect],[data-tclear],[data-tfill],[data-tbgpick],[data-tbgdel],[data-treset],[data-crstart],[data-crpause],[data-crresume],[data-cragg],[data-actool],[data-lhread],[data-aibuild],[data-aicopy],[data-lhissue],[data-aiparse],[data-aicrit],[data-export],[data-autocheck],[data-acrun],[data-acapply],[data-onb],[data-go],[data-goent],[data-revalidate],[data-openreport],[data-closereport],[data-repxls],[data-repsign],[data-signpick],[data-signdel],[data-print],[data-newissue],[data-delissue],[data-addissue],[data-misissue],[data-openissue],[data-gocrit],[data-gorun],[data-iclear],[data-newrun],[data-gemopen],[data-ptpl],[data-ptopclr],[data-pgf],[data-pgnew],[data-pgedit],[data-pgdel],[data-pgrun],[data-pgadd],[data-pgrm],[data-pgclr],[data-ptre],[data-ptadd],[data-gemsave],[data-gemdel],[data-gemtest],[data-gemrun],[data-gemstop],[data-run],[data-goprompts],[data-goduepg],[data-apopen],[data-aprun],[data-apsave],[data-apreview],[data-apok],[data-analyze],[data-addcite],[data-addment],[data-addmis],[data-delmis],[data-saverun],[data-delrun],[data-delprompt],[data-delcomp],[data-rclear],[data-newent],[data-delent],[data-delrel],[data-deldom],[data-delattr],[data-startaudit],[data-reaudit],[data-evform],[data-evcancel],[data-delev],[data-backup],[data-restore],[data-prebackup],[data-doreplace],[data-snooze],[data-newproj],[data-delproj],[data-delgo],[data-retry],[data-editproj],[data-close],[data-group],[data-gocrawl],[data-crit],[data-ent],[data-issue],[data-afilter],[data-aclear],[data-eclear],[data-aitab],[data-aiplat],[data-aigran],[data-aimet],[data-pview]");
+      var t = e.target.closest("[data-insopen],[data-insdot],[data-wzauto],[data-wzautodo],[data-wzautox],[data-augrp],[data-ovd],[data-hxopen],[data-hxf],[data-hxcrit],[data-rcpages],[data-rcall],[data-kwtrend],[data-kwtf],[data-kwtopen],[data-kwthide],[data-kwtshowhid],[data-kwtissue],[data-enttab],[data-ovcrawl],[data-extcheck],[data-extnames],[data-extok],[data-extno],[data-extwd],[data-extclear],[data-entsync],[data-entsyncdo],[data-crwopt],[data-reeval],[data-awopen],[data-awdo],[data-wzdiscard],[data-swopen],[data-swdo],[data-evmore],[data-exre],[data-pgflt],[data-pgclear],[data-pgmore],[data-hlv],[data-pgi],[data-pgu],[data-lktab],[data-lkmore],[data-methf],[data-recissue],[data-guide],[data-rbpaste],[data-rbcheck],[data-rbfill],[data-rbapply],[data-crwchgok],[data-entdelsel],[data-pfind],[data-pfguide],[data-pfsave],[data-pfissue],[data-pfna],[data-pfcopy],[data-wzopen],[data-wzstep],[data-wznext],[data-wzsave],[data-wzdesc],[data-wzaddbranch],[data-wzadditem],[data-wzaddperson],[data-wzdel],[data-wzpaste],[data-wzmenu],[data-acsel],[data-jsyes],[data-jsno],[data-crwpages],[data-crwsupp],[data-crwxls],[data-exportfull],[data-canrun],[data-crwwipe],[data-canwipe],[data-tmwipe],[data-pgdelsel],[data-delscreen],[data-tmtab],[data-tmf],[data-tmsel],[data-pgo],[data-tmpf],[data-tmrun],[data-kwsave],[data-kwsug],[data-kwcsv],[data-kwissue],[data-kwfind],[data-kwclear],[data-kwi],[data-kwa],[data-kwv],[data-kwtab],[data-ksf],[data-kstrack],[data-kmok],[data-kmno],[data-kmset],[data-kmsave],[data-kmcancel],[data-kwdot],[data-kwopen],[data-avclear],[data-tmissue],[data-rvadd],[data-rvscan],[data-rvstop],[data-rvdel],[data-rvissue],[data-rvprompt],[data-rvno],[data-rvtab],[data-tmgap],[data-tmgapno],[data-tmgf],[data-tmsug],[data-tmput],[data-tmgedit],[data-tmgren],[data-tmtedit],[data-tmtcancel],[data-tmsynprompt],[data-tmsynread],[data-tmsynclear],[data-tmsynsave],[data-tmsynadd],[data-tmsyndel],[data-tmtsave],[data-tmtok],[data-tmtreset],[data-tmwapply],[data-tmwreset],[data-tmruleadd],[data-tmruledel],[data-canf],[data-canopen],[data-canissue],[data-canignore],[data-canreset],[data-cangsc],[data-cangscdel],[data-webmadd],[data-gscopen],[data-gscon],[data-gscpull],[data-gscoff],[data-gaopen],[data-gaon],[data-webmsync],[data-webmgran],[data-ovsrc],[data-gapull],[data-gaoff],[data-webmdel],[data-webmmore],[data-rpcopy],[data-webmtab],[data-yoym],[data-swf],[data-swmore],[data-dxbc],[data-dxbs],[data-dxbr],[data-dxbadd],[data-dxtu],[data-rptab],[data-gadel],[data-webmpg],[data-webmdays],[data-cpadd],[data-cpex],[data-cpundo],[data-cprm],[data-gsadd],[data-gscclear],[data-logclear],[data-suppsave],[data-crwrun],[data-crwregrade],[data-crwresume],[data-crwre],[data-addcand],[data-showrules],[data-auditdiff],[data-extping],[data-accrux],[data-tpreset],[data-teffect],[data-tclear],[data-tfill],[data-tbgpick],[data-tbgdel],[data-treset],[data-crstart],[data-crpause],[data-crresume],[data-cragg],[data-actool],[data-lhread],[data-aibuild],[data-aicopy],[data-lhissue],[data-aiparse],[data-aicrit],[data-export],[data-autocheck],[data-acrun],[data-acapply],[data-onb],[data-go],[data-goent],[data-revalidate],[data-openreport],[data-closereport],[data-repxls],[data-repsign],[data-signpick],[data-signdel],[data-print],[data-newissue],[data-delissue],[data-addissue],[data-misissue],[data-openissue],[data-gocrit],[data-gorun],[data-iclear],[data-newrun],[data-gemopen],[data-ptpl],[data-ptopclr],[data-pgf],[data-pgnew],[data-pgedit],[data-pgdel],[data-pgrun],[data-pgadd],[data-pgrm],[data-pgclr],[data-ptre],[data-ptadd],[data-gemsave],[data-gemdel],[data-gemtest],[data-gemrun],[data-gemstop],[data-run],[data-goprompts],[data-goduepg],[data-apopen],[data-aprun],[data-apsave],[data-apreview],[data-apok],[data-analyze],[data-addcite],[data-addment],[data-addmis],[data-delmis],[data-saverun],[data-delrun],[data-delprompt],[data-delcomp],[data-rclear],[data-newent],[data-delent],[data-delrel],[data-deldom],[data-delattr],[data-startaudit],[data-reaudit],[data-evform],[data-evcancel],[data-delev],[data-backup],[data-restore],[data-prebackup],[data-doreplace],[data-snooze],[data-newproj],[data-delproj],[data-delgo],[data-retry],[data-editproj],[data-close],[data-group],[data-gocrawl],[data-crit],[data-ent],[data-issue],[data-afilter],[data-aclear],[data-eclear],[data-aitab],[data-aiplat],[data-aigran],[data-aimet],[data-pview]");
       if (!t) { if ($("app").classList.contains("mopen") && !e.target.closest(".side,#menu")) $("app").classList.remove("mopen"); return; }
       var d = t.dataset;
       if (t.disabled) return;
@@ -7913,6 +7976,15 @@
       else if (t.hasAttribute("data-tmsynsave") && tmSynRev) { var m7 = tmMeta(), add7 = tmSynRev.ok.filter(function (g) { return g.pick && !g.dup; }); if (!add7.length) { toast("Chưa tích nhóm nào"); return; } m7.syn = (m7.syn || []).concat(add7.map(function (g) { return { w: g.words, src: "ai", why: g.reason, at: new Date().toISOString() }; })); tmSynRev = null; tmSynOpen = true; tmSynSave(m7, "Đã lưu " + add7.length + " nhóm, đang phân tích lại"); }
       else if (t.hasAttribute("data-tmsynadd")) { var m8 = tmMeta(), lines = (($("tmsyn-in") || {}).value || "").split(/\n/).map(function (l) { return l.split(/[,;=]/).map(function (w) { return w.trim().toLowerCase(); }).filter(Boolean); }).filter(function (g) { return g.length >= 2; }); tmSynOpen = true; if (!lines.length) { toast("Mỗi dòng cần ít nhất 2 từ, cách nhau dấu phẩy"); return; } m8.syn = (m8.syn || []).concat(lines.map(function (g) { return { w: g, src: "user", at: new Date().toISOString() }; })); tmSynSave(m8, "Đã thêm " + lines.length + " nhóm, đang phân tích lại"); }
       else if (t.dataset.tmsyndel != null && t.dataset.tmsyndel !== "") { var m9 = tmMeta(); m9.syn = (m9.syn || []).filter(function (_, i) { return i !== +t.dataset.tmsyndel; }); tmSynOpen = true; tmSynSave(m9, "Đã xóa nhóm, đang phân tích lại"); }
+      else if (t.dataset.tmgf) { tmGF = t.dataset.tmgf; rerender(); }
+      else if (t.dataset.tmsug) { var sp = (TM.res.pt || {})[t.dataset.tmsug] || {}, sk = (sp.machine || sp).topic, so = tmTopicOpts().filter(function (o) { return o[0] === sk; })[0]; TMS[t.dataset.tmsug] = true; if (so) tmTo = so[1]; tmPickSync(); }
+      else if (t.dataset.tmput) tmPut(t.dataset.tmput);
+      else if (t.dataset.tmgedit != null) { tmGEd = t.dataset.tmgedit; rerender(); if ($("tmg-name")) $("tmg-name").focus(); }
+      else if (t.dataset.tmgren) {
+        var gn = GEO.Content.tmTarget(($("tmg-name") || {}).value, [], GEO.Content.tmGroups(tmMeta().topic).filter(function (g) { return "g:" + g !== t.dataset.tmgren; })), gm = tmMeta(); if (!gn) { toast("Nhập tên nhóm"); return; }
+        Object.keys(gm.topic).forEach(function (k) { if (gm.topic[k] && gm.topic[k].topic === t.dataset.tmgren) gm.topic[k].topic = gn.topic; });
+        tmRegroup(gm, gn.kind === "group" ? "Đã gộp vào nhóm “" + gn.name + "”" : "Đã lưu tên nhóm");
+      }
       else if (t.dataset.tmtedit) { tmTEdit = t.dataset.tmtedit; rerender(); }
       else if (t.hasAttribute("data-tmtcancel")) { tmTEdit = ""; rerender(); }
       else if (t.dataset.tmtsave || t.dataset.tmtok || t.dataset.tmtreset) {
@@ -8129,6 +8201,8 @@
       if (id === "pg-all") { pgFiltered().forEach(function (p) { PGSEL[p.id] = el.checked; }); rerender(); return; }
       if (el.dataset && el.dataset.ptpick && PTV) { PTV.items[+el.dataset.ptpick].pick = el.checked; var nb = document.querySelector("[data-ptadd]"), nn = PTV.items.filter(function (x) { return x.pick && !x.dup; }).length; if (nb) { nb.textContent = "Thêm " + nn + " prompt"; nb.disabled = !nn; } return; }
       if (el.dataset && el.dataset.pttext && PTV) { PTV.items[+el.dataset.pttext].text = el.value; return; }
+      if (el.dataset && el.dataset.tmpick) { if (el.checked) TMS[el.dataset.tmpick] = true; else delete TMS[el.dataset.tmpick]; tmPickSync(); return; }
+      if (el.dataset && el.dataset.tmpickall) { tmAllOf(el.dataset.tmpickall).forEach(function (p) { if (el.checked) TMS[p.key] = true; else delete TMS[p.key]; }); tmPickSync(); return; }
       if (el.dataset && el.dataset.tmsynpick != null && tmSynRev) { var gp7 = tmSynRev.ok[+el.dataset.tmsynpick]; if (gp7) gp7.pick = el.checked; return; }
       if (el.dataset && el.dataset.tmcls) { var tm2 = tmMeta(); tm2.cls[el.dataset.tmcls] = el.value; tmSave(tm2).then(function () { TM = null; tmRun(true); toast("Đã đổi phân loại"); }); return; }
       if (el.dataset && el.dataset.canact) { var cm3 = canMeta(), c3 = canCl(el.dataset.canact); if (c3) c3.pairs.forEach(function (k3) { cm3.dec[k3] = Object.assign({ st: "todo" }, cm3.dec[k3], { act: el.value }); }); canSave(cm3).then(function () { rerender(); }); return; }
@@ -8209,6 +8283,8 @@
       if (e.target.closest && e.target.closest("#evform")) evDraftSoon();
       /* 12/12/2026: trình quản lý mật khẩu tự điền địa chỉ máy quét (ô "tên đăng nhập" đứng trước ô khóa) vào ô tìm kiếm → bỏ qua và xóa */
       if (e.target.closest && e.target.closest(".search") && (function (v) { var m = (REAL && REAL.meta) || {}; try { if (e.target.matches(":-webkit-autofill")) return true; } catch (x) { } return /^https?:\/\/\S+$/i.test(v) && (v === m.scanner_url || /workers\.dev/i.test(v)); })(e.target.value)) { e.target.value = ""; return; }
+      if (e.target.id === "tmg-q") { tmGQ = e.target.value; clearTimeout(window.__tmgq); window.__tmgq = setTimeout(function () { rerender("tmg-q"); tmPickSync(); }, 200); return; }
+      if (e.target.id === "tmp-to") { tmTo = e.target.value; var tb = document.querySelector('[data-tmput="to"]'); if (tb) tb.textContent = tmPutLbl(); return; }
       if (e.target.id === "hx-q") { HX.q = e.target.value; webmMore.hx = 0; var hp = e.target.selectionStart; openHistory(); var hq = $("hx-q"); if (hq) { hq.focus(); hq.setSelectionRange(hp, hp); } return; }
       if (e.target.id === "kwt-q") { kwtQ = e.target.value; webmMore.kwt = 0; clearTimeout(window.__kwSrchT); window.__kwSrchT = setTimeout(function () { rerender("kwt-q"); }, 200); }
       if (e.target.id === "wmq-queries") { wmQ.queries = e.target.value; webmMore.queries = 0; rerender("wmq-queries"); }

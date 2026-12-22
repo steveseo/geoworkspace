@@ -284,7 +284,11 @@ window.GEO = window.GEO || {};
   var MODEL_RE = /^(?=.*[a-z])(?=.*\d)[a-z0-9]{3,}$/;
   /* số + đơn vị (640kg, 5hp, 220v, 2m3…) là thông số, không phải mã model */
   /* 21/12/2026 (docs 18.1): cỡ đường kính (d16, phi25, 3ly) không phải mã model */
-  var SIZE_RE = /^(d\d{1,2}|phi\d+|\d+(ly|li))$/;
+  var SIZE_RE = /^(phi\d+|\d+(ly|li))$/;
+  /* 22/12/2026 (docs 21.1): d16, d25 chỉ là cỡ đường kính khi tiêu đề nói về sắt thép, khoan, uốn; ngành khác (Nikon D90) vẫn là mã model */
+  var DIA_RE = /^d\d{1,2}$/, DIA_CTX = /(^|[^a-zà-ỹđ])(sắt|thép|uốn|khoan|phi|bu lông|đường kính)(?![a-zà-ỹđ])/i, DIA_CTX0 = /\b(sat|thep|uon|khoan|bu long|duong kinh)\b/i;
+  /* 22/12/2026 (docs 21.3): thông số dùng chung nhiều sản phẩm (chống nắng, dung lượng, kích thước, số món) — chỉ áp cho Topical Map; Cannibalization vẫn cần chúng để tách biến thể */
+  var SPEC_RE = /^(spf\d+|\d+(gb|tb|mb|mah|gr|ct|pcs|in\d+)|\d+m\d+|\d+(m\d*|cm)?x\d+(m\d*|cm)?)$/;
   var UNIT_RE = /^\d+(kg|g|t|tan|tons?|mm|cm|m|m2|m3|km|w|kw|kva|hp|ps|v|a|ah|l|lit|ml|cc|inch|in|rpm|bar|mpa|psi|kn|hz|d|vnd)$/;
   function canHostRaw(u) { return canHost(u); }
   /* 10/12/2026 (docs 14.1): từ đồng nghĩa theo ngành — thay mọi biến thể bằng từ đầu nhóm trên chuỗi đã chuẩn hóa (" … "); không gộp mã model */
@@ -618,6 +622,15 @@ window.GEO = window.GEO || {};
   var CORE_RE = /\/(dich-vu|san-pham|service|services|product|products|shop|cua-hang|bang-gia|pricing|bao-gia|cho-thue|collections?|danh-muc|category)(\/|$|-)/i;
   /* 01/12/2026: thêm "blogs" (Shopify dùng /blogs/…); trước đây /blogs/ không khớp nên bài viết bị xếp Core */
   var OUTER_RE = /\/(blogs?|tin-tuc|news|bai-viet|kien-thuc|huong-dan|cam-nang|kinh-nghiem|hoi-dap|faq|guide|wiki|tips?|review|danh-gia)(\/|$|-)/i;
+  /* 22/12/2026 (docs 21.2): trang thương hiệu, tour; và trang liệt kê sản phẩm có schema CollectionPage + ItemList (chuyên mục blog thường không có ItemList) */
+  var BRAND_RE = /\/(thuong-hieu|nhan-hieu|brands?)\/[^\/]+/i, TOUR_RE = /\/tours?\/[^\/]+/i, NEWS_T = /^(tin tức|blog|kiến thức|cẩm nang|kinh nghiệm|hướng dẫn|bài viết|chuyên mục)(\s|$)/i;
+  function tmListing(p) {
+    var ld = p.ldTypes || [], path = canPath(p.finalUrl || p.url);
+    if (p.articleHint || p.artLd || OUTER_RE.test(path) || ld.some(function (t) { return /Article|BlogPosting/.test(t); })) return "";
+    if (BRAND_RE.test(path)) return "cat";
+    if (ld.indexOf("CollectionPage") >= 0 && ld.indexOf("ItemList") >= 0 && !NEWS_T.test(String(p.title || "").trim())) return "cat";
+    return TOUR_RE.test(path) ? "prod" : "";
+  }
   var SVC_RE = /\/(dich-vu|service|services|cho-thue|thue-|bang-gia|bao-gia|pricing|sua-chua|bao-duong|lap-dat|van-chuyen)/i;
   var PILLAR_WORDS = 1500, PILLAR_LINKS = 5; /* Pillar: bài dài (đếm theo âm tiết), ≥ 4 H2, dẫn link tới ≥ 5 bài cùng chủ đề */
   var SKIP_RE =/\/(gioi-thieu|ve-chung-toi|about|lien-he|contact|chinh-sach|privacy|policy|dieu-khoan|terms|cookie|tuyen-dung|careers?|login|dang-nhap|cart|gio-hang|tag|author|search|tim-kiem|page\/\d+|404|500)(\/|$)/i;
@@ -643,7 +656,7 @@ window.GEO = window.GEO || {};
     if (OUTER_RE.test(path) && !(p.ogType === "product" || /\/products?\//i.test(path))) return "outer"; /* /blog/, /tin-tuc/… luôn là Outer dù chữ trong slug giống trang dịch vụ */
     /* 09/12/2026: schema Service chỉ tính khi trang không có dấu hiệu bài viết; Offer đứng riêng không đủ để là Core (bài viết hay gắn Offer khi nhắc tới dịch vụ) */
     var svcLd = ld.indexOf("Service") >= 0 && !(p.articleHint || p.artLd || ld.some(function (t) { return /Article|BlogPosting/.test(t); }));
-    if (hint || realProd || CORE_RE.test(path) || svcLd) return "core";
+    if (hint || realProd || CORE_RE.test(path) || svcLd || tmListing(p)) return "core";
     if (p.articleHint || p.artLd || p.faqLd || OUTER_RE.test(path) || ld.some(function (t) { return /Article|BlogPosting|FAQPage|HowTo/.test(t); })) return "outer";
     /* 02/12/2026: trang dài nhưng có dấu hiệu sản phẩm (kể cả đã bị khử nhiễu) không coi là bài viết */
     return p.words >= 600 && !p.productHint ? "outer" : "other";
@@ -686,7 +699,7 @@ window.GEO = window.GEO || {};
   function vnTone(s) { var T = "([\\u0300\\u0301\\u0303\\u0309\\u0323])"; return s.normalize("NFD").replace(new RegExp("(?<!q)o([ae])" + T + "(?![\\p{L}\\p{M}])", "gu"), "o$2$1").replace(new RegExp("(?<!q)uy" + T + "(?![\\p{L}\\p{M}])", "gu"), "u$1y").normalize("NFC"); }
   function normVNKeep(s) { return vnTone(String(s || "").normalize("NFC").toLowerCase()).replace(/[“”"'`’]/g, " ").replace(/[,;:!?()\[\]{}|]/g, " ").replace(/[^\p{L}\p{N}\s\/.-]/gu, " ").replace(/\.(\s|$)/g, " ").replace(/\s+/g, " ").trim(); }
   /* docs 16.2: từ thương mại có dấu — "bàn", "Nhật", "cao", "mua" không cần ngoại lệ nữa vì có dấu đã phân biệt */
-  var TM_COMM_K = {}; "giá tốt rẻ giao nhanh tận nơi công trình chính hãng bảo hành uy tín miễn phí cung cấp cho thuê khuyến mãi đổi trả ưu đãi hotline ngày chất lượng dịch vụ tại".split(" ").forEach(function (w) { TM_COMM_K[w] = 1; });
+  var TM_COMM_K = {}; "mua mẫu giá tốt rẻ giao nhanh tận nơi công trình chính hãng bảo hành uy tín miễn phí cung cấp cho thuê khuyến mãi đổi trả ưu đãi hotline ngày chất lượng dịch vụ tại".split(" ").forEach(function (w) { TM_COMM_K[w] = 1; });
   function tmCommK(k) { var a = String(k).split(" "); return a.every(function (w) { return !!TM_COMM_K[w]; }); }
   /* docs 16.1: từ dừng CÓ DẤU (bản tương ứng của STOP) — so theo bản bỏ dấu làm mất "bàn" vì "ban" = "bạn" */
   var STOP_K = "và là của có cho các những một như thì ở tại với đến từ về trong khi được bị để hay hoặc nào gì này đó kia rằng nếu mà cũng còn nhiều ít rất quá làm sẽ đã đang chưa không nên cần thế hơn nhất bạn tôi chúng ta mình họ nó".split(" ");
@@ -735,6 +748,8 @@ window.GEO = window.GEO || {};
     var aff = titleAffixes(pg.map(function (p) { return decodeEnt(p.title); })); /* bỏ đuôi/đầu title lặp (vd "- Máy Xây Dựng Siêu Việt") */
     /* 19/12/2026 (docs 16.2): từ có dấu từ title + H1 (slug luôn không dấu nên không dùng); bỏ cụm thương hiệu so theo bản bỏ dấu; từ dừng theo danh sách có dấu STOP_K */
     var brandTok = brandPh.map(function (b) { return b.split(" "); });
+    /* 22/12/2026 (docs 21.4): "Top 10 …" là dạng bài liệt kê, không phải chủ đề ("Top Handle" không có số thì giữ) */
+    function noTop(s) { return String(s).replace(/(^|\s)top\s*\d+\+?(?=\s|$)/gi, " "); }
     function kTerms(s) {
       var tk = normVNKeep(s).split(/[\s\/.-]+/).filter(Boolean), st = tk.map(function (w) { return stripMarks(w).toLowerCase(); }), drop = {};
       brandTok.forEach(function (b) { for (var i = 0; i + b.length <= st.length; i++) { var ok = true; for (var j = 0; j < b.length; j++) if (st[i + j] !== b[j]) { ok = false; break; } if (ok) for (var j2 = 0; j2 < b.length; j2++) drop[i + j2] = 1; } });
@@ -742,17 +757,18 @@ window.GEO = window.GEO || {};
     }
     var info = pg.map(function (p) {
       var u = canUrl(p.finalUrl || p.url), path = canPath(p.finalUrl || p.url), slug = (path.split("/").filter(Boolean).slice(-1)[0] || "").replace(/[-_]+/g, " ");
-      var t = terms(noBrand([stripAffix(decodeEnt(p.title), aff), decodeEnt((p.h1text || []).join(" ")), slug].join(" "))).filter(function (w) { return !/^\d+$/.test(w); });
+      var ktxt = [stripAffix(decodeEnt(p.title), aff), decodeEnt((p.h1text || []).join(" "))].join(" "), dia = DIA_CTX.test(ktxt.normalize("NFC")) || !/[^\x00-\x7f]/.test(ktxt) && DIA_CTX0.test(ktxt);
+      var t = terms(noBrand(noTop([ktxt, slug].join(" ")))).filter(function (w) { return !/^\d+$/.test(w); });
       var set = {}; t.forEach(function (w) { set[w] = 1; }); for (var i = 0; i + 1 < t.length; i++) set[t[i] + " " + t[i + 1]] = 2;
-      var models = t.filter(function (w) { return MODEL_RE.test(w) && !UNIT_RE.test(w) && !SIZE_RE.test(w); });
-      var ktxt = [stripAffix(decodeEnt(p.title), aff), decodeEnt((p.h1text || []).join(" "))].join(" "), kt = kTerms(ktxt), kset = {};
+      var models = t.filter(function (w) { return MODEL_RE.test(w) && !UNIT_RE.test(w) && !SIZE_RE.test(w) && !SPEC_RE.test(w) && !(DIA_RE.test(w) && dia); });
+      var kt = kTerms(noTop(ktxt)), kset = {};
       kt.forEach(function (w) { kset[w] = 1; }); for (var ki = 0; ki + 1 < kt.length; ki++) kset[kt[ki] + " " + kt[ki + 1]] = 2;
       /* docs 16.3: trang không dấu = title + H1 không có chữ nào ngoài ASCII */
       var noMark = !/[^\x00-\x7f]/.test(ktxt);
       var links = {}; (p.links || []).forEach(function (l) { links[canUrl(l)] = 1; });
       /* 09/12/2026: link trong nội dung chính (bỏ menu, thanh bên, chân trang) cho điểm Pillar; dữ liệu quét cũ chưa có thì dùng mọi link */
       var blinks = links; if (Array.isArray(p.bodyLinks)) { blinks = {}; p.bodyLinks.forEach(function (l) { blinks[canUrl(l)] = 1; }); }
-      var auto = tmClass(p, siteLd), isCat = p.pageType === "collection" || /\/(collections?|danh-muc|category|categories)(\/|$)/i.test(path);
+      var auto = tmClass(p, siteLd), isCat = p.pageType === "collection" || !p.prod && tmListing(p) === "cat" || /\/(collections?|danh-muc|category|categories)(\/|$)/i.test(path);
       /* 02/12/2026 (tmap-4): loại chi tiết — cat (Core danh mục), prod (Core sản phẩm), svc (Core dịch vụ), pillar, cluster, other, home */
       var h2 = (p.heads || []).filter(function (h) { return h[0] === 2; }).length, h23 = (p.heads || []).filter(function (h) { return h[0] === 2 || h[0] === 3; }).length;
       var kind = auto === "core" ? (isCat ? "cat" : SVC_RE.test(path) && !/\/products?\//i.test(path) && p.pageType !== "product" ? "svc" : "prod") : auto === "outer" ? "cluster" : auto; /* Pillar chọn sau, theo từng chủ đề */
@@ -864,6 +880,7 @@ window.GEO = window.GEO || {};
     outer.forEach(function (o) {
       var mt = manual[o.key];
       if (mt && mt.topic === "none") { orphan.push(o); return; }
+      if (mt && tmGrp(mt.topic)) return; /* docs 22: nhóm người dùng tự đặt, không có trang Core */
       if (mt && mt.topic && clByKey[mt.topic]) { clByKey[mt.topic].outer.push({ page: o, linked: !!o.links[mt.topic], score: null, manual: true }); return; }
       var r = pick(o, cats, 3);
       if (!r.best.length) r = pick(o, prods, 4);
@@ -951,7 +968,7 @@ window.GEO = window.GEO || {};
     clusters.sort(function (a, b) { return b.missing - a.missing || b.outer.length - a.outer.length; });
     var tp = tmTopics(info, pg, clusters, orphan, core, cdf, cMax, noBrand, aff, canUrl, manual, tmWOk(opts.weights) ? opts.weights : TM_W, SY);
     var ikey = {}; info.forEach(function (x) { ikey[x.key] = x; });
-    var manualGone = Object.keys(manual).filter(function (k) { var v = manual[k] || {}; return !ikey[k] || ikey[k].cls !== "outer" || v.topic && v.topic !== "none" && !clByKey[v.topic]; }).length;
+    var manualGone = Object.keys(manual).filter(function (k) { var v = manual[k] || {}; return !ikey[k] || ikey[k].cls !== "outer" || v.topic && !tmNoCore(v.topic) && !clByKey[v.topic]; }).length;
     /* Khoảng trống: truy vấn Search Console hoặc prompt AI chưa có trang đáp ứng */
     var gaps = [];
     if (opts.queries && opts.queries.length && info.length) {
@@ -999,6 +1016,9 @@ window.GEO = window.GEO || {};
   }
   /* ---------- 10/12/2026 (tmap-13): điểm chủ đề, ý định, độ tin cậy, chủ đề phụ, kiểm tra cấp website (docs mục 11) ----------
      Lớp bổ sung, không đổi cây Core → Pillar → Cluster. info[i] tương ứng pg[i]. */
+  /* 22/12/2026 (docs 22): chủ đề "g:Tên" = nhóm người dùng tự đặt; khi so với máy thì coi như không thuộc Core nào */
+  function tmGrp(t) { return /^g:./.test(t || ""); }
+  function tmNoCore(t) { return t === "none" || tmGrp(t); }
   var TM_W = { sem: 0.30, head: 0.20, ent: 0.20, intent: 0.10, link: 0.20 };
   var TM_TYPE = { cat: "category", prod: "product", svc: "service", pillar: "pillar", cluster: "article", home: "home", other: "other" };
   function tmWOk(w) { return !!w && ["sem", "head", "ent", "intent", "link"].every(function (k) { return typeof w[k] === "number" && w[k] >= 0 && w[k] <= 1; }) && Math.abs(w.sem + w.head + w.ent + w.intent + w.link - 1) < 0.011; }
@@ -1008,7 +1028,7 @@ window.GEO = window.GEO || {};
     var out = { topic: { ok: 0, wrong: 0, by: { high: { ok: 0, wrong: 0 }, mid: { ok: 0, wrong: 0 }, low: { ok: 0, wrong: 0 } } }, intent: { ok: 0, wrong: 0 } };
     Object.keys(man || {}).forEach(function (k) {
       var r = man[k] || {}, m = r.m || {};
-      if (r.topic) { var ok = (r.topic === "none" ? null : r.topic) === (m.topic || null); out.topic[ok ? "ok" : "wrong"]++; var b = out.topic.by[m.level]; if (b) b[ok ? "ok" : "wrong"]++; }
+      if (r.topic) { var ok = (tmNoCore(r.topic) ? null : r.topic) === (m.topic || null); out.topic[ok ? "ok" : "wrong"]++; var b = out.topic.by[m.level]; if (b) b[ok ? "ok" : "wrong"]++; }
       if (r.intent && m.intent) out.intent[r.intent === m.intent ? "ok" : "wrong"]++;
     });
     return out;
@@ -1019,7 +1039,7 @@ window.GEO = window.GEO || {};
     var res = { n: L.length, enough: false, def: null, best: null, canApply: false };
     if (L.length < 30) return res;
     function h(s) { var x = 0; for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) >>> 0; return x; }
-    var tr = [], te = []; L.forEach(function (k) { var r = man[k], it = { y: r.topic === "none" ? null : r.topic, f: r.m.feat }; (h(k) % 10 < 7 ? tr : te).push(it); });
+    var tr = [], te = []; L.forEach(function (k) { var r = man[k], it = { y: tmNoCore(r.topic) ? null : r.topic, f: r.m.feat }; (h(k) % 10 < 7 ? tr : te).push(it); });
     if (te.length < 8) { res.testN = te.length; return res; }
     res.enough = true;
     function pred(w, f) { var b = null, top = 0; Object.keys(f).forEach(function (k) { var v = f[k], s = 0; for (var i = 0; i < 5; i++) s += w[K[i]] * (v[i] || 0); if (s > top) { top = s; b = k; } }); return top < 0.3 ? null : b; }
@@ -1116,7 +1136,7 @@ window.GEO = window.GEO || {};
     outer.forEach(function (x) {
       var mt = manual[x.key], o = pt[x.key]; if (!mt) return;
       o.machine = { topic: o.topic, intent: o.intent, level: o.level };
-      if (mt.topic === "none" || mt.topic && coreK[mt.topic]) { o.topic = mt.topic === "none" ? null : mt.topic; o.best = o.topic; o.sec = []; o.review = null; o.manualTopic = true; }
+      if (tmNoCore(mt.topic) || mt.topic && coreK[mt.topic]) { o.topic = tmNoCore(mt.topic) ? null : mt.topic; if (tmGrp(mt.topic)) o.group = mt.topic.slice(2); o.best = o.topic; o.sec = []; o.review = null; o.manualTopic = true; }
       if (mt.intent && /^(info|compare|buy|nav)$/.test(mt.intent)) { o.intent = mt.intent; o.intentGuess = false; o.manualIntent = true; x.itMan = mt.intent; }
     });
     /* chủ đề phụ trong cụm: cùng ý định + từ riêng (bỏ từ của Core, từ chung > 15% số trang) giống nhau ≥ 0,3; bắc cầu trong cụm */

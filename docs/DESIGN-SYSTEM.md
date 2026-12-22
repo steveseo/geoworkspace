@@ -196,3 +196,7 @@ Tổng quan → **Đo lường** (Web Analytics, AI Visibility) → **Kiểm tra
 - Core: ô nền xanh đậm. Pillar: ô viền xanh. Cluster: ô viền xám, tối đa 4 ô mỗi Pillar, còn lại gộp "+N bài". Bài chưa link đúng chiều: chữ cam "Chưa link".
 - Bài gắn thẳng vào Core (chưa có Pillar) gom thành một nhánh "Bài chưa có Pillar". Chủ đề `needPillar` thêm ô viền cam nét đứt "Nên có Pillar" (chủ đề còn thiếu).
 - Tối đa 4 nhánh ngang; còn lại ghi "+N nhánh". Hàm thuần `GEO.Content.tmTree(c, title)` trả HTML để kiểm thử.
+
+## Topical Map: tự phân nhóm (22/12/2026)
+- Một thẻ dưới bản đồ: 4 bộ lọc kèm số, ô tìm, bảng 3 cột (ô tích · Bài viết · Gần nhất theo máy). Gợi ý là chữ màu, không khung.
+- Thanh thao tác `.tmpb` chỉ hiện khi có bài được tích, dính đáy màn hình: số bài · ô chủ đề/tên nhóm · Xếp vào nhóm · Không thuộc chủ đề nào · Trả về máy · Bỏ chọn. Nút đổi thành "Tạo nhóm mới" khi tên chưa có.
