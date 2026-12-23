@@ -223,3 +223,10 @@ Lỗi đã tái hiện: (a) xóa rồi tải lại trang → dự án được t
 - Cách sửa: tải sẵn khi cổng đăng nhập hiện ra (`warm()` trong auth.js, dùng hàm nội bộ của SDK 10.14.1; nâng SDK phải thử lại). Nút Google bấm lại được khi đang chờ. Báo lỗi ghi rõ cách cho phép cửa sổ.
 - Không dùng cách chuyển trang (redirect): web chạy ở github.io, khác tên miền xác thực, trình duyệt mới chặn lưu trữ chéo nên redirect không tin cậy.
 - Đăng nhập khi đang dùng không đăng nhập: bấm Đăng nhập trong ngăn Tài khoản và dự án → hiện lại trang đăng nhập (một biểu mẫu duy nhất).
+
+## 21. Màn Tạo dự án theo kiểu đăng nhập (23/12/2026, người dùng: "Sửa lại phần này gần như phần đăng nhập")
+
+- Thẻ 2 cột cùng khung với trang đăng nhập (`au-split`, `sideHtml("c-gbox", ...)`): trái là dải lụa, logo, 3 dòng, Geno; phải là form. Bỏ biểu tượng ô xanh cũ.
+- Tên dự án, Website mỗi ô một dòng; Lĩnh vực và Thị trường chung một hàng, ghi "Không bắt buộc". Nút Tạo dự án rộng hết cột; Quay lại là link dưới đường kẻ, giống "Dùng không đăng nhập".
+- Geno (`projMood`): mở form → thợ xây; gõ tên → thám tử; gõ website → phi hành ngắm sao; thiếu hoặc sai ô → rung, chỉ dòng báo; đang tạo → robot. Thay câu mục 19 "Form giữ 1 cột".
+- Mỗi lần gọi `ribbonSvg` dùng mã màu (id gradient) riêng; hình vẫn giống nhau. Trùng mã với dải nằm trong màn đang ẩn thì dải đang hiện mất màu.

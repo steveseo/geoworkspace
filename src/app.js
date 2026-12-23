@@ -971,7 +971,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261222x");
+        WK = new Worker("src/worker.js?v=20261223a");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -7757,22 +7757,28 @@
   }
 
   /* ---------- Tạo và sửa dự án ---------- */
+  var cEv = "";
+  function cGeno(ev) { /* docs đăng nhập mục 21 */
+    var A = GEO.Auth, b = $("c-gbox"); if (!A || !A.sideHtml) return;
+    if (!b) $("c-side").innerHTML = A.sideHtml("c-gbox", A.projMood(ev)); else if (ev !== cEv || ev === "err") b.innerHTML = A.genoInner(A.projMood(ev));
+    cEv = ev;
+  }
   function showCreate() {
-    $("w-main").hidden = true; $("w-create").hidden = false; $("c-name").focus();
+    $("w-main").hidden = true; $("w-create").hidden = false; fieldErr("c-name", ""); fieldErr("c-domain", ""); $("c-error").hidden = true; cGeno(""); $("c-name").focus();
   }
   function fieldErr(id, msg) { var e = $(id + "-err"); if (e) { e.textContent = msg || ""; e.hidden = !msg; } }
   function doCreate(ev) {
     ev.preventDefault();
     var name = $("c-name").value.trim(), dm = cleanDomain($("c-domain").value);
     fieldErr("c-name", name ? "" : "Hãy nhập tên dự án"); fieldErr("c-domain", dm.ok ? "" : dm.msg);
-    if (!name || !dm.ok) return;
-    var b = $("c-submit"); b.disabled = true; b.textContent = "Đang tạo…";
+    if (!name || !dm.ok) { $(name ? "c-domain" : "c-name").focus(); cGeno("err"); return; }
+    var b = $("c-submit"); b.disabled = true; b.textContent = "Đang tạo…"; $("c-error").hidden = true; cGeno("busy");
     R.createProject({ name: name, domain: dm.value, industry: $("c-industry").value.trim(), market: $("c-market").value.trim() }).then(function () {
       requestPersist();
       return loadReal();
     }).then(function () { b.disabled = false; b.textContent = "Tạo dự án"; SV.markSaved(); enterReal(); toast("Đã tạo dự án và lưu trong trình duyệt"); }, function (e) {
       b.disabled = false; b.textContent = "Tạo dự án";
-      $("c-error").hidden = false; $("c-error").textContent = e && e.code === "PROJECT_EXISTS" ? "Trình duyệt này đã có một dự án. Hãy tải lại trang để mở dự án đó." : SV.friendly(e);
+      cGeno("err"); $("c-error").hidden = false; $("c-error").textContent = e && e.code === "PROJECT_EXISTS" ? "Trình duyệt này đã có một dự án. Hãy tải lại trang để mở dự án đó." : SV.friendly(e);
     });
   }
   function requestPersist() {
@@ -7986,6 +7992,7 @@
     $("restore-file").onchange = function () { onRestoreFile(this.files[0]); };
     $("c-cancel").onclick = function () { $("w-create").hidden = true; $("w-main").hidden = false; };
     $("w-create").onsubmit = doCreate;
+    $("w-create").addEventListener("input", function (e) { if (e.target.id === "c-name") cGeno("name"); else if (e.target.id === "c-domain") cGeno("web"); });
     $("ro-take").onclick = function () {
       G.Tabs.acquire().then(function (ok) {
         if (ok) { SV.setReadonly(false); $("robar").hidden = true; reloadReal(); toast("Tab này đã được quyền chỉnh sửa"); }

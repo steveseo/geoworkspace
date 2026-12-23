@@ -1178,6 +1178,9 @@
   t("LG", "Lỗi thì rung, chế độ tạo tài khoản → thợ xây, bỏ qua → cắm trại", [true, undefined, "17-builder", "32-camping", "39-sherlock"], function () {
     var M = GEO.Auth.genoMood; return [!!M({ err: "Sai" }).shake, M({ err: "Sai" }).name, M({ mode: "up", hour: 9 }).pose, M({ ev: "skip" }).pose, M({ note: "Đã gửi thư" }).pose];
   });
+  t("LG", "Tạo dự án: mở form → thợ xây, tên → thám tử, website → ngắm sao, lỗi → rung, đang tạo → robot", ["17-builder", "14-detective", "34-astronomer", "01-original", true, "03-techbot"], function () {
+    var M = GEO.Auth.projMood; return [M("").pose, M("name").pose, M("web").pose, M("err").pose, M("err").shake, M("busy").pose];
+  });
   t("LG", "Nền sóng cột trái: 2 dải × 14 đường + 24 chấm sao, không bắt chuột", [28, 24, true, true], function () {
     var h = GEO.Auth.waveSvg(); return [(h.match(/<path /g) || []).length, (h.match(/<circle /g) || []).length, /aria-hidden="true"/.test(h), /pointer-events:none|pointer-events="none"/.test(h)];
   });
@@ -1191,7 +1194,7 @@
     var I = GEO.Auth.initial; return [I("két sắt việt"), I("  đồ gỗ"), I("")];
   });
   t("LG", "Nền dải lụa: 22 sợi + 4 sợi sáng, 36 hạt, cố định, không bắt chuột", [26, 36, true, true, true], function () {
-    var h = GEO.Auth.ribbonSvg(); return [(h.match(/<path /g) || []).length, (h.match(/<circle /g) || []).length, /aria-hidden="true"/.test(h), /pointer-events="none"/.test(h), h === GEO.Auth.ribbonSvg()];
+    var h = GEO.Auth.ribbonSvg(); return [(h.match(/<path /g) || []).length, (h.match(/<circle /g) || []).length, /aria-hidden="true"/.test(h), /pointer-events="none"/.test(h), (function () { var k = GEO.Auth.ribbonSvg(), z = function (s) { return s.replace(/r\d+(aur[gf])/g, "$1"); }; return k !== h && z(k) === z(h); })()];
   });
   t("LG", "Dải lụa khung dọc cho cột đăng nhập; cột trái dùng dải lụa", [true, true, true], function () {
     var h = GEO.Auth.ribbonSvg(430, 580); return [/viewBox="0 0 430 580"/.test(h), /viewBox="0 0 960 120"/.test(GEO.Auth.ribbonSvg()), GEO.Auth.sideHtml().indexOf('viewBox="0 0 430 580"') > 0];

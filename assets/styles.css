@@ -4470,7 +4470,7 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 /* 21/12/2026: cổng đăng nhập (src/auth.js) */
 .authgate{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px}
 .authgate .au-card{width:min(400px,100%);padding:28px}
-.authgate h2{font-size:15px;font-weight:600;margin:0 0 4px}
+.authgate h2,.welcome .au-main h2{font-size:15px;font-weight:600;margin:0 0 4px}
 .au-g{width:100%;margin-top:14px}
 .au-or{display:flex;align-items:center;gap:10px;margin:16px 0 8px}.au-or:before,.au-or:after{content:"";flex:1;border-top:1px solid var(--line)}
 .au-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -4478,7 +4478,7 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 .au-ok{color:var(--pass)}.au-bad{color:var(--err)}
 .au-list{margin:10px 0 0;padding-left:18px;max-height:180px;overflow:auto}.au-list li{margin:2px 0}
 /* Trang đăng nhập 2 cột + Geno (docs/APP-DANG-NHAP-DONG-BO.md mục 18) */
-.authgate .au-split{width:min(860px,100%);padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden}
+.authgate .au-split,.welcome .au-split{width:min(860px,100%);padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden}
 .au-side{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 75% 45%,#141A4A 0%,#0B1030 45%,#050818 100%);color:#DDE5F7;padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;min-height:580px}
 .au-side>*{position:relative}.au-side .au-wave{position:absolute;inset:0;width:100%;height:100%}
 .au-brand{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:20px;font-weight:600;letter-spacing:3px;color:#fff;margin-top:8px}.au-brand img{filter:drop-shadow(0 0 14px rgba(18,192,245,.45))}.au-brand b{color:#12C0F5;font-weight:600}
@@ -4506,7 +4506,8 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 @keyframes gStar{0%,100%{opacity:1;transform:none}50%{opacity:.45;transform:scale(.97)}}
 @keyframes auShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.au-geno,.au-geno.au-shake,.g-bob,.g-ly{animation:none}}
-@media (max-width:760px){.authgate .au-split{grid-template-columns:minmax(0,1fr)}.au-side{display:none}}
+.welcome .au-split[hidden]{display:none}.c-side{display:grid}.c-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.welcome .au-main .au-g{width:100%}.au-skip .lnk{border:0;background:none;padding:0;color:var(--primary);font:inherit;font-weight:500;cursor:pointer}
+@media (max-width:760px){.welcome .au-split,.authgate .au-split{grid-template-columns:minmax(0,1fr)}.au-side{display:none}}
 
 .smpbox{display:flex;align-items:center;gap:20px;padding:24px}
 .smpbox img{flex:none;width:72px;height:72px;object-fit:contain}

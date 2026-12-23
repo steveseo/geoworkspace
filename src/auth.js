@@ -177,6 +177,11 @@
     if (c.mode === "up") return r("17-builder", "Cùng Geno tạo tài khoản mới nào!");
     return r(c.alt ? "24-pilot" : "wave", "Chào buổi " + (h < 11 ? "sáng" : h < 13 ? "trưa" : h < 18 ? "chiều" : "tối") + "! Geno chờ bạn nãy giờ đó.");
   }
+  /* Geno ở màn Tạo dự án (mục 21) */
+  function projMood(ev) {
+    return { pose: { name: "14-detective", web: "34-astronomer", err: "01-original", busy: "03-techbot" }[ev] || "17-builder", shake: ev === "err",
+      say: { name: "Đặt tên sao cho dễ nhớ nha.", web: "Website của bạn ở đâu trong vũ trụ này nhỉ?", err: "Còn ô chưa đúng, bạn xem dòng báo bên cạnh nhé.", busy: "Đợi Geno dựng xong nha…" }[ev] || "Cùng Geno dựng dự án mới nào!" };
+  }
   var genoEv = "";
   var genoAlt = false; /* lời chào: bé vẫy tay và bé phi công thay phiên */
   function genoNow() { return genoMood({ alt: genoAlt, ev: genoEv, busy: st.busy, err: st.err, note: st.note, mode: st.mode }); }
@@ -204,6 +209,7 @@
       '<linearGradient id="auwg1" x1="0" x2="1"><stop offset="0" stop-color="#1F6BFF"/><stop offset=".5" stop-color="#A855F7"/><stop offset="1" stop-color="#12C0F5"/></linearGradient>' +
       '<filter id="auwf"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#auwf)">' + out + "</g></svg>";
   }
+  var ribN = 0;
   function ribbonSvg(w0, h0) {
     var W = w0 || 960, H = h0 || 120, S = Math.sqrt(H / 120), Y0 = H > W ? 1.0 : 1.25, Y1 = H > W ? 0.5 : 1.5, out = [], i, x, k, d, f = function (n) { return Math.round(n * 10) / 10; };
     function line(i, amp, ph) {
@@ -221,11 +227,12 @@
       var t2 = x / W, y2 = H * Y0 - t2 * H * Y1 + Math.sin(i * 2.3) * 22 * S;
       out.push('<circle cx="' + f(x) + '" cy="' + f(y2) + '" r="' + (i % 6 === 0 ? 1.4 : 0.8) + '" fill="#CFE6FF" opacity="' + f(0.3 + (i % 5) * 0.12) + '"/>');
     }
-    return '<svg class="au-wave" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" pointer-events="none" style="pointer-events:none">' +
+    var id = "r" + (++ribN); /* mỗi dải một mã riêng: dải trùng mã nằm trong màn đang ẩn thì dải này mất màu */
+    return ('<svg class="au-wave" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" pointer-events="none" style="pointer-events:none">' +
       '<defs><linearGradient id="aurg0" x1="0" x2="1"><stop offset="0" stop-color="#1F6BFF" stop-opacity="0"/><stop offset=".45" stop-color="#1F6BFF"/><stop offset=".75" stop-color="#12C0F5"/><stop offset="1" stop-color="#A855F7"/></linearGradient>' +
       '<linearGradient id="aurg1" x1="0" x2="1"><stop offset="0" stop-color="#A855F7" stop-opacity="0"/><stop offset=".5" stop-color="#A855F7"/><stop offset="1" stop-color="#1F6BFF"/></linearGradient>' +
       '<filter id="aurf" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
-      '<g fill="none">' + out.join("") + "</g></svg>";
+      '<g fill="none">' + out.join("") + "</g></svg>").replace(/\b(aurg|aurf)/g, id + "$1");
   }
   function hello(h, u) {
     var t = h >= 5 && h < 11 ? "Chào buổi sáng" : h >= 11 && h < 13 ? "Chào buổi trưa" : h >= 13 && h < 18 ? "Chào buổi chiều" : "Chào buổi tối";
@@ -233,9 +240,9 @@
     return n ? t + ", " + n : t;
   }
   function initial(n) { var c = String(n || "").trim().charAt(0); return c ? c.toUpperCase() : "?"; }
-  function sideHtml(gid) {
+  function sideHtml(gid, m) {
     return '<aside class="au-side">' + ribbonSvg(430, 580) + '<div class="au-brand"><img src="assets/logo-geoxspace-icon.png" alt="" width="96" height="65"><span>GEO<b>X</b>SPACE</span></div>' +
-      '<p class="au-head">Work with ease, grow with peace.</p><ul class="au-tag"><li>Optimize your workspace</li><li>Save your time</li><li>Get every task done with ease</li></ul><div class="au-gbox"' + (gid ? ' id="' + gid + '"' : "") + '>' + genoInner(genoNow()) + "</div></aside>";
+      '<p class="au-head">Work with ease, grow with peace.</p><ul class="au-tag"><li>Optimize your workspace</li><li>Save your time</li><li>Get every task done with ease</li></ul><div class="au-gbox"' + (gid ? ' id="' + gid + '"' : "") + '>' + genoInner(m || genoNow()) + "</div></aside>";
   }
   /* Đang chào thì đổi bé mỗi 7 giây; chỉ thay hình, giữ bong bóng để trình đọc màn hình không đọc lại. Rời lời chào thì lần sau bắt đầu lại từ vẫy tay */
   setInterval(function () {
@@ -285,5 +292,5 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target && (e.target.id === "au-pw" || e.target.id === "au-email")) { var b = document.querySelector("[data-auemail]"); if (b) b.click(); } });
 
   if (G.Sync) G.Sync.on(function () { emit(); });
-  G.Auth = { DEF: DEF, genoMood: genoMood, waveSvg: waveSvg, sideHtml: sideHtml, ribbonSvg: ribbonSvg, hello: hello, initial: initial, parseConfig: parseConfig, validEmail: validEmail, toLogin: toLogin, isAlias: isAlias, shown: shown, pwOk: pwOk, errMsg: errMsg, start: start, acctHtml: acctHtml, cfgHtml: cfgHtml, state: function () { return st; }, configured: function () { return !!config(); }, onChange: function (f) { onChange = f; } };
+  G.Auth = { DEF: DEF, genoMood: genoMood, projMood: projMood, genoInner: genoInner, waveSvg: waveSvg, sideHtml: sideHtml, ribbonSvg: ribbonSvg, hello: hello, initial: initial, parseConfig: parseConfig, validEmail: validEmail, toLogin: toLogin, isAlias: isAlias, shown: shown, pwOk: pwOk, errMsg: errMsg, start: start, acctHtml: acctHtml, cfgHtml: cfgHtml, state: function () { return st; }, configured: function () { return !!config(); }, onChange: function (f) { onChange = f; } };
 })();
