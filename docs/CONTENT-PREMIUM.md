@@ -29,5 +29,19 @@ Người dùng chốt: **mã riêng từng người** · chưa có mã thì **kh
 2. Tab Data → Start collection `codes` → Document ID = mã → trường `on`, kiểu boolean, true. Muốn có hạn thì thêm `exp`, kiểu timestamp.
 3. Thu hồi: sửa `on` thành false. Chuyển người khác: xóa trường `uid`.
 
+## Cơ hội SEO và Competitors (thêm 23/12/2026)
+Dùng chung một ACCESS KEY với Content. Khác Content: chưa có mã vẫn thấy số lượng và bản xem thử.
+
+| Nơi | Chưa có mã | Có mã |
+|---|---|---|
+| Cơ hội SEO | Ba lợi ích (phân tích, dự đoán, lời khuyên) kèm số của dự án: trang gần lên top, bài đang tụt, lượt nhấp có thể thêm; xem thử 3 dòng | Đủ |
+| Competitors | Ba lợi ích; nếu đã quét đối thủ thì có số chủ đề bạn thiếu, số việc nên làm và xem thử 3 chủ đề. Không thêm, không quét được đối thủ | Đủ |
+| Web Analytics, báo cáo tháng | Danh sách Cơ hội và Rủi ro 3 dòng đầu, kể cả khi sao chép | Đủ |
+
+- Thiếu dữ liệu thì ghi "Chưa đủ dữ liệu", không ghi 0.
+- Đánh dấu, việc đã tạo, danh sách và dữ liệu quét đối thủ vẫn giữ nguyên khi khóa.
+- Cannibalization không khóa (người dùng chốt 23/12/2026), gồm cả Excel và câu trả lời của Geno. Danh sách đối thủ ở AI Visibility cũng không khóa.
+- Bản dùng thử (TRIAL) không khóa. Danh sách mục bị khóa: `GEO.Premium.gated` trong `src/premium.js`.
+
 ## Giới hạn
 Web tĩnh, code công khai, bài viết nằm trên máy người dùng: khóa này chặn người dùng thông thường, không chặn được người rành kỹ thuật. Khóa thật cần đưa tính năng lên máy chủ.

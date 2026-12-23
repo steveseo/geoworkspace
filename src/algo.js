@@ -1314,6 +1314,16 @@ window.GEO = window.GEO || {};
       (Array.isArray(p.bodyLinks) ? p.bodyLinks : p.links).forEach(function (l) { var k = tmHostKey(l); if (k === me || seen[k]) return; seen[k] = 1; inl[k] = (inl[k] || 0) + 1; });
       (p.linkTexts || []).forEach(function (x) { var k = tmHostKey(x[0]); if (k === me) return; (anch[k] = anch[k] || []).push(x[1]); });
     });
+    /* 23/12/2026: dự đoán lượt nhấp có thể thêm — CTR theo bậc vị trí của chính website (docs mục 4) */
+    var tier = function (p) { return p < 3.5 ? 0 : p < 6.5 ? 1 : p < 10.5 ? 2 : 3; }, TR = [0, 1, 2, 3].map(function () { return { i: 0, c: 0 }; });
+    (rows || []).forEach(function (r) {
+      if (!r || !r.page || !r.query) return; var p = +r.position, i = +r.impressions || 0; if (!(p >= 1 && p <= 20) || !i || tmQuery(r.page).variant || isBrand(r.query) || isGenericQ(r.query)) return;
+      var x = TR[tier(p)]; x.i += i; x.c += +r.clicks || 0;
+    });
+    var tctr = TR.map(function (x) { return x.i >= 200 && x.c >= 5 ? x.c / x.i : null; });
+    var gainOf = function (q) { var up = tctr[Math.max(0, tier(q.pos0) - 1)], top = tctr[0]; if (up == null || top == null) return null; var lo = Math.max(0, q.imp * (up - q.ctr)), hi = Math.max(0, q.imp * (top - q.ctr)); return { lo: Math.min(lo, hi), hi: Math.max(lo, hi) }; };
+    var sumGain = function (L) { var o = null; L.forEach(function (x) { if (x) { o = o || { lo: 0, hi: 0 }; o.lo += x.lo; o.hi += x.hi; } }); return o; };
+    var rnd = function (x) { return x && { lo: Math.round(x.lo), hi: Math.round(x.hi) }; };
     var by = {}, brandN = 0;
     (rows || []).forEach(function (r) {
       if (!r || !r.page || !r.query) return; var pos = +r.position, imp = +r.impressions || 0;
@@ -1321,13 +1331,13 @@ window.GEO = window.GEO || {};
       if (isBrand(r.query)) { brandN++; return; }
       if (isGenericQ(r.query)) return; /* 10/12/2026: bỏ truy vấn chung chung */
       var k = tmHostKey(r.page), g = by[k] || (by[k] = { key: k, url: r.page, queries: [], score: 0, imp: 0, clicks: 0 });
-      var sc = imp * (21 - pos) / 20; g.queries.push({ q: r.query, imp: imp, clicks: +r.clicks || 0, pos: Math.round(pos * 10) / 10, ctr: imp ? (+r.clicks || 0) / imp : 0, score: sc });
+      var sc = imp * (21 - pos) / 20; g.queries.push({ q: r.query, imp: imp, clicks: +r.clicks || 0, pos: Math.round(pos * 10) / 10, pos0: pos, ctr: imp ? (+r.clicks || 0) / imp : 0, score: sc });
       g.score += sc; g.imp += imp; g.clicks += +r.clicks || 0;
     });
     var list = Object.keys(by).map(function (k) {
       var g = by[k], p = info[k]; g.queries.sort(function (a, b) { return b.score - a.score || b.imp - a.imp; });
       var main = g.queries[0], sec = g.queries.slice(1, 6);
-      g.main = main; g.crawled = !!p; g.score = Math.round(g.score * 10) / 10;
+      g.main = main; g.crawled = !!p; g.score = Math.round(g.score * 10) / 10; g.gain0 = sumGain(g.queries.map(gainOf)); g.gain = rnd(g.gain0);
       if (p) {
         var heads = (p.heads || []).filter(function (h) { return h[0] === 2 || h[0] === 3; }).map(function (h) { return h[1]; });
         var t = String(p.title || "");
@@ -1343,7 +1353,7 @@ window.GEO = window.GEO || {};
       }
       return g;
     }).sort(function (a, b) { return b.score - a.score || (a.key < b.key ? -1 : 1); });
-    return { pages: list.slice(0, lim), total: list.length, queries: list.reduce(function (a, g) { return a + g.queries.length; }, 0), imp: list.reduce(function (a, g) { return a + g.imp; }, 0), brandSkipped: brandN, minImp: minImp, posMin: pMin, posMax: pMax };
+    return { pages: list.slice(0, lim), gain: rnd(sumGain(list.map(function (g) { return g.gain0; }))), total: list.length, queries: list.reduce(function (a, g) { return a + g.queries.length; }, 0), imp: list.reduce(function (a, g) { return a + g.imp; }, 0), brandSkipped: brandN, minImp: minImp, posMin: pMin, posMax: pMax };
   }
   /* ---------- 14. Bài đang tụt (08/12/2026) ----------
      So 90 ngày gần nhất với 90 ngày liền trước theo trang (Search Console). Chỉ xét trang có ≥ minClicks click ở kỳ trước (mặc định 10) và mất ≥ minLost click (mặc định 5, tránh dao động nhỏ).

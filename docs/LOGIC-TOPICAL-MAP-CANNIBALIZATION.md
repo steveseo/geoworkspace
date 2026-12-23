@@ -292,6 +292,13 @@ Nguồn: cặp truy vấn + trang từ Search Console (API hoặc file có cột
    - số trang trong site dẫn link tới trang, và số link có chữ neo chứa truy vấn chính.
 5. **Sắp xếp** theo điểm giảm dần, hiển thị 10 trang mỗi lượt xem.
 
+### Dự đoán lượt nhấp có thể thêm (23/12/2026)
+- Chia vị trí thành bốn bậc: 1–3, 4–6, 7–10, 11–20. CTR mỗi bậc = tổng nhấp / tổng hiển thị của chính website, bỏ truy vấn thương hiệu, truy vấn chung chung và URL biến thể.
+- Một bậc đủ tin khi có từ 200 lượt hiển thị và từ 5 lượt nhấp. Không dùng CTR trung bình của ngành.
+- Mỗi truy vấn 4–20: thấp = hiển thị × (CTR bậc kế trên − CTR hiện tại); cao = hiển thị × (CTR bậc 1–3 − CTR hiện tại). Âm thì tính 0, cao không nhỏ hơn thấp.
+- Thiếu bậc kế trên hoặc bậc 1–3 thì truy vấn đó không dự đoán. Trang không có truy vấn nào tính được thì ghi "Chưa đủ dữ liệu", không ghi 0.
+- Tính trên cùng khoảng thời gian của số liệu. Đây là ước tính nếu lên hạng, không phải cam kết.
+
 ## 5. Bài đang tụt (Web Analytics, thẻ Search Console)
 
 Nguồn: khi kết nối GSC, app lấy thêm số liệu theo trang cho 90 ngày gần nhất và 90 ngày liền trước. File CSV không có phần này. Hàm `contentDecay`.

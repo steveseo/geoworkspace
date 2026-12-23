@@ -4630,3 +4630,12 @@ a,a:hover,.linkbtn,.linkbtn:hover{text-decoration:none!important}
 .linkbtn,.tlink{color:var(--primary);font-weight:500;border-radius:4px;transition:background .15s,box-shadow .15s}
 .linkbtn:hover,.linkbtn:focus-visible,.tlink:hover{background:var(--surface-2);box-shadow:0 0 0 4px var(--surface-2)}
 :root[data-theme="dark"] .linkbtn,:root[data-theme="dark"] .tlink{color:#8FB0FF}
+/* 23/12/2026: bản xem thử dưới màn khóa; vương miện cạnh mục bị khóa */
+.pmprev{max-width:900px;margin:20px auto 0;padding:22px 34px!important;box-sizing:border-box}.pmprev h2{font-size:14px;font-weight:600;margin:0 0 4px}
+.nav a .lbl .pmcr{margin-left:6px;vertical-align:-2px;background:linear-gradient(120deg,#8FE3FF,#D9B8FF)}.rppm{vertical-align:-3px}
+/* Link trong nội dung chưa có kiểu riêng: màu chính, không để xanh mặc định của trình duyệt */
+:where(#view,.drawer) :where(a:not([class])){color:var(--primary);font-weight:500}
+#view .pmprev .tbl{border:0!important;box-shadow:none!important;padding:0!important;margin:12px 0 0!important;border-radius:0}#view .pmprev .htbl{table-layout:fixed!important;width:100%!important}#view .pmprev .htbl th.ctr,#view .pmprev .htbl td.ctr{width:110px!important;white-space:nowrap}
+.oppgain{font-size:13px;margin:8px 0 0}.oppgain b{font-weight:600;color:var(--primary)}
+#view .pmprev .htbl th:first-child{width:auto!important}#view .wmopp .tbl{border:0!important;box-shadow:none!important;padding:0!important;border-radius:0}#view .wmopp .htbl td:last-child{min-width:210px}
+#view .btn[data-cangsc],#view .btn[data-cangscdel]{white-space:nowrap;flex-shrink:0}

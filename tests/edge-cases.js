@@ -164,6 +164,14 @@
     return A.strikingDistance([sdr("a b", "/x", 100, 3.9), sdr("c d", "/x", 100, 4), sdr("e f", "/x", 100, 20), sdr("g h", "/x", 100, 20.1), sdr("i k", "/x", 9, 8)], [], {}).queries;
   });
   t("SD", "Điểm = Σ hiển thị × (21 − vị trí)/20 (100×16/20 + 20×10/20)", 90, function () { return A.strikingDistance([sdr("a b", "/x", 100, 5), sdr("c d", "/x", 20, 11)], [], {}).pages[0].score; });
+  /* Dự đoán: CTR bậc 1–3 = 10%, 4–6 = 5%, 7–10 = 2% */
+  var SDG = function () { return [sdr("top mot", "/t", 1000, 2, 100), sdr("bon sau", "/b", 1000, 5, 50), sdr("bay muoi", "/c", 1000, 8, 20)]; };
+  t("SD", "Dự đoán: vị trí 8 lên bậc 4–6 (+30) đến top 3 (+80); vị trí 5 lên top 3 (+50); tổng 80–130", [[30, 80], [50, 50], [80, 130]], function () {
+    var r = A.strikingDistance(SDG(), [], {}), g = function (u) { var x = r.pages.filter(function (p) { return p.url === D + u; })[0].gain; return [x.lo, x.hi]; }; return [g("/c"), g("/b"), [r.gain.lo, r.gain.hi]];
+  });
+  t("SD", "Dự đoán: bậc 1–3 thiếu dữ liệu → chưa đủ dữ liệu, không ghi 0", [null, null], function () { var r = A.strikingDistance(SDG().slice(1), [], {}); return [r.gain, r.pages[0].gain]; });
+  t("SD", "Dự đoán: truy vấn thương hiệu ở top 1 không làm tăng CTR chuẩn", null, function () { return A.strikingDistance([sdr("siêu việt", "/t", 1000, 1, 600)].concat(SDG().slice(1)), [], { brandWords: ["Siêu Việt"] }).gain; });
+  t("SD", "Dự đoán: CTR đang cao hơn bậc trên → 0, không âm", [0, 0], function () { var r = A.strikingDistance([sdr("top mot", "/t", 1000, 2, 100), sdr("bon sau", "/b", 1000, 5, 200)], [], {}).gain; return [r.lo, r.hi]; });
   t("SD", "Bỏ truy vấn chứa tên thương hiệu", 1, function () { return A.strikingDistance([sdr("siêu việt máy hàn", "/x", 100, 5), sdr("máy hàn", "/x", 100, 5)], [], { brandWords: ["Siêu Việt"] }).brandSkipped; });
   t("SD", "Gộp http/www và utm về một trang", 1, function () { return A.strikingDistance([sdr("a b", "/x", 100, 5), { query: "c d", page: "http://www.ex.vn/x?utm_source=z", impressions: 50, position: 6 }], [], {}).total; });
   t("SD", "Kiểm tra on-page: title có, H1 thiếu, thiếu H2 cho truy vấn phụ", { titleStart: true, h1: false, missingH2: ["máy hàn mig"] }, function () {

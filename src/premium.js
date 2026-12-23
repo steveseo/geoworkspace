@@ -81,7 +81,7 @@ window.GEO = window.GEO || {};
     if (st.status === "check" || !st.status) return '<h3>Đang kiểm tra mã…</h3><p class="muted">Chờ một chút nhé.</p>';
     if (st.status === "err") return "<h3>Chưa kiểm tra được mã</h3>" + er + '<button class="btn" type="button" data-pmretry>Thử lại</button>';
     return '<h3>Nhập mã mở khóa</h3><p class="muted">Mỗi mã dùng cho một tài khoản.</p><form data-pmform><label for="pm-code">ACCESS KEY</label><input id="pm-code" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="GEOX-XXXX-XXXX-XXXX" value="' + esc(st.typed || "") + '">' + er +
-      '<button class="btn pri" type="submit"' + (st.busy ? " disabled" : "") + ">" + (st.busy ? "Đang mở khóa…" : "Mở khóa Content") + "</button></form>";
+      '<button class="btn pri" type="submit"' + (st.busy ? " disabled" : "") + ">" + (st.busy ? "Đang mở khóa…" : "Mở khóa") + "</button></form>";
   }
   document.addEventListener("submit", function (e) { if (!e.target.matches || !e.target.matches("[data-pmform]")) return; e.preventDefault(); st.typed = document.getElementById("pm-code").value; redeem(st.typed); });
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-pmretry]")) check(); });
@@ -91,5 +91,7 @@ window.GEO = window.GEO || {};
   if (G.Sync) G.Sync.on(function () { setTimeout(sync, 0); });
   setInterval(function () { if (last && !open()) emit(); if (uid && !document.hidden) { var c = load(); if (c && Date.now() - c.at > DAY / 2) check(); } }, 6e5);
   last = open();
-  G.Premium = { open: open, exp: function () { var c = load(); return c && c.exp != null ? c.exp : null; }, on: function (f) { subs.push(f); }, formHtml: formHtml, check: check, _t: { norm: norm, judge: judge, fresh: fresh, status: status, claim: claim } };
+  /* Mục cần mã (docs/CONTENT-PREMIUM.md) */
+  function gated(id) { return /^cs_/.test(id) || id === "opp" || id === "rival"; }
+  G.Premium = { open: open, gated: gated, exp: function () { var c = load(); return c && c.exp != null ? c.exp : null; }, on: function (f) { subs.push(f); }, formHtml: formHtml, check: check, _t: { norm: norm, judge: judge, fresh: fresh, status: status, claim: claim } };
 })();

@@ -219,7 +219,46 @@
       [["n_action", "Bảng bài viết", "Theo dõi từng bài từ ý tưởng đến khi đăng"], ["n_cal", "Lịch & chỉ tiêu", "Xem hạn viết và số bài mỗi tháng"], ["n_ai", "Tạo lệnh AI", "Lệnh viết bài, dàn ý, chấm bài có sẵn dữ liệu"], ["n_links", "Backlinks", "Quản lý link và kiểm tra link còn sống"], ["n_entity", "Mẫu lệnh & giọng văn", "Giữ cách viết thống nhất"]].map(function (x) { return "<li>" + ic(x[0]) + "<span><b>" + x[1] + "</b><small>" + x[2] + "</small></span></li>"; }).join("") +
       '</ul></div><div class="pmform">' + (GEO.Premium ? GEO.Premium.formHtml() : "") + (has ? '<p class="xs muted pmkeep">' + has + " của dự án này vẫn được giữ nguyên, mở khóa là xem lại được.</p>" : "") + "</div></div>";
   }
-  function viewOf(id) { return isCS(id) && !csOpen() ? csLock() : V[id](); }
+  /* 23/12/2026: Cơ hội SEO, Competitors khóa một phần — số lượng + bản xem thử (docs/CONTENT-PREMIUM.md) */
+  function proOpen() { return TRIAL || csOpen(); }
+  function proNeed(id) { return !TRIAL && !csOpen() && !!(GEO.Premium && GEO.Premium.gated(id)); }
+  function proCard(name, desc, rows, keep) {
+    return '<div class="card pmcard"><div class="pminfo"><h2><i class="pmcr" aria-hidden="true"></i>' + name + ' là tính năng Premium</h2><p class="muted">' + desc + "</p><ul>" +
+      rows.map(function (x) { return "<li>" + ic(x[0]) + "<span><b>" + x[1] + "</b><small>" + x[2] + "</small></span></li>"; }).join("") + '</ul></div><div class="pmform">' + GEO.Premium.formHtml() + (keep ? '<p class="xs muted pmkeep">' + keep + "</p>" : "") + "</div></div>";
+  }
+  function proPrev(title, sub, body) { return '<div class="card pmprev"><h2>' + title + "</h2>" + (sub ? '<p class="xs muted">' + sub + "</p>" : "") + body + "</div>"; }
+  function proPath(u) { return esc(String(u).replace(/^https?:\/\/(www\.)?[^/]+/, "") || "/"); }
+  function proTbl(cols, rows) { return '<div class="tbl mt"><table class="htbl"><thead><tr>' + cols.map(function (c, i) { return "<th" + (i ? ' class="ctr"' : "") + ">" + c + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.map(function (r) { return "<tr>" + r.map(function (c, i) { return "<td" + (i ? ' class="ctr"' : "") + ">" + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>"; }
+  function gainTxt(g) { return !g ? "" : g.lo === g.hi ? fmtN(g.hi) : fmtN(g.lo) + "–" + fmtN(g.hi); }
+  function oppLock() {
+    var W = isSample ? [] : webmMeta().snaps, s = W[webmSel] || W[0], prev = ""; if (s) oppRun(s);
+    var O = s && OPP && !OPP.error ? OPP : null, wait = s && !OPP, sd = O && O.sd, dc = O && O.dc, pp = O && O.pp, SR = sdRange().join("–");
+    if (!isSample) prev = !s ? proPrev("Xem thử", "", '<p class="muted">Cần số liệu Search Console: vào <a href="#webm">Web Analytics</a> để kết nối hoặc nhập file.</p>') :
+      wait ? proPrev("Xem thử", "", '<p class="muted">Đang tính…</p>') :
+      sd && sd.pages.length ? proPrev("Xem thử: từ khóa sắp lên top", "Truy vấn đang ở vị trí " + SR + ". Mở khóa để xem đủ danh sách và việc cần làm cho từng trang.", proTbl(["Trang / truy vấn chính", "Vị trí", "Hiển thị"], sd.pages.slice(0, 3).map(function (g) { return [proPath(g.url) + '<div class="xs muted">' + esc(g.main.q) + "</div>", String(g.main.pos).replace(".", ","), fmtN(g.main.imp)]; }))) :
+      pp && pp.pages.length ? proPrev("Xem thử: trang nên sửa trước", "Mở khóa để xem đủ danh sách và vấn đề của từng trang.", proTbl(["Trang", "Ưu tiên", "On-page"], pp.pages.slice(0, 3).map(function (x) { return [proPath(x.url) + '<div class="xs muted">' + esc(x.kw || "") + "</div>", x.priority, x.score]; }))) :
+      proPrev("Xem thử", "", '<p class="muted">' + (O ? "Chưa tìm thấy cơ hội nào trong số liệu hiện có." : "Chưa tính được, thử tải lại trang.") + "</p>");
+    var found = [sd ? fmtN(sd.total) + " trang gần lên top" : "", dc ? fmtN(dc.pages.length) + " bài đang tụt" : ""].filter(Boolean).join(", ");
+    return proCard("Cơ hội SEO", "Biến số liệu Search Console thành việc nên làm.", [
+      ["n_reports", "Phân tích dữ liệu", found ? "Đã tìm thấy " + found + ", kèm nguyên nhân" : "Tìm trang gần lên top, bài đang tụt và nguyên nhân"],
+      ["n_trend", "Dự đoán lượt nhấp", sd && sd.gain && sd.gain.hi ? "Có thể thêm khoảng " + gainTxt(sd.gain) + " lượt nhấp nếu lên hạng" : "Ước tính mỗi trang có thể thêm bao nhiêu lượt nhấp nếu lên hạng"],
+      ["n_action", "Lời khuyên cho từng trang", "Nên sửa trang nào trước, sửa tiêu đề, nội dung hay link nội bộ"]], "") + prev;
+  }
+  function rivLock() {
+    if (!isSample) rvRun(false);
+    var m = isSample ? { list: [] } : rvMeta(), has = !isSample && m.list.some(function (x) { return rvData(x.domain); }), X = !isSample && !rvBusy && RV && RV.res && RV.crawled ? RV.res : null, prev = "";
+    var gap = X ? (X.rows || []).filter(function (r) { return r.st === "miss" || r.st === "behind"; }) : [], miss = gap.filter(function (r) { return r.st === "miss"; }).length;
+    if (has) prev = rvBusy ? proPrev("Xem thử", "", '<p class="muted">Đang phân tích…</p>') :
+      !X ? proPrev("Xem thử", "", '<p class="muted">' + (RV && RV.error ? "Chưa tính được, thử tải lại trang." : 'Cần dữ liệu quét website của bạn: vào <a href="#pages">Crawled Pages</a> để quét trước.') + "</p>") :
+      gap.length ? proPrev("Xem thử: chủ đề đối thủ đang hơn", "Mở khóa để xem đủ chủ đề, bằng chứng và việc nên làm.", proTbl(["Chủ đề", "Bạn", "Đối thủ"], gap.slice(0, 3).map(function (r) { return [esc(r.name), (r.mine ? fmtN(r.mine.arts) : 0) + " bài", fmtN(Math.max.apply(null, Object.keys(r.cells).map(function (k) { return r.cells[k] ? r.cells[k].arts : 0; }).concat(0))) + " bài"]; }))) :
+      proPrev("Xem thử", "", '<p class="muted">Chưa thấy chủ đề nào đối thủ hơn rõ trong dữ liệu đã quét.</p>');
+    return proCard("Competitors", "Biết đối thủ hơn bạn ở đâu và nên làm gì để bắt kịp.", [
+      ["n_topicmap", "Chủ đề bạn còn thiếu", X ? fmtN(miss) + " chủ đề bạn chưa có, " + fmtN(gap.length - miss) + " chủ đề bạn viết ít hơn" : "So từng chủ đề và số bài của bạn với đối thủ"],
+      ["n_rival", "So sánh chỉ số", "Độ dài bài, schema và link nội bộ đặt cạnh nhau"],
+      ["n_action", "Lời khuyên nên làm trước", X ? fmtN(X.acts.length) + " việc đã xếp theo mức ưu tiên" : "Việc nên làm xếp theo mức ưu tiên, kèm bằng chứng"]],
+      m.list.length ? "Danh sách và dữ liệu đối thủ của dự án này vẫn được giữ nguyên." : "") + prev;
+  }
+  function viewOf(id) { return isCS(id) && !csOpen() ? csLock() : proNeed(id) ? (id === "opp" ? oppLock() : rivLock()) : V[id](); }
   var ONE = true; /* 15/12/2026: một không gian */
   function modeKey() { return "mode-" + (isSample ? "sample" : (GEO.Projects && GEO.Projects.slot) || "0"); }
   function curMode() { return TRIAL ? "audit" : MD.norm(pref(modeKey())); }
@@ -982,7 +1021,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261223m");
+        WK = new Worker("src/worker.js?v=20261223p");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -2101,6 +2140,7 @@
     var per = +pref("rp_per") || 10; if ([10, 20, 50].indexOf(per) < 0) per = 10;
     if (s && !isSample) oppRun(s);
     var sd = OPP && OPP.sd ? OPP.sd.pages : [], dc = OPP && OPP.dc ? OPP.dc.pages : [], lo = g && g.landCh ? A.waLandOrg(g.landCh, 500) : [];
+    var full = proOpen(), sdV = full ? sd : sd.slice(0, 3), dcV = full ? dc : dc.slice(0, 3), more = function (n) { return full || n <= 3 ? "" : '<p class="xs muted mt"><i class="pmcr rppm" aria-hidden="true"></i> Đang xem 3 trong ' + fmtN(n) + ' trang. <a href="#opp">Mở khóa để xem đủ</a></p>'; };
     var short = function (u) { return String(u).replace(/^https?:\/\/(www\.)?[^/]+/, "") || "/"; };
     var qa = g ? A.waCheck(g).filter(function (x) { return x.lvl === "warn"; }).length : 0;
     var R = A.waReport({ ym: rpYm, gsc: gd, ga: ad, org: g && g.orgDates, qaWarn: qa, lists: {
@@ -2133,8 +2173,8 @@
       "<div class=\"rpbox\"><div class=\"rpbh\">" + ic("n_trend") + "<b>Dự đoán tháng tới</b><span class=\"rpcnt\">thấp – cơ sở – cao</span></div>" + (fcH ? '<ul class="rpsum rpfc">' + fcH + "</ul>" : '<p class="xs muted mt">Chưa đủ 3 tháng dữ liệu.</p>') + "</div></div>" +
       (R.closing ? '<div class="mt rpclose">' + ic("n_reports") + '<span>' + esc(R.closing) + "</span></div>" : "") +
       '<div class="seg mt rpseg" role="tablist" aria-label="Danh sách">' + [["rp_sd", "Cơ hội", sd.length], ["rp_dc", "Rủi ro", dc.length], ["rp_lo", "Chưa chuyển đổi", lo.length]].map(function (t) { return '<button type="button" data-rptab="' + t[0] + '" aria-pressed="' + (rpTab === t[0]) + '">' + t[1] + ' <span class="xs muted">' + fmtN(t[2]) + "</span></button>"; }).join("") + "</div>" +
-      list("rp_sd", "Cơ hội: truy vấn vị trí " + sdRange().join("–"), sd, ["Trang / truy vấn chính", "Vị trí", "Hiển thị", "Điểm"], function (x) { return "<tr><td>" + lk(x.url) + '<div class="xs muted">' + esc(x.main ? x.main.q : "") + '</div></td><td class="ctr">' + (x.main ? String(x.main.pos).replace(".", ",") : "—") + '</td><td class="ctr">' + fmtN(x.imp) + '</td><td class="ctr">' + fmtN(Math.round(x.score)) + "</td></tr>"; }, wait || "Không có (cần số liệu truy vấn + trang từ Search Console).") +
-      list("rp_dc", "Rủi ro: trang đang mất lượt nhấp", dc, ["Trang", "Lượt nhấp", "Giảm"], function (x) { return "<tr><td>" + lk(x.url) + '</td><td class="ctr">' + fmtN(x.clicksPrev) + " → " + fmtN(x.clicksNow) + '</td><td class="ctr wmdown">−' + x.dropPct + "%</td></tr>"; }, wait || "Không có trang nào mất từ 30% lượt nhấp (hoặc chưa có số liệu so sánh 3 tháng).") +
+      list("rp_sd", "Cơ hội: truy vấn vị trí " + sdRange().join("–"), sdV, ["Trang / truy vấn chính", "Vị trí", "Hiển thị", "Điểm"], function (x) { return "<tr><td>" + lk(x.url) + '<div class="xs muted">' + esc(x.main ? x.main.q : "") + '</div></td><td class="ctr">' + (x.main ? String(x.main.pos).replace(".", ",") : "—") + '</td><td class="ctr">' + fmtN(x.imp) + '</td><td class="ctr">' + fmtN(Math.round(x.score)) + "</td></tr>"; }, wait || "Không có (cần số liệu truy vấn + trang từ Search Console).") + (rpTab === "rp_sd" ? more(sd.length) : "") +
+      list("rp_dc", "Rủi ro: trang đang mất lượt nhấp", dcV, ["Trang", "Lượt nhấp", "Giảm"], function (x) { return "<tr><td>" + lk(x.url) + '</td><td class="ctr">' + fmtN(x.clicksPrev) + " → " + fmtN(x.clicksNow) + '</td><td class="ctr wmdown">−' + x.dropPct + "%</td></tr>"; }, wait || "Không có trang nào mất từ 30% lượt nhấp (hoặc chưa có số liệu so sánh 3 tháng).") + (rpTab === "rp_dc" ? more(dc.length) : "") +
       list("rp_lo", "Trang organic chưa có chuyển đổi", lo, ["Trang đích", "Phiên organic"], function (x) { return "<tr><td>" + esc(x.k) + '</td><td class="ctr">' + fmtN(x.s) + "</td></tr>"; }, g && g.landCh ? "Không có trang nào." : "Chưa đủ dữ liệu: bấm “Cập nhật dữ liệu” ở tab Google Analytics.") +
       "</div>";
     var top5 = function (t, a, f) { return a.length ? "\n" + t + ":\n" + a.slice(0, 5).map(function (x, i) { return (i + 1) + ". " + f(x); }).join("\n") : ""; };
@@ -2142,7 +2182,7 @@
       R.rows.map(function (r) { return "- " + r.label + ": " + fv(r.key, r.cur) + " | " + fv(r.key, r.prev) + " | " + fv(r.key, r.ly); }).join("\n") +
       (R.actions.length ? "\n\nVIỆC NÊN LÀM\n" + R.actions.map(function (x, i) { return (i + 1) + ". " + x; }).join("\n") : "") +
       (fcG || fcO ? "\n\nDỰ ĐOÁN THÁNG TỚI (thấp – cơ sở – cao)\n" + [fcG && ["Lượt nhấp", fcG], fcO && ["Phiên organic", fcO]].filter(Boolean).map(function (z) { var x = z[1].fc[0]; return "- " + z[0] + ": " + fmtN(x.lo) + " – " + fmtN(x.base) + " – " + fmtN(x.hi); }).join("\n") : "") +
-      top5("\nCƠ HỘI", sd, function (x) { return short(x.url) + (x.main ? " (" + x.main.q + ", vị trí " + x.main.pos + ")" : ""); }) + top5("\nĐANG MẤT LƯỢT NHẤP", dc, function (x) { return short(x.url) + " (−" + x.dropPct + "%)"; }) + top5("\nTRANG ORGANIC CHƯA CÓ CHUYỂN ĐỔI", lo, function (x) { return x.k + " (" + x.s + " phiên)"; }) +
+      top5("\nCƠ HỘI", sdV, function (x) { return short(x.url) + (x.main ? " (" + x.main.q + ", vị trí " + x.main.pos + ")" : ""); }) + top5("\nĐANG MẤT LƯỢT NHẤP", dcV, function (x) { return short(x.url) + " (−" + x.dropPct + "%)"; }) + top5("\nTRANG ORGANIC CHƯA CÓ CHUYỂN ĐỔI", lo, function (x) { return x.k + " (" + x.s + " phiên)"; }) +
       (R.closing ? "\n\n" + R.closing : "");
     return html;
   }
@@ -2451,7 +2491,7 @@
       return inWorker("opp", [pages, o], function () {
         return { pp: pages.length ? GEO.Algo.pagePriority(o.rows, pages) : null, sd: hasPQ ? GEO.Algo.strikingDistance(o.rows, pages, { brandWords: brand, posMin: o.range[0], posMax: o.range[1] }) : null, dc: o.dNow ? GEO.Algo.contentDecay(o.dNow, o.dPrev, pages, { cannibal: canSet }) : null };
       }).then(function (r) {
-        OPP = { stamp: stamp, crawled: pages.length, pp: r.pp, hasPQ: hasPQ, sd: r.sd, dc: r.dc, rNow: s.decay && s.decay.rNow, rPrev: s.decay && s.decay.rPrev };
+        OPP = { stamp: stamp, days: (cm.gsc || {}).days || null, crawled: pages.length, pp: r.pp, hasPQ: hasPQ, sd: r.sd, dc: r.dc, rNow: s.decay && s.decay.rNow, rPrev: s.decay && s.decay.rPrev };
         perfLog("Cơ hội SEO", t0);
       });
     }).catch(function (e) { OPP = { stamp: stamp, error: e.message || String(e) }; }).then(function () { oppBusy = false; if (/^(opp|webm)$/.test((location.hash || "").slice(1))) rerender(); });
@@ -2492,7 +2532,8 @@
     else {
       var PG = webmPager("sd", sd.pages.length, 10), YES = function (v, bad) { return v === null ? "" : v ? "" : '<span class="pill st-partial">' + bad + "</span> "; };
       out += '<p class="xs">' + fmtN(sd.total) + " trang · " + fmtN(sd.queries) + " truy vấn · " + fmtN(sd.imp) + " lượt hiển thị" + (sd.brandSkipped ? " · bỏ " + fmtN(sd.brandSkipped) + " truy vấn thương hiệu" : "") + "</p>" +
-        '<div class="tbl mt"><table class="htbl"><thead><tr><th>Trang / truy vấn chính</th><th class="ctr">Vị trí</th><th class="ctr">Hiển thị</th><th class="ctr">CTR</th><th class="ctr">Điểm</th><th>Việc cần làm</th></tr></thead><tbody>' +
+        '<p class="oppgain">' + (sd.gain ? "Dự đoán: có thể thêm khoảng <b>" + gainTxt(sd.gain) + "</b> lượt nhấp nếu các trang này lên hạng" : "Dự đoán lượt nhấp: chưa đủ dữ liệu") + " " + tip("Thấp: mỗi truy vấn lên một bậc (11–20 → 7–10 → 4–6 → 1–3). Cao: lên vị trí 1–3. Tính bằng tỷ lệ nhấp thực tế của chính website ở từng bậc, trong cùng khoảng thời gian của số liệu" + (OPP.days ? " (" + OPP.days + " ngày)" : "") + ". Mỗi bậc cần từ 200 lượt hiển thị và 5 lượt nhấp, thiếu thì không dự đoán. Đây là ước tính, không phải cam kết lên hạng.") + "</p>" +
+        '<div class="tbl mt"><table class="htbl"><thead><tr><th>Trang / truy vấn chính</th><th class="ctr">Vị trí</th><th class="ctr">Hiển thị</th><th class="ctr">CTR</th><th class="ctr">Có thể thêm</th><th class="ctr">Điểm</th><th>Việc cần làm</th></tr></thead><tbody>' +
         sd.pages.slice(PG.a, PG.b).map(function (g) {
           var c = g.check, todo = !g.crawled ? '<span class="xs muted">Trang chưa có trong dữ liệu quét</span>' :
             YES(c.titleStart, c.title ? "Đưa truy vấn lên đầu title" : "Title thiếu truy vấn") + YES(c.meta, "Meta thiếu truy vấn") + YES(c.h1, "H1 thiếu truy vấn") + YES(c.lead, "Mở đầu chưa nhắc truy vấn") +
@@ -2501,7 +2542,7 @@
             (!c.anchorHits ? '<div class="xs">Thêm link nội bộ có chữ neo “' + esc(g.main.q) + "” (" + c.inlinks + " trang đang dẫn tới)</div>" : "") +
             (!g.todo ? '<span class="pill st-pass">On-page đã đủ</span>' : "");
           return '<tr><td><a href="' + esc(g.url) + '" target="_blank" rel="noopener">' + short(g.url) + '</a><div class="xs muted">' + esc(g.main.q) + (g.queries.length > 1 ? " · +" + (g.queries.length - 1) + " truy vấn" : "") + "</div></td>" +
-            '<td class="ctr">' + g.main.pos + '</td><td class="ctr">' + fmtN(g.main.imp) + '</td><td class="ctr">' + (g.main.ctr * 100).toFixed(1) + '%</td><td class="ctr">' + fmtN(g.score) + "</td><td>" + todo + "</td></tr>";
+            '<td class="ctr">' + g.main.pos + '</td><td class="ctr">' + fmtN(g.main.imp) + '</td><td class="ctr">' + (g.main.ctr * 100).toFixed(1) + '%</td><td class="ctr">' + (g.gain ? gainTxt(g.gain) : '<span class="muted xs">Chưa đủ dữ liệu</span>') + '</td><td class="ctr">' + fmtN(g.score) + "</td><td>" + todo + "</td></tr>";
         }).join("") + "</tbody></table></div>" + PG.html;
     }
     out += "</div>";
@@ -7221,7 +7262,7 @@
     var sw = TRIAL || ONE ? "" : '<div class="navmode ws2" role="group" aria-label="Không gian làm việc">' + [["audit", "n_wsaudit"], ["ops", "n_wsops"]].map(function (k) { return '<button type="button" data-mode="' + k[0] + '" title="' + MD.NAME[k[0]] + '"' + (k[0] === m ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + ic(k[1]) + '<span class="lbl">' + MD.NAME[k[0]] + "</span></button>"; }).join("") + "</div>";
     var sp = $("nav").dataset.sp = isCS((location.hash || "").slice(1)) ? "cs" : "ana";
     if (!TRIAL) sw = '<div class="navspace" role="group" aria-label="Không gian">' + [["ana", "Analytics", "n_trend"], ["cs", "Content", "n_reports"]].map(function (k) { return '<button type="button" data-space="' + k[0] + '" aria-pressed="' + (k[0] === sp) + '" title="' + k[1] + '"' + (k[0] === sp ? ' class="on"' : "") + '><span class="spic" aria-hidden="true">' + (k[0] === "cs" && !csOpen() ? '<i class="pmcr"></i>' : ic(k[2])) + '</span><span class="lbl">' + k[1] + (k[0] === "cs" && !csOpen() ? '<i class="pmcr" title="Cần ACCESS KEY"></i>' : "") + "</span></button>"; }).join("") + "</div>";
-    $("nav").innerHTML = sw + AREAS.filter(function (a) { return isCS(a[0]) === (sp === "cs") && (TRIAL || ONE || MD.inMode(a[0], m)); }).map(function (a) { var g = a[3] || ""; var lb = g !== last && g ? '<div class="navgrp"><span class="lbl">' + esc(g) + "</span></div>" : ""; last = g; return lb + '<a href="#' + a[0] + '" data-id="' + a[0] + '" title="' + esc(a[1]) + '">' + ic(a[2]) + '<span class="lbl">' + esc(a[1]) + "</span></a>"; }).join("");
+    $("nav").innerHTML = sw + AREAS.filter(function (a) { return isCS(a[0]) === (sp === "cs") && (TRIAL || ONE || MD.inMode(a[0], m)); }).map(function (a) { var g = a[3] || ""; var lb = g !== last && g ? '<div class="navgrp"><span class="lbl">' + esc(g) + "</span></div>" : ""; last = g; return lb + '<a href="#' + a[0] + '" data-id="' + a[0] + '" title="' + esc(a[1]) + '">' + ic(a[2]) + '<span class="lbl">' + esc(a[1]) + (!isCS(a[0]) && proNeed(a[0]) ? '<i class="pmcr" title="Cần ACCESS KEY"></i>' : "") + "</span></a>"; }).join("");
   }
   function route() {
     closeDrawer(); $("app").classList.remove("mopen");
@@ -7359,7 +7400,7 @@
   }
   function stKeys() {
     var P = GEO.Premium, real = !isSample && !!REAL, off = !real || SV.state.status === "readonly", x = P && P.exp(), h = "";
-    if (P && !TRIAL) h = '<h2>ACCESS KEY</h2><p class="muted">Mã gắn với tài khoản của bạn, dùng để mở mục Content.</p>' + (P.open() ? stRow("Tài khoản này đã nhập mã", '<span class="au-ok">Đã mở khóa Content</span> · ' + (x ? "dùng đến " + new Date(x).toLocaleDateString("vi-VN") : "không giới hạn thời gian")) : GEO.Auth && GEO.Auth.state().ready && !GEO.Auth.state().user ? stRow("Chưa đăng nhập", "Đăng nhập trước rồi nhập mã; mã dùng được trên mọi máy của bạn.", '<button class="btn pri sm" type="button" data-augate>Đăng nhập</button>') : '<div class="strow"><div class="pmform stpm">' + P.formHtml() + "</div></div>");
+    if (P && !TRIAL) h = '<h2>ACCESS KEY</h2><p class="muted">Mã gắn với tài khoản của bạn, dùng để mở Content, Cơ hội SEO và Competitors.</p>' + (P.open() ? stRow("Tài khoản này đã nhập mã", '<span class="au-ok">Đã mở khóa cả ba mục</span> · ' + (x ? "dùng đến " + new Date(x).toLocaleDateString("vi-VN") : "không giới hạn thời gian")) : GEO.Auth && GEO.Auth.state().ready && !GEO.Auth.state().user ? stRow("Chưa đăng nhập", "Đăng nhập trước rồi nhập mã; mã dùng được trên mọi máy của bạn.", '<button class="btn pri sm" type="button" data-augate>Đăng nhập</button>') : '<div class="strow"><div class="pmform stpm">' + P.formHtml() + "</div></div>");
     return h + '<h2>API KEY</h2><p class="muted">' + (real ? "Dùng cho dự án " + esc(REAL.project.name || "đang mở") + ". Khóa chỉ lưu trên máy này, không vào bản sao lưu." : "Mở dự án của bạn để nhập API key; dự án mẫu không lưu khóa.") + "</p>" +
       stKey("psi", "PageSpeed Insights", "Đo tốc độ trang và Chrome UX Report.", real && REAL.meta && REAL.meta.psi_api_key, off) + stKey("gem", "Gemini", "Tự hỏi AI cho trang AI Visibility.", real && gemCfg().key, off);
   }
@@ -8597,7 +8638,7 @@
       if ((e.key === "Enter" || e.key === " ") && (d.crit || d.ent || d.issue || d.pgi !== undefined || d.pgu)) { e.preventDefault(); e.target.click(); }
     });
     window.addEventListener("hashchange", route);
-    if (GEO.Premium && !TRIAL) GEO.Premium.on(function (flip) { if (mode === "welcome") return; stSoft(); if (flip) renderNav(); if (isCS((location.hash || "").slice(1)) && (flip || !csOpen())) { if (flip) route(); else rerender("pm-code"); } });
+    if (GEO.Premium && !TRIAL) GEO.Premium.on(function (flip) { if (mode === "welcome") return; stSoft(); if (flip) renderNav(); var pid = (location.hash || "").slice(1); if (flip && pid === "webm") rerender(); if (GEO.Premium.gated(pid) && (flip || !csOpen())) { if (flip) route(); else rerender("pm-code"); } });
     /* 10/12/2026: bấm thẻ dự án → xổ danh sách để chuyển dự án; "Thông tin dự án" nằm cuối danh sách */
     function projMenuClose() { var m = $("projmenu"); if (m) m.remove(); $("projbtn").setAttribute("aria-expanded", "false"); }
     $("projbtn").setAttribute("aria-haspopup", "menu"); $("projbtn").setAttribute("aria-expanded", "false");
