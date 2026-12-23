@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png?v=1">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2F6BFF">
-<link rel="stylesheet" href="assets/styles.min.css?v=20261223g">
+<link rel="stylesheet" href="assets/styles.min.css?v=20261223l">
 </head>
 <body>
 <div id="bootfail" style="font:16px/1.6 Arial,sans-serif;max-width:640px;margin:60px auto;padding:24px 28px;border:2px solid #B45309;border-radius:12px;background:#FFF7ED;color:#3B2410">
@@ -57,21 +57,12 @@
 <div id="shell" hidden style="height:100%">
 <div class="app" id="app">
   <aside class="side" aria-label="Điều hướng chính">
-    <div class="brand"><img class="gxlogo" src="assets/logo-geoxspace-icon.png" alt="" width="48" height="32"><b class="gxname">GEO<span>X</span>SPACE</b><small class="brandsub">Optimize Your Workspace</small></div>
+    <div class="brand"><img class="gxlogo" src="assets/logo-geoxspace-icon.png" alt="" width="48" height="32"><b class="gxname">GEO<span>X</span>SPACE</b><small class="brandsub">Optimize Your Workspace</small><button class="collapse-btn" id="collapse" type="button" title="Thu gọn menu" aria-label="Thu gọn hoặc mở rộng menu"><span class="collapse-ico" data-ic="panel"></span></button></div>
     <nav class="nav" id="nav"></nav>
     <div class="sideacct" id="sideacct"></div>
     <div class="sidefoot">
       <div class="sfrow">
-      <button class="sidebtn setbtn" id="setbtn" type="button" aria-expanded="false" aria-controls="setmenu"><span data-ic="settings"></span><span class="lbl">Cài đặt</span></button>
-      <button class="sidebtn sfic" type="button" data-guide title="Hướng dẫn sử dụng" aria-label="Hướng dẫn sử dụng"><span data-ic="info"></span><span class="lbl">Hướng dẫn</span></button>
-      <button class="sidebtn sfic collapse-btn" id="collapse" type="button" title="Thu gọn menu" aria-label="Thu gọn hoặc mở rộng menu"><span class="collapse-ico" data-ic="panel"></span><span class="lbl">Thu gọn</span></button>
-      </div>
-      <div class="setmenu" id="setmenu" hidden>
-      <button class="sidebtn" id="theme" type="button"><span id="themeico"></span><span class="lbl" id="themelbl">Nền tối</span></button>
-      <button class="sidebtn" id="acctbtn" type="button"><span data-ic="user"></span><span class="lbl">Tài khoản</span></button>
-      <button class="sidebtn" id="customize" type="button"><span data-ic="palette"></span><span class="lbl">Tùy chỉnh</span></button>
-      <button class="sidebtn" id="relbtn" type="button" hidden><span data-ic="bolt"></span><span class="lbl">Phát hành</span></button>
-      <button class="sidebtn" id="genobtn" type="button"><span id="genoico"></span><span class="lbl" id="genolbl">Trợ lý Geno</span></button>
+      <button class="sidebtn setbtn" id="setbtn" type="button" title="Cài đặt" aria-label="Cài đặt"><span data-ic="settings"></span><span class="lbl">Cài đặt</span></button>
       </div>
     </div>
   </aside>
@@ -99,50 +90,50 @@
 <input type="file" id="restore-file" accept=".json,application/json" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script defer src="src/projects.js?v=20261223g"></script>
-<script defer src="src/sample.js?v=20261223g"></script>
-<script defer src="src/db.js?v=20261223g"></script>
-<script defer src="src/leaves.js?v=20261223g"></script>
-<script defer src="src/theme.js?v=20261223g"></script>
-<script defer src="src/criteria.js?v=20261223g"></script>
-<script defer src="src/shortnames.js?v=20261223g"></script>
-<script defer src="src/plain.js?v=20261223g"></script>
-<script defer src="src/save.js?v=20261223g"></script>
-<script defer src="src/backup.js?v=20261223g"></script>
-<script defer src="src/sync.js?v=20261223g"></script>
-<script defer src="src/autocheck.js?v=20261223g"></script>
-<script defer src="src/lighthouse.js?v=20261223g"></script>
-<script defer src="src/aiprompt.js?v=20261223g"></script>
-<script defer src="src/platform.js?v=20261223g"></script>
-<script defer src="src/algo.min.js?v=20261223g"></script>
-  <script defer src="src/diag.js?v=20261223g"></script>
-<script defer src="src/rules.js?v=20261223g"></script>
-<script defer src="src/analyzer.js?v=20261223g"></script>
-<script defer src="src/fetcher.js?v=20261223g"></script>
-<script defer src="src/crawler.js?v=20261223g"></script>
-<script defer src="src/judge.js?v=20261223g"></script>
-<script defer src="src/autopilot.js?v=20261223g"></script>
-<script defer src="src/methods.js?v=20261223g"></script>
-<script defer src="src/explorer.js?v=20261223g"></script>
-<script defer src="src/tech.js?v=20261223g"></script>
-<script defer src="src/gindex.js?v=20261223g"></script>
-<script defer src="src/rival.js?v=20261223g"></script>
-<script defer src="src/crw.js?v=20261223g"></script>
-<script defer src="src/crwplus.js?v=20261223g"></script>
-<script defer src="src/entsetup.js?v=20261223g"></script>
-<script defer src="src/profiles.js?v=20261223g"></script>
-<script defer src="src/extsrc.js?v=20261223g"></script>
-<script defer src="src/webm.js?v=20261223g"></script>
-<script defer src="src/gsc.js?v=20261223g"></script>
-<script defer src="src/gdrive.js?v=20261223g"></script>
-<script defer src="src/excel.js?v=20261223g"></script>
-<script defer src="src/seo-engine.js?v=20261223g"></script>
-<script defer src="src/modes.js?v=20261223g"></script>
-<script defer src="src/content.js?v=20261223g"></script>
-<script defer src="src/geno-kb.js?v=20261223g"></script><script defer src="src/geno-data.js?v=20261223g"></script><script defer src="src/geno-nlu.js?v=20261223g"></script><script defer src="src/geno.js?v=20261223g"></script>
-<script defer src="src/pwa.js?v=20261223g"></script>
-<script defer src="src/premium.js?v=20261223g"></script>
-<script defer src="src/auth.js?v=20261223g"></script>
-<script defer src="src/app.min.js?v=20261223g"></script>
+<script defer src="src/projects.js?v=20261223l"></script>
+<script defer src="src/sample.js?v=20261223l"></script>
+<script defer src="src/db.js?v=20261223l"></script>
+<script defer src="src/leaves.js?v=20261223l"></script>
+<script defer src="src/theme.js?v=20261223l"></script>
+<script defer src="src/criteria.js?v=20261223l"></script>
+<script defer src="src/shortnames.js?v=20261223l"></script>
+<script defer src="src/plain.js?v=20261223l"></script>
+<script defer src="src/save.js?v=20261223l"></script>
+<script defer src="src/backup.js?v=20261223l"></script>
+<script defer src="src/sync.js?v=20261223l"></script>
+<script defer src="src/autocheck.js?v=20261223l"></script>
+<script defer src="src/lighthouse.js?v=20261223l"></script>
+<script defer src="src/aiprompt.js?v=20261223l"></script>
+<script defer src="src/platform.js?v=20261223l"></script>
+<script defer src="src/algo.min.js?v=20261223l"></script>
+  <script defer src="src/diag.js?v=20261223l"></script>
+<script defer src="src/rules.js?v=20261223l"></script>
+<script defer src="src/analyzer.js?v=20261223l"></script>
+<script defer src="src/fetcher.js?v=20261223l"></script>
+<script defer src="src/crawler.js?v=20261223l"></script>
+<script defer src="src/judge.js?v=20261223l"></script>
+<script defer src="src/autopilot.js?v=20261223l"></script>
+<script defer src="src/methods.js?v=20261223l"></script>
+<script defer src="src/explorer.js?v=20261223l"></script>
+<script defer src="src/tech.js?v=20261223l"></script>
+<script defer src="src/gindex.js?v=20261223l"></script>
+<script defer src="src/rival.js?v=20261223l"></script>
+<script defer src="src/crw.js?v=20261223l"></script>
+<script defer src="src/crwplus.js?v=20261223l"></script>
+<script defer src="src/entsetup.js?v=20261223l"></script>
+<script defer src="src/profiles.js?v=20261223l"></script>
+<script defer src="src/extsrc.js?v=20261223l"></script>
+<script defer src="src/webm.js?v=20261223l"></script>
+<script defer src="src/gsc.js?v=20261223l"></script>
+<script defer src="src/gdrive.js?v=20261223l"></script>
+<script defer src="src/excel.js?v=20261223l"></script>
+<script defer src="src/seo-engine.js?v=20261223l"></script>
+<script defer src="src/modes.js?v=20261223l"></script>
+<script defer src="src/content.js?v=20261223l"></script>
+<script defer src="src/geno-kb.js?v=20261223l"></script><script defer src="src/geno-data.js?v=20261223l"></script><script defer src="src/geno-nlu.js?v=20261223l"></script><script defer src="src/geno.js?v=20261223l"></script>
+<script defer src="src/pwa.js?v=20261223l"></script>
+<script defer src="src/premium.js?v=20261223l"></script>
+<script defer src="src/auth.js?v=20261223l"></script>
+<script defer src="src/app.min.js?v=20261223l"></script>
 </body>
 </html>

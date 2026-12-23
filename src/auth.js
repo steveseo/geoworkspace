@@ -24,6 +24,10 @@
   function isAlias(e) { return String(e || "").slice(-ALIAS.length) === ALIAS; }
   function shown(e) { return isAlias(e) ? String(e).slice(0, -ALIAS.length) : String(e || ""); }
   function pwOk(p) { return String(p || "").length >= 6; }
+  /* Đổi mật khẩu (docs/CAI-DAT.md): "" = hợp lệ */
+  function pwCheck(cur, nw, again) {
+    return !cur ? "Nhập mật khẩu hiện tại." : !pwOk(nw) ? "Mật khẩu mới cần ít nhất 6 ký tự." : nw !== again ? "Hai lần nhập mật khẩu mới chưa giống nhau." : nw === cur ? "Mật khẩu mới phải khác mật khẩu hiện tại." : "";
+  }
   var MSG = {
     "auth/invalid-credential": "Sai tên đăng nhập/email hoặc mật khẩu.", "auth/wrong-password": "Sai tên đăng nhập/email hoặc mật khẩu.", "auth/user-not-found": "Sai tên đăng nhập/email hoặc mật khẩu.",
     "auth/invalid-email": "Email không hợp lệ.", "auth/email-already-in-use": "Email này đã có tài khoản. Hãy đăng nhập.",
@@ -57,7 +61,7 @@
       .then(function () {
         var app = firebase.apps.length ? firebase.app() : firebase.initializeApp(c);
         auth = app.auth(); auth.languageCode = "vi";
-        auth.onAuthStateChanged(function (u) { st.user = u ? { uid: u.uid, email: u.email || "", name: u.displayName || "", photo: u.photoURL || "", provider: (u.providerData[0] || {}).providerId || "", verified: !!u.emailVerified } : null; st.ready = true; st.busy = ""; if (u) lsSet(SKIP, null); route(u); });
+        auth.onAuthStateChanged(function (u) { st.user = u ? { uid: u.uid, email: u.email || "", name: u.displayName || "", photo: u.photoURL || "", provider: (u.providerData[0] || {}).providerId || "", verified: !!u.emailVerified, pw: (u.providerData || []).some(function (p) { return p && p.providerId === "password"; }) } : null; st.ready = true; st.busy = ""; if (u) lsSet(SKIP, null); route(u); });
       }).catch(function (e) { st.ready = true; loading = null; fail(e); });
     return loading;
   }
@@ -102,6 +106,11 @@
     if (!email) { st.err = "Nhập email ở ô trên rồi bấm Quên mật khẩu."; emit(); return; }
     return run("reset", auth.sendPasswordResetEmail(email)).then(function () { if (!st.err) { st.err = ""; st.note = "Đã gửi thư đặt lại mật khẩu tới " + email + ". Kiểm tra cả thư rác."; emit(); } });
   }
+  /* Màn Cài đặt: trả về Promise, lỗi là câu tiếng Việt */
+  function setErr(e) { var c = e && e.code; throw new Error(c === "auth/wrong-password" || c === "auth/invalid-credential" ? "Mật khẩu hiện tại chưa đúng." : /^auth\/(weak-password|too-many-requests|network-request-failed)$/.test(c) ? MSG[c] : "Chưa lưu được" + (c ? " (" + c + ")" : "") + ". Thử lại sau."); }
+  function rename(n) { return auth.currentUser.updateProfile({ displayName: n }).then(function () { if (st.user) st.user.name = n; emit(); }, setErr); }
+  function changePw(cur, nw) { var u = auth.currentUser; return u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, cur)).then(function () { return u.updatePassword(nw); }).catch(setErr); }
+  function resend() { return auth.currentUser.sendEmailVerification().catch(setErr); }
   function signOut() { if (auth) return auth.signOut(); }
   function skip() { lsSet(SKIP, "1"); emit(); }
   function saveConfig(txt) {
@@ -157,7 +166,7 @@
   /* Trạng thái đồng bộ cho khung Tài khoản */
   function syncHtml() {
     var S = G.Sync; if (!S || !st.user) return "";
-    var ss = S.state(), t = ss.status === "busy" ? "Đang đồng bộ…" : ss.status === "wait" ? "! Có thay đổi, sẽ đồng bộ sau ít giây" : ss.status === "err" ? "✕ Chưa đồng bộ được" : ss.status === "ok" ? "✓ Đã đồng bộ " + when(ss.at) : "Chưa đồng bộ";
+    var ss = S.state(), t = ss.status === "busy" ? "Đang đồng bộ…" : ss.status === "wait" ? "! Có thay đổi, sẽ đồng bộ sau ít giây" : ss.status === "err" ? "✕ Chưa đồng bộ được" : ss.status === "ok" ? "Đã đồng bộ " + when(ss.at) : "Chưa đồng bộ";
     return '<div class="mt"><div class="xs"><b>Đồng bộ</b> · <span class="' + (ss.status === "err" ? "au-bad" : ss.status === "ok" ? "au-ok" : "muted") + '">' + esc(t) + "</span></div>" + (ss.err ? '<div class="note warn mt">' + esc(ss.err) + "</div>" : "") +
       (ss.remoteNewer ? '<div class="note mt">Có bản mới hơn từ ' + esc((ss.remote && ss.remote.by) || "máy khác") + '.</div>' : "") +
       '<div class="au-act mt"><button class="btn" type="button" data-ausync="now"' + (ss.status === "busy" ? " disabled" : "") + '>Đồng bộ ngay</button>' + (ss.remoteNewer ? '<button class="btn" type="button" data-ausync="cloud">Tải bản mới</button>' : "") + "</div></div>";
@@ -292,5 +301,5 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target && (e.target.id === "au-pw" || e.target.id === "au-email")) { var b = document.querySelector("[data-auemail]"); if (b) b.click(); } });
 
   if (G.Sync) G.Sync.on(function () { emit(); });
-  G.Auth = { DEF: DEF, genoMood: genoMood, projMood: projMood, genoInner: genoInner, waveSvg: waveSvg, sideHtml: sideHtml, ribbonSvg: ribbonSvg, hello: hello, initial: initial, parseConfig: parseConfig, validEmail: validEmail, toLogin: toLogin, isAlias: isAlias, shown: shown, pwOk: pwOk, errMsg: errMsg, start: start, acctHtml: acctHtml, cfgHtml: cfgHtml, state: function () { return st; }, configured: function () { return !!config(); }, onChange: function (f) { onChange = f; } };
+  G.Auth = { DEF: DEF, genoMood: genoMood, projMood: projMood, genoInner: genoInner, waveSvg: waveSvg, sideHtml: sideHtml, ribbonSvg: ribbonSvg, hello: hello, initial: initial, parseConfig: parseConfig, validEmail: validEmail, toLogin: toLogin, isAlias: isAlias, shown: shown, pwOk: pwOk, pwCheck: pwCheck, rename: rename, changePw: changePw, resend: resend, syncHtml: syncHtml, msgs: msgs, errMsg: errMsg, start: start, acctHtml: acctHtml, cfgHtml: cfgHtml, state: function () { return st; }, configured: function () { return !!config(); }, onChange: function (f) { onChange = f; } };
 })();

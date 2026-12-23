@@ -32,7 +32,7 @@ window.GEO = window.GEO || {};
   function emit() { var o = open(), flip = last !== null && o !== last; last = o; subs.forEach(function (f) { try { f(flip); } catch (e) { /* bỏ qua */ } }); }
 
   /* ---------- Firestore ---------- */
-  function netMsg(e) { return e && e.code === "permission-denied" ? "Máy chủ chưa bật mã Premium. Báo người quản trị cập nhật quy tắc Firebase." : "Chưa kiểm tra được mã. Kiểm tra kết nối mạng rồi thử lại."; }
+  function netMsg(e) { return e && e.code === "permission-denied" ? "Máy chủ chưa bật ACCESS KEY. Báo người quản trị cập nhật quy tắc Firebase." : "Chưa kiểm tra được mã. Kiểm tra kết nối mạng rồi thử lại."; }
   function snap(d) { return d.exists ? d.data() : null; }
   function readCode(db, code) { return db.collection("codes").doc(code).get().then(snap, function (e) { if (e && e.code === "permission-denied") return { uid: "?" }; throw e; }); }
   /* → {state, exp} */
@@ -77,10 +77,10 @@ window.GEO = window.GEO || {};
   function formHtml() {
     var a = G.Auth && G.Auth.state(), er = st.err ? '<p class="pmerr" role="alert">' + esc(st.err) + "</p>" : "";
     if (!user()) return a && !a.ready ? '<h3>Đang kiểm tra tài khoản…</h3><p class="muted">Chờ một chút nhé.</p>' :
-      '<h3>Đăng nhập để mở khóa</h3><p class="muted">Mã Premium gắn với tài khoản của bạn, dùng được trên mọi máy.</p><button class="btn pri" type="button" data-augate>Đăng nhập</button>';
+      '<h3>Đăng nhập để mở khóa</h3><p class="muted">ACCESS KEY gắn với tài khoản của bạn, dùng được trên mọi máy.</p><button class="btn pri" type="button" data-augate>Đăng nhập</button>';
     if (st.status === "check" || !st.status) return '<h3>Đang kiểm tra mã…</h3><p class="muted">Chờ một chút nhé.</p>';
     if (st.status === "err") return "<h3>Chưa kiểm tra được mã</h3>" + er + '<button class="btn" type="button" data-pmretry>Thử lại</button>';
-    return '<h3>Nhập mã mở khóa</h3><p class="muted">Mỗi mã dùng cho một tài khoản.</p><form data-pmform><label for="pm-code">Mã Premium</label><input id="pm-code" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="GEOX-XXXX-XXXX-XXXX" value="' + esc(st.typed || "") + '">' + er +
+    return '<h3>Nhập mã mở khóa</h3><p class="muted">Mỗi mã dùng cho một tài khoản.</p><form data-pmform><label for="pm-code">ACCESS KEY</label><input id="pm-code" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="GEOX-XXXX-XXXX-XXXX" value="' + esc(st.typed || "") + '">' + er +
       '<button class="btn pri" type="submit"' + (st.busy ? " disabled" : "") + ">" + (st.busy ? "Đang mở khóa…" : "Mở khóa Content") + "</button></form>";
   }
   document.addEventListener("submit", function (e) { if (!e.target.matches || !e.target.matches("[data-pmform]")) return; e.preventDefault(); st.typed = document.getElementById("pm-code").value; redeem(st.typed); });
@@ -91,5 +91,5 @@ window.GEO = window.GEO || {};
   if (G.Sync) G.Sync.on(function () { setTimeout(sync, 0); });
   setInterval(function () { if (last && !open()) emit(); if (uid && !document.hidden) { var c = load(); if (c && Date.now() - c.at > DAY / 2) check(); } }, 6e5);
   last = open();
-  G.Premium = { open: open, on: function (f) { subs.push(f); }, formHtml: formHtml, check: check, _t: { norm: norm, judge: judge, fresh: fresh, status: status, claim: claim } };
+  G.Premium = { open: open, exp: function () { var c = load(); return c && c.exp != null ? c.exp : null; }, on: function (f) { subs.push(f); }, formHtml: formHtml, check: check, _t: { norm: norm, judge: judge, fresh: fresh, status: status, claim: claim } };
 })();

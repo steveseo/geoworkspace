@@ -234,7 +234,7 @@ div.w-last .w-dom{white-space:normal}button.w-last b{white-space:normal;display:
 .w-head{display:flex;align-items:center;gap:16px;margin:28px 0 12px;min-height:34px}
 .welcome .w-head h1{font-size:15px;font-weight:600;letter-spacing:0;margin:0}#w-count{font-size:13px;font-weight:400;margin-left:4px}
 #w-q{width:240px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px}#w-q:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
-.w-links{display:flex;gap:18px;margin-left:auto;font-size:13px}.w-links[hidden]{display:none}.w-links .lnk{background:none;border:0;padding:0;color:var(--primary);font:inherit;cursor:pointer}.w-links .lnk:hover{text-decoration:underline}
+.w-links{display:flex;gap:18px;margin-left:auto;font-size:13px}.w-links[hidden]{display:none}.w-links .lnk{background:none;border:0;padding:0;color:var(--primary);font:inherit;cursor:pointer}.w-links .lnk:hover{color:var(--primary);}
 .w-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 #w-sync,#w-ro,#w-err{margin:16px 0 0}#w-sync .lnk,#w-gone .lnk{border:0;background:none;padding:0;color:var(--primary);font:inherit;cursor:pointer}#w-sync b{font-weight:600}#w-gone{margin:16px 0 0}.w-none{margin:0;font-size:13px}
 .w-card{display:flex;align-items:center;gap:14px;min-width:0;min-height:84px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:transform .15s,box-shadow .15s,border-color .15s}.w-card[hidden]{display:none}
@@ -357,7 +357,7 @@ div.w-last .w-dom{white-space:normal}button.w-last b{white-space:normal;display:
 
 /* Giai đoạn 2: form, trạng thái lưu */
 .projcard{display:block;width:100%;font:inherit;color:inherit;cursor:pointer}
-.projcard:hover .n{text-decoration:underline}
+.projcard:hover .n{color:var(--primary);}
 .fld{margin-bottom:14px}
 .fld label{display:block;font-size:var(--fs-sm);font-weight:600;margin-bottom:6px}
 .fld .req{color:var(--err)}
@@ -386,7 +386,7 @@ div.w-last .w-dom{white-space:normal}button.w-last b{white-space:normal;display:
 .hb-list{margin-bottom:12px}.hb-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.hb-row>.btn{flex:none}
 .hb-open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:4px 8px 4px 0;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.hb-open b{font-size:14px;font-weight:600}.hb-open:hover b{color:var(--primary)}.hb-open:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
 .hb-open .w-av{width:40px;height:40px}.hb-on{color:var(--primary)}
-.hb-back{border:0;background:none;padding:0;margin:0 0 8px;color:var(--primary);font:inherit;font-size:13px;cursor:pointer}.hb-back:hover{text-decoration:underline}
+.hb-back{border:0;background:none;padding:0;margin:0 0 8px;color:var(--primary);font:inherit;font-size:13px;cursor:pointer}.hb-back:hover{color:var(--primary);}
 .hb-del{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .drawer .pmseg{margin:4px 0 18px}.pmtab p{margin:0 0 10px}.pmtab .btn{margin-top:4px}.pmtab .sec{padding-bottom:18px}.pmwarn{color:var(--warn)}
 .card.danger{border-color:color-mix(in srgb,var(--err) 35%,var(--line))}
@@ -823,7 +823,7 @@ details.srcset[open]>summary{margin-bottom:8px}
 @keyframes crpulse{50%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.crdot{animation:none}}
 [data-badge="minimal"] .cmeta{gap:0}[data-badge="minimal"] .cmeta .lvp+.prio::before{margin:0 6px}
-.swname .linkbtn{border:0;background:none;padding:0;color:var(--primary-strong);text-decoration:underline;cursor:pointer;font:inherit}
+.swname .linkbtn{border:0;background:none;padding:0;color:var(--primary-strong);cursor:pointer;font:inherit}
 
 /* ===== 18/11/2026: thanh trên cùng dạng khối nổi bo góc, mờ nhẹ ===== */
 .top{margin:12px 16px 0;border-radius:var(--r-lg);height:56px;
@@ -898,8 +898,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--primary);cursor:pointe
 label.chk{cursor:pointer}
 summary{cursor:pointer;transition:color .15s}
 summary:hover{color:var(--primary-strong)}
-.page a:not(.btn):not(.swatch){text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:2px;transition:text-decoration-color .15s}
-.page a:not(.btn):not(.swatch):hover{text-decoration:underline;text-decoration-color:currentColor}
 /* Ô màu và chấm màu: rê chuột nổi nhẹ */
 input[type=color]{cursor:pointer;transition:transform .1s}
 input[type=color]:hover,.swatch:hover{transform:scale(1.06)}
@@ -999,7 +997,7 @@ input[type=color]:hover,.swatch:hover{transform:scale(1.06)}
 .tmlist li.no{border-color:color-mix(in srgb,var(--sc-bad) 35%,var(--line))}
 .tmtxt{display:flex;flex-direction:column;min-width:0}
 .tmtxt a{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
-.tmtxt a:hover{text-decoration:underline}
+.tmtxt a:hover{color:var(--primary);}
 .tmtxt small{color:var(--muted);font-size:var(--fs-xs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tmlist .pill{justify-self:end}
 .tmcl .cardhead{align-items:flex-start;gap:12px}
@@ -1007,8 +1005,8 @@ input[type=color]:hover,.swatch:hover{transform:scale(1.06)}
 .tmcl .cardhead a b{word-break:break-word}
 .btn.danger{color:var(--sc-bad);border-color:color-mix(in srgb,var(--sc-bad) 40%,var(--line))}
 .btn.danger:hover:not(:disabled){background:color-mix(in srgb,var(--sc-bad) 8%,var(--surface))!important;border-color:var(--sc-bad)!important}
-.canurl{text-decoration:none}.canurl:hover{text-decoration:underline}
-.tmcl .cardhead a{text-decoration:none;color:var(--ink)}.tmcl .cardhead a:hover{color:var(--primary-strong);text-decoration:underline}.tmtxt a{color:var(--ink)}.tmtxt a:hover{color:var(--primary-strong)}
+.canurl{text-decoration:none}.canurl:hover{color:var(--primary);}
+.tmcl .cardhead a{text-decoration:none;color:var(--ink)}.tmcl .cardhead a:hover{color:var(--primary-strong);}.tmtxt a{color:var(--ink)}.tmtxt a:hover{color:var(--primary-strong)}
 
 /* Chân trang báo cáo in: tên tổ chức · GEO Workspace · bản quyền; bỏ đầu/chân trang mặc định của trình duyệt (đường dẫn file, ngày giờ) */
 .rfoot{margin-top:28px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);text-align:center}
@@ -1160,11 +1158,11 @@ input[type=color]:hover,.swatch:hover{transform:scale(1.06)}
 .evg ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
 .evg li{overflow-wrap:anywhere;line-height:1.45}
 .evg li a{color:var(--ink);text-decoration:none}
-.evg li a:hover{color:var(--primary-strong);text-decoration:underline}
+.evg li a:hover{color:var(--primary-strong);}
 .evg li.evmore{display:none}
 .evg.open li.evmore{display:list-item}
 .evtier{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
-.linkbtn{border:0;background:none;padding:0;color:var(--primary-strong);text-decoration:underline;cursor:pointer;font:inherit;margin-top:4px}
+.linkbtn{border:0;background:none;padding:0;color:var(--primary-strong);cursor:pointer;font:inherit;margin-top:4px}
 /* ---------- 01/12/2026: bỏ khung nền cho điểm nhóm và nhãn Fail — chỉ còn chữ màu (người dùng yêu cầu) ---------- */
 .gchip{background:none!important;padding:0!important;border:0!important;border-radius:0!important;font-weight:700;font-variant-numeric:tabular-nums}
 .pill.st-fail,[data-badge="minimal"] .pill.st-fail{background:none!important;border:0!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
@@ -1275,7 +1273,7 @@ abbr.gl{text-decoration:underline dotted color-mix(in srgb,currentColor 55%,tran
 .ctbl tr.r-bad>td{background:color-mix(in srgb,var(--vbad) 5%,transparent)}
 .cfull.cf-bad{color:var(--vbad);font-weight:500}.cfull.cf-warn{color:var(--vwarn);font-weight:500}.cfull.cf-ok{color:var(--vok)}
 /* Nhãn trạng thái: biểu tượng thay cho chấm tròn */
-:root[data-badge="minimal"] .pill.st-pass::before,:root[data-badge="minimal"] .pill.st-observed::before{content:"✓";width:auto;height:auto;background:none;font-weight:800}
+:root[data-badge="minimal"] .pill.st-pass::before,:root[data-badge="minimal"] .pill.st-observed::before{content:none!important}
 :root[data-badge="minimal"] .pill.st-fail::before{content:"✕";width:auto;height:auto;background:none;font-weight:800}
 :root[data-badge="minimal"] .pill.st-partial::before,:root[data-badge="minimal"] .pill.st-unverified::before{content:"!";width:auto;height:auto;background:none;font-weight:800}
 /* Hiệu ứng khi vừa đổi trạng thái */
@@ -1480,7 +1478,7 @@ li.evi:hover .evdel,li.evi .evdel:focus-visible{opacity:1}
 .tmfl button b{font-size:var(--fs-xs)}
 .tmnav{max-height:none;overflow:visible}
 .tmdh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.tmdh h3{margin:6px 0 0;font-size:var(--fs-lg);line-height:1.35}.tmdh h3 a{color:inherit;text-decoration:none}.tmdh h3 a:hover{text-decoration:underline}
+.tmdh h3{margin:6px 0 0;font-size:var(--fs-lg);line-height:1.35}.tmdh h3 a{color:inherit;text-decoration:none}.tmdh h3 a:hover{color:var(--primary);}
 .tmact{white-space:nowrap;flex:none}
 .tmlist li.tmr a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -1669,7 +1667,7 @@ li.evi:hover .evdel,li.evi .evdel:focus-visible{opacity:1}
 .evaff{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 .evafh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:6px;font-size:13px}
 .evafh .evago{margin-left:auto;background:none;border:0;padding:2px 0;color:var(--acc,#5B8DEF);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
-.evafh .evago:hover{text-decoration:underline}
+.evafh .evago:hover{color:var(--primary);}
 .evalist{list-style:none;margin:0;padding:0}
 .evalist li{padding:7px 0;border-bottom:1px solid var(--line);min-width:0}
 .evalist li:last-child{border-bottom:0}
@@ -2526,12 +2524,17 @@ summary { font-weight: 600; }
 .top .topproj{width:240px;max-width:240px;grid-template-columns:28px minmax(0,1fr) 14px}
 .top .topproj .pchev{grid-row:1/3;grid-column:3;font-size:14px;line-height:1;opacity:.8;align-self:center;margin-top:-6px}
 .projmenu{position:fixed;z-index:80;width:280px;max-height:min(600px,calc(100vh - 90px));overflow:auto;padding:6px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
-.projmenu .pmh{font-size:11px;color:var(--muted);padding:4px 10px 6px}
-.projmenu .pmit{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:7px 10px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.projmenu .pmh{font-size:11px;font-weight:600;color:var(--muted);padding:6px 10px}
+.projmenu .pmlist{max-height:max(76px,min(320px,calc(100vh - 340px)));overflow:auto}
+.projmenu .pmit{display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 10px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .projmenu .pmit:hover,.projmenu .pmit:focus-visible{background:var(--surface-2)}
-.projmenu .pmit.on .pmn{color:var(--primary)}
-.projmenu .pmn{font-size:13px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.projmenu .pmd{font-size:11px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.projmenu .pmit .w-av{width:24px;height:24px;border-radius:7px;font-size:12px}
+.projmenu .pmit>svg{flex:none;width:18px;height:18px;color:var(--muted)}.projmenu .pmact>svg{margin:0 3px}
+.projmenu .pmit.on .pmn,.projmenu .pmit.on>svg{color:var(--primary)}.projmenu .pmit.on .pmn{font-weight:600}
+.projmenu .pmn{flex:1;min-width:0;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.projmenu .pmwarn{flex:none;font-size:11px}
+.projmenu .pmit:disabled{opacity:.45;cursor:default;background:none}
+:root[data-theme="dark"] .projmenu{border-color:rgba(255,255,255,.12)}:root[data-theme="dark"] .projmenu .pmsep{background:rgba(255,255,255,.12)}
 .projmenu .pmsep{height:1px;background:var(--line);margin:6px 4px}
 @media (max-width:760px){.top .topproj{width:44px;max-width:44px;grid-template-columns:28px}.top .topproj .pchev{display:none}.projmenu{width:min(280px,calc(100vw - 24px))}}
 /* 10/12/2026: nút xổ xuống của thẻ dự án: mũi tên SVG giữa ô tròn nhỏ, xoay khi mở */
@@ -2743,7 +2746,7 @@ summary { font-weight: 600; }
 .seotbl{width:100%;table-layout:fixed}.seotbl th:first-child,.seotbl td:first-child{width:auto}.seotbl th.num,.seotbl td.num{width:84px;white-space:nowrap}.seotbl th.ctr,.seotbl td.ctr{width:124px}.seotbl .sst{width:108px}.seotbl .ssrc{width:64px}@media (max-width:1180px){.seotbl .ssrc{display:none}.seotbl th.ctr,.seotbl td.ctr{width:120px}.seotbl th.num,.seotbl td.num{width:76px}}.seotbl th.num,.seotbl td.num{text-align:right}.seotbl th,.seotbl td{padding-left:8px;padding-right:8px}.seotbl select.ovrange{min-width:0;padding:5px 24px 5px 8px;font-size:13px}.seotbl td.num .kwsub{white-space:nowrap}.seotbl td:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seotbl td .kwname,.seotbl td .kwurl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.seotbl select{width:100%}
 
 /* 14/12/2026: SEO A–Z 1d — trang mục tiêu */
-.seotbl .kmline{white-space:normal;line-height:1.5}.seotbl .kmline .linkbtn{border:0;background:none;padding:0;color:var(--primary-strong);text-decoration:underline;cursor:pointer;font:inherit}.seotbl td .kmurl{display:inline;max-width:100%}
+.seotbl .kmline{white-space:normal;line-height:1.5}.seotbl .kmline .linkbtn{border:0;background:none;padding:0;color:var(--primary-strong);cursor:pointer;font:inherit}.seotbl td .kmurl{display:inline;max-width:100%}
 .seotbl tr.kmedit td{white-space:normal;overflow:visible;background:var(--bg2,transparent)}.kmform{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.kmform select{flex:0 1 300px;min-width:0}.kmform input{flex:1 1 160px;min-width:0}.kmform .btn{flex:0 0 auto}
 
 /* 15/12/2026: Kiểu 2 · Trung tính (docs/DESIGN-SYSTEM.md) — menu xám ấm, mục chọn xanh lá nhạt, nút SEO · GEO, thẻ Việc làm hôm nay */
@@ -2757,7 +2760,7 @@ summary { font-weight: 600; }
 .navmode{display:flex;align-items:center;gap:6px;padding:2px 10px 8px;font-size:14px;line-height:1.4}
 .nav .navmode a{display:inline;height:auto!important;padding:0!important;background:none!important;box-shadow:none!important;color:var(--side-muted)!important;font-weight:500}
 .nav .navmode a.on{color:var(--primary)!important;font-weight:600}
-.nav .navmode a:hover{text-decoration:underline}
+.nav .navmode a:hover{color:#fff;}
 .navmode .navdot{color:var(--side-muted)}
 .app.collapsed .navmode{flex-direction:column;gap:0;padding:2px 0 6px;font-size:12px}
 .app.collapsed .navmode .navdot{display:none}
@@ -2767,10 +2770,10 @@ summary { font-weight: 600; }
 .tdjobs td{overflow-wrap:anywhere}
 .tdjobs .tdn{width:28px;color:var(--muted)}.tdjobs .tdl{width:96px;font-weight:500}.tdjobs .tdd{width:60px;color:var(--muted);white-space:nowrap}.tdjobs .tdg{width:56px;text-align:right;white-space:nowrap}
 .tdjobs .lv-hi{color:#A32D2D}.tdjobs .lv-md{color:#854F0B}.tdjobs .lv-lo{color:#3B6D11}
-:root[data-theme="dark"] .tdjobs .lv-hi{color:#F09595}:root[data-theme="dark"] .tdjobs .lv-md{color:#FAC775}:root[data-theme="dark"] .tdjobs .lv-lo{color:#97C459}.tdjobs .tdg a,.tdjobs .tdg a:visited{color:var(--primary-strong);text-decoration:none;font-weight:500}.tdjobs .tdg a:hover{text-decoration:underline}
+:root[data-theme="dark"] .tdjobs .lv-hi{color:#F09595}:root[data-theme="dark"] .tdjobs .lv-md{color:#FAC775}:root[data-theme="dark"] .tdjobs .lv-lo{color:#97C459}.tdjobs .tdg a,.tdjobs .tdg a:visited{color:var(--primary-strong);text-decoration:none;font-weight:500}.tdjobs .tdg a:hover{color:var(--primary);}
 :root:root:root .nav .navmode a{color:var(--side-muted)!important;font-size:14px!important;font-weight:500!important;min-height:0!important}:root:root:root .nav .navmode a.on{color:var(--primary)!important;font-weight:600!important}:root:root:root[data-preset="neutral"] .nav .navmode a{color:#888780!important}:root:root:root[data-preset="neutral"] .nav .navmode a.on{color:#3B6D11!important}
 :root:root:root .nav .navmode a{-webkit-text-fill-color:currentColor!important}
-.navmode button{border:0;background:none;padding:0;margin:0;font:inherit;font-size:14px;font-weight:500;color:#888780;cursor:pointer}.navmode button.on{color:var(--primary);font-weight:600}:root[data-preset="neutral"] .navmode button.on{color:#3B6D11}.navmode button:hover{text-decoration:underline}.navmode button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}:root[data-theme="dark"] .navmode button{color:var(--side-muted)}
+.navmode button{border:0;background:none;padding:0;margin:0;font:inherit;font-size:14px;font-weight:500;color:#888780;cursor:pointer}.navmode button.on{color:var(--primary);font-weight:600}:root[data-preset="neutral"] .navmode button.on{color:#3B6D11}.navmode button:hover{color:#fff;}.navmode button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}:root[data-theme="dark"] .navmode button{color:var(--side-muted)}
 
 /* ===== 15/12/2026: Bộ khung phẳng Hướng 2 (docs/DESIGN-SYSTEM.md mục 5) — chỉ bộ Trung tính, nền sáng ===== */
 :root:root:root[data-preset="neutral"]{--bg:#FAFAF7;--line:#D3D1C7;--r:8px;--r-lg:8px;--r-sm:6px;--shadow:none}
@@ -3090,7 +3093,7 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmgrpr i{height:6px;border-radius:99px;background:#E3EAE6;overflow:hidden;display:block}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmgrpr i b{display:block;height:100%;border-radius:99px}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmgrpr em{font-style:normal;font-weight:700;text-align:right}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmgrpr:hover span{text-decoration:underline}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmgrph{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmgrpr{grid-template-columns:minmax(0,1fr) 54px 34px;gap:6px}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmk.h2score{gap:14px!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmk.h2score .h2ring{flex:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmgrpr:hover span{color:var(--primary);}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmgrph{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmgrpr{grid-template-columns:minmax(0,1fr) 54px 34px;gap:6px}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmk.h2score{gap:14px!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmk.h2score .h2ring{flex:none}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmkpi{grid-template-columns:1.35fr 1fr 1fr 1fr!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmk.h2score .h2ring{width:84px!important;height:84px!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmgrpr{grid-template-columns:minmax(0,1fr) 60px 34px}@media (max-width:1280px){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmkpi{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .dmk.h2score{gap:16px!important;padding:12px 16px 12px 4px!important}
@@ -3546,13 +3549,23 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"][data-theme="dark"] .seg>button{color:#93A0BD!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"][data-theme="dark"] .seg>button:is(.on,[aria-pressed="true"],[aria-selected="true"]){background:#2F6BFF!important;color:#fff!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .sfrow{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .sfrow>.sidebtn{flex:none!important;width:auto!important;height:52px!important;display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;gap:4px!important;padding:6px 4px!important;border-radius:10px!important;background:rgba(255,255,255,.06)!important;border:0!important;color:#DCE4FF!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .sfrow>.sidebtn .lbl{display:block!important;font-size:11px!important;line-height:1.1;white-space:nowrap}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .sfrow>.sidebtn svg{width:18px!important;height:18px!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .sfrow>.sidebtn:hover,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .sfrow>.setbtn[aria-expanded="true"]{background:rgba(255,255,255,.14)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .sfrow>.sidebtn{flex:none!important;width:auto!important;height:34px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:0 8px!important;border-radius:8px!important;background:transparent!important;border:0!important;color:#DCE4FF!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .sfrow>.sidebtn .lbl{display:block!important;font-size:12px!important;line-height:1.1;white-space:nowrap}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .sfrow>.sidebtn svg{width:16px!important;height:16px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .sfrow>.sidebtn:hover,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .sfrow>.setbtn[aria-expanded="true"]{background:rgba(255,255,255,.1)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .app.collapsed .sfrow{grid-template-columns:1fr}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .app.collapsed .sfrow>.sidebtn .lbl{display:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .app.collapsed .sfrow>.sidebtn{height:38px!important}
+/* 23/12/2026 cách A: một hàng cuối menu (dự án + Cài đặt), Thu gọn cạnh logo, Hướng dẫn trong bảng Cài đặt */
+.collapse-btn{display:grid;place-items:center;flex:none;width:32px;height:32px;margin-left:auto;padding:0;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;line-height:0}.collapse-btn svg{width:18px;height:18px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .sfrow>.sidebtn>[data-ic]{display:flex!important;align-items:center;line-height:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] aside .brand{grid-template-columns:auto minmax(0,1fr) 32px;padding-right:10px!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] aside .brand .collapse-btn{grid-column:3;grid-row:1/3;color:#DCE4FF!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] aside .brand .collapse-btn:hover{background:rgba(255,255,255,.1)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .collapse-btn:focus-visible{outline:2px solid rgba(124,160,255,.6);outline-offset:-2px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] #sideacct{position:relative;display:flex;align-items:center;gap:4px;padding:8px 10px 10px;border-top:1px solid rgba(255,255,255,.1)}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] #sideacct #projbtn{flex:1;width:auto!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] #sideacct .sidefoot{position:static;flex:none;padding:0!important;border:0!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] #sideacct .sidefoot::before{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] #sideacct .sfrow{display:block!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] #sideacct .sfrow>.setbtn{width:34px!important;padding:0!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] #sideacct .sfrow>.setbtn .lbl{display:none!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] #sideacct .sfrow>.setbtn svg{width:18px!important;height:18px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .app.collapsed aside .brand{grid-template-columns:1fr;height:auto;padding:16px 8px 8px!important;row-gap:8px}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .app.collapsed aside .brand .collapse-btn{grid-column:1;grid-row:auto;margin:0}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .app.collapsed aside .brand .gxlogo{grid-row:auto}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .app.collapsed #sideacct{flex-direction:column}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .app.collapsed #sideacct .sidefoot{order:-1}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .app.collapsed #sideacct #projbtn{flex:none;width:40px!important;grid-template-columns:28px!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .app.collapsed #sideacct #projbtn :is(.n,.d,.pchev){display:none!important}
 /* gx: Báo cáo tháng — thẻ số gọn, đường xu hướng theo màu thẻ; Việc nên làm / Dự đoán / Kết luận rõ ràng hơn */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .rptile{gap:2px!important;padding:16px 18px 12px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .rptile .rph{margin-bottom:6px!important}
@@ -4045,7 +4058,7 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .cscaln{font-size:12px;color:#64748B}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .cscald.today .cscaln{color:#2F6BFF;font-weight:600}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .cscalit{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab;padding:1px 0}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .cscalit:hover{text-decoration:underline}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .cscalit:hover{color:var(--primary);}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .cscalit.dragging{opacity:.5}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .cscallg{display:flex;gap:14px;margin-top:10px}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"][data-theme="dark"] .cspv{background:#141B2B;border-color:#2A3550;color:#E6ECF8}
@@ -4142,7 +4155,7 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 
 .grel { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 6px; padding-left: 4px; font-size: 12px; color: #9097a8; align-items: center; }
 .grel button { border: 0; background: none; padding: 0; font: inherit; color: #5b5bd6; cursor: pointer; text-align: left; }
-.grel button:hover { text-decoration: underline; }
+.grel button:hover {color:var(--primary); }
 
 .gch-sug .gsug-l { flex-basis: 100%; font-size: 11px; font-weight: 600; color: #9097a8; text-transform: uppercase; letter-spacing: .03em; }
 .gch-sug.rel button { text-align: left; line-height: 1.35; }
@@ -4452,7 +4465,7 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 .nthd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 4px}
 .nthd h2{font-size:18px;font-weight:600;margin:0}
 .ntlink{border:0;background:none;color:var(--primary);font-size:13px;cursor:pointer;padding:4px}
-.ntlink:hover{text-decoration:underline}
+.ntlink:hover{color:var(--primary);}
 .nttabs{display:flex;gap:16px;padding:0 16px;border-bottom:1px solid var(--line)}
 .nttabs button{border:0;background:none;padding:8px 0;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .nttabs button[aria-selected="true"]{color:var(--primary);border-bottom-color:var(--primary)}
@@ -4550,11 +4563,11 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 .tmgt th.tmc1,.tmgt td.tmc1{width:40px;text-overflow:clip}.tmgt .tmck1{display:block}
 .tmgt th:nth-child(3),.tmgt td:nth-child(3){width:38%}
 .tmsug{display:block;max-width:100%;padding:0;border:0;background:none;font:inherit;color:var(--primary);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
-.tmsug:hover{text-decoration:underline}
+.tmsug:hover{color:var(--primary);}
 .tmgb+.tmgb{margin-top:20px}.tmgh{display:flex;gap:10px;align-items:center;min-height:32px}.tmgh input{width:260px}
 .tmpb.on{position:sticky;bottom:12px;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:0 6px 24px rgba(15,27,61,.16)}
 .tmpb b{font-weight:600;white-space:nowrap}.tmpb input{flex:1 1 180px;min-width:180px;max-width:420px}
-.tmgt td a{color:inherit;text-decoration:none}.tmgt td a:hover{color:var(--primary);text-decoration:underline}
+.tmgt td a{color:inherit;text-decoration:none}.tmgt td a:hover{color:var(--primary);}
 .tmpb input,.tmgh input{height:34px;box-sizing:border-box;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;outline-offset:1px}
 .tmpb input:focus-visible,.tmgh input:focus-visible{outline:2px solid var(--primary)}
 .tmpb.on{padding-right:120px}/* chừa chỗ cho Geno ở góc phải dưới */
@@ -4566,7 +4579,7 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 /* 22/12/2026: Technical SEO + sao lưu Drive */
 .tctbl{table-layout:fixed;width:100%}.tctbl th:nth-child(2){width:120px}.tctbl th:nth-child(3){width:140px}.tctbl th:nth-child(4){width:84px}.tctbl th:nth-child(5){width:112px}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .tctbl td,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .tctbl td .muted{white-space:normal}.tctbl td{vertical-align:middle}.tctbl .num{text-align:right;padding-right:24px}.tctbl .tcn{font-weight:600}.tclv{font-weight:500;white-space:nowrap}
-.tcurl li{display:flex;justify-content:space-between;gap:16px}.tcurl a{color:var(--ink);text-decoration:none}.tcurl a:hover{color:var(--primary);text-decoration:underline}.tcurl .tcsc{flex:none;color:var(--primary)}.tcact{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tcurl li{display:flex;justify-content:space-between;gap:16px}.tcurl a{color:var(--ink);text-decoration:none}.tcurl a:hover{color:var(--primary);}.tcurl .tcsc{flex:none;color:var(--primary)}.tcact{display:flex;align-items:center;gap:8px;margin-top:10px}
 .gibar{display:flex;align-items:center;justify-content:space-between;gap:16px}.gibar .btn{flex:none}.gih{font-size:13px;font-weight:600}
 .tcurl,.gdl{list-style:none;margin:0;padding:0}.tcurl li{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.tcurl li:last-child,.gdl li:last-child{border-bottom:0}
 .gdrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gdauto{display:flex;gap:8px;align-items:center;margin-left:auto}.gdl{margin-top:12px}
@@ -4593,3 +4606,26 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 .pmcr{display:inline-block;width:15px;height:15px;flex:none;background:linear-gradient(120deg,#12C0F5,#1F6BFF 45%,#A855F7);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.6 17.2 2.7 8.1c-.2-.9.8-1.5 1.5-1l4.3 3.2 2.6-5.6c.4-.8 1.5-.8 1.8 0l2.6 5.6 4.3-3.2c.7-.5 1.7.1 1.5 1l-1.9 9.1zM5 18.8h14v.9c0 .7-.5 1.2-1.2 1.2H6.2c-.7 0-1.2-.5-1.2-1.2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.6 17.2 2.7 8.1c-.2-.9.8-1.5 1.5-1l4.3 3.2 2.6-5.6c.4-.8 1.5-.8 1.8 0l2.6 5.6 4.3-3.2c.7-.5 1.7.1 1.5 1l-1.9 9.1zM5 18.8h14v.9c0 .7-.5 1.2-1.2 1.2H6.2c-.7 0-1.2-.5-1.2-1.2z'/%3E%3C/svg%3E") center/contain no-repeat}
 .navspace .lbl .pmcr{margin-left:6px;vertical-align:-2px}.navspace .spic .pmcr,.pmcard h2 .pmcr{width:19px;height:19px}
 .navspace button:not(.on) .pmcr{background:linear-gradient(120deg,#8FE3FF,#D9B8FF)}
+/* 23/12/2026: màn Cài đặt (docs/CAI-DAT.md) */
+.stwrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start;max-width:980px;margin:0 auto}
+.stnav{display:grid;gap:2px;padding:8px!important}
+.stnav button{display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:500;text-align:left;cursor:pointer}
+.stnav button svg{width:18px;height:18px;flex:none;color:var(--muted)}.stnav button .pmcr{width:18px;height:18px}
+.stnav button:hover{background:var(--surface-2)}.stnav button.on{background:var(--surface-2);color:var(--primary);font-weight:600}.stnav button.on svg{color:var(--primary)}
+.stbody{padding:22px 26px 10px!important}.stbody h1{font-size:15px;font-weight:600;margin:0 0 6px}
+.stbody h2{font-size:14px;font-weight:600;margin:16px 0 2px}.stbody h2+.muted{font-size:12px;margin:0 0 4px}
+.strow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.stbody h1+.strow,.stbody h2+.muted+.strow{border-top:0}
+.sttx h3{font-size:13px;font-weight:600;margin:0}.sttx p{font-size:12px;line-height:1.5;color:var(--muted);margin:2px 0 0;overflow-wrap:anywhere}
+.stctl{display:flex;justify-content:flex-end}.stctl form{display:flex;gap:8px;align-items:center}.stctl .btn{margin:0}
+.stbody input:not([hidden]){height:36px;padding:0 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px}.stctl input{width:260px}
+.stmore{grid-column:1/-1}.stpw{display:grid;gap:10px;max-width:340px;margin-top:8px}.stpw .fld{margin:0}.stpw input{width:100%}
+.stmsg{font-size:12px;margin:4px 0 0}.stmsg.bad{color:var(--err)}.stmsg.ok{color:var(--pass)}
+.stlinks{display:flex;gap:16px;font-size:12px}.stlinks .linkbtn{font-size:12px}
+.stsw{border:0;background:none;padding:6px;border-radius:8px;cursor:pointer;line-height:0;display:block}
+.strow .stpm{border:0;padding:0;width:340px}.strow .stpm h3{font-size:13px;font-weight:600;margin:0}.strow .stpm p{font-size:12px}.stsync{grid-template-columns:1fr}.stsync .mt:first-child{margin-top:0}
+/* 23/12/2026: link không gạch chân — chữ màu chính, đậm vừa, rê chuột có nền nhạt; bỏ dấu tick trang trí */
+a,a:hover,.linkbtn,.linkbtn:hover{text-decoration:none!important}
+.linkbtn,.tlink{color:var(--primary);font-weight:500;border-radius:4px;transition:background .15s,box-shadow .15s}
+.linkbtn:hover,.linkbtn:focus-visible,.tlink:hover{background:var(--surface-2);box-shadow:0 0 0 4px var(--surface-2)}
+:root[data-theme="dark"] .linkbtn,:root[data-theme="dark"] .tlink{color:#8FB0FF}

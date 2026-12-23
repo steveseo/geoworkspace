@@ -32,6 +32,7 @@
     inbox: "M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z",
     chart: "M3 3v18h18M7 15l4-4 3 3 5-6",
     check: "M5 12l5 5L20 7",
+    plus: "M12 5v14M5 12h14", download: "M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14", upload: "M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 20h14",
     list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
     board: "M4 4h5v16H4zM10 4h5v10h-5zM16 4h4v13h-4z",
     exit: "M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3",
@@ -792,7 +793,7 @@
     var ro = !isSample && SV.state.status === "readonly";
     var es = S.entities.filter(function (e) { return !entQ || (e.name + " " + e.type + " " + (e.attrs[1] || "")).toLowerCase().indexOf(entQ.toLowerCase()) >= 0; });
     var addBtn = isSample ? "" : '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-wzopen' + (ro ? " disabled" : "") + ">" + (REAL.meta && REAL.meta.ent_setup ? "Sửa hồ sơ" : "Thiết lập hồ sơ nhanh") + '</button><button class="btn" type="button" data-newent' + (ro ? " disabled" : "") + ' title="Thêm chi nhánh, dịch vụ, sản phẩm, thương hiệu hoặc người">+ Thêm mục</button>' +
-      (function () { var sp = !ro && REAL.meta && REAL.meta.ent_setup ? entSyncPlan() : null; return sp && sp.changes.length ? '<button class="btn" type="button" data-entsync title="Đưa mục nhập tay vào hồ sơ chính">' + ic("check") + " Cập nhật vào hồ sơ chính (" + sp.changes.length + ")</button>" : ""; })() + "</div>";
+      (function () { var sp = !ro && REAL.meta && REAL.meta.ent_setup ? entSyncPlan() : null; return sp && sp.changes.length ? '<button class="btn" type="button" data-entsync title="Đưa mục nhập tay vào hồ sơ chính">' + "Cập nhật vào hồ sơ chính (" + sp.changes.length + ")</button>" : ""; })() + "</div>";
     var domains = isSample ? "" : '<details data-key="ent-domains" class="card mt entgrp"><summary><b>Tên miền của dự án</b> <span class="muted xs">· dùng để nhận biết citation thuộc website của bạn</span></summary><div class="cardhead" style="display:none"><div><h2>Tên miền của dự án</h2><div class="sub">Dùng để nhận biết citation thuộc website của bạn (AI Visibility)</div></div></div><ul class="list">' +
       REAL.domains.map(function (d) {
         return '<li><span style="flex:1"><b>' + esc(d.domain) + "</b>" + (d.is_primary ? ' <span class="pill st-done">Tên miền chính</span>' : "") + "</span>" +
@@ -981,7 +982,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261223g");
+        WK = new Worker("src/worker.js?v=20261223l");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -1111,7 +1112,7 @@
     var tbl = idx.length ? '<div class="tbl"><table class="pgtbl"><thead><tr><th>Trang</th><th class="ctr">Mã</th><th class="ctr">H1</th><th class="ctr">Số từ</th><th>Vấn đề</th></tr></thead><tbody>' +
       PG1.items.map(function (i) {
         var r = rows[i], p = r.result || {}, l = iss[i], code = p.finalStatus || p.status || (r.state === "blocked" ? "chặn" : "lỗi");
-        return '<tr class="click" tabindex="0" data-pgi="' + i + '"><td><div class="pgu">' + esc(pathOnly(r.url)) + '</div><div class="cfull">' + esc(p.title || "—") + '</div></td><td class="ctr"><span class="code c' + String(code).charAt(0) + '">' + esc(code) + '</span></td><td class="ctr">' + (p.h1 === undefined ? "—" : p.h1) + '</td><td class="ctr">' + (p.words === undefined ? "—" : p.words) + "</td><td>" + (l.length ? l.slice(0, 3).map(issPill).join(" ") + (l.length > 3 ? ' <span class="muted xs">+' + (l.length - 3) + "</span>" : "") : '<span class="okmark">' + ic("check") + "</span>") + "</td></tr>";
+        return '<tr class="click" tabindex="0" data-pgi="' + i + '"><td><div class="pgu">' + esc(pathOnly(r.url)) + '</div><div class="cfull">' + esc(p.title || "—") + '</div></td><td class="ctr"><span class="code c' + String(code).charAt(0) + '">' + esc(code) + '</span></td><td class="ctr">' + (p.h1 === undefined ? "—" : p.h1) + '</td><td class="ctr">' + (p.words === undefined ? "—" : p.words) + "</td><td>" + (l.length ? l.slice(0, 3).map(issPill).join(" ") + (l.length > 3 ? ' <span class="muted xs">+' + (l.length - 3) + "</span>" : "") : '<span class="okmark xs">Đạt</span>') + "</td></tr>";
       }).join("") + "</tbody></table></div>" + PG1.nav
       : '<div class="card">' + empty("search", "Không có trang phù hợp", 'Thử bộ lọc khác hoặc <button class="btn sm" type="button" data-pgclear>Xóa bộ lọc</button>') + "</div>";
     return g.head + stTiles([["URL đã quét", fmtN(rows.length), "#3B82F6", "", 100, "n_pages", "Toàn bộ URL của lần quét"], ["Trang trả 200", fmtN(ok), "#2F6BFF", "", rows.length ? ok / rows.length * 100 : null, "n_valid", "Tải được bình thường"], ["Trang có lỗi", fmtN(nErr), nErr ? "#D64545" : "#2F6BFF", "", rows.length ? nErr / rows.length * 100 : null, "n_broken", "Có ít nhất một lỗi on-page (thiếu title, meta…)"], ["Trang có cảnh báo", fmtN(nWarn), nWarn ? "#64748B" : "#2F6BFF", "", rows.length ? nWarn / rows.length * 100 : null, "n_attn", "Nên xem lại, chưa tính là lỗi"]]) + '<div class="mt">' + tb + tbl + "</div>";
@@ -2150,7 +2151,7 @@
     var r = D ? GEO.Algo.waForecast(D, key) : null;
     var head = '<div class="card mt"><b>Dự đoán ' + (r ? r.fc.length : "1–3") + " tháng tới · " + esc(label) + "</b> " + tip("Gộp theo tháng đủ ngày, quy về trung bình/ngày. Xu hướng tuyến tính; từ 13 tháng có thêm hệ số mùa vụ theo tháng. Kiểm thử: giữ lại 1–2 tháng cuối, dự đoán bằng phần còn lại, sai số trung bình (MAPE) trên 25% là kém tin cậy. Khoảng thấp – cao = cơ sở ± max(sai số phần dư, cơ sở × MAPE). Giả định: không có cập nhật thuật toán lớn của Google, giữ nhịp đăng nội dung, tracking không đổi.") ;
     if (!r) return head + '<p class="xs muted mt">Chưa đủ dữ liệu: cần ít nhất 3 tháng đủ ngày (nên chọn lấy 16 tháng khi kết nối).</p></div>';
-    var rel = r.mape == null ? '<span class="muted">chưa kiểm thử được (cần từ 4 tháng)</span>' : r.reliable ? '<span class="tx-pass">✓ sai số kiểm thử ' + (r.mape * 100).toFixed(1).replace(".", ",") + "%</span>" : '<span class="tx-fail">! kém tin cậy, sai số kiểm thử ' + (r.mape * 100).toFixed(1).replace(".", ",") + "%</span>";
+    var rel = r.mape == null ? '<span class="muted">chưa kiểm thử được (cần từ 4 tháng)</span>' : r.reliable ? '<span class="tx-pass">sai số kiểm thử ' + (r.mape * 100).toFixed(1).replace(".", ",") + "%</span>" : '<span class="tx-fail">! kém tin cậy, sai số kiểm thử ' + (r.mape * 100).toFixed(1).replace(".", ",") + "%</span>";
     var cv = conv && conv.e >= 5, cvRow = function (x) { return cv ? '<td class="ctr">' + fmtN(Math.round(x.lo * conv.r)) + " – " + fmtN(Math.round(x.hi * conv.r)) + "</td>" : ""; };
     return head + '<p class="xs mt">Dựa trên ' + r.n + " tháng đủ ngày · " + (r.seasonal ? "có tính mùa vụ" : "chưa tính mùa vụ (cần 13 tháng)") + " · " + rel + "</p>" +
       '<div class="tbl mt"><table class="pgtbl"><thead><tr><th>Tháng</th><th class="ctr">Thấp</th><th class="ctr">Cơ sở</th><th class="ctr">Cao</th>' + (cv ? '<th class="ctr">Sự kiện chính</th>' : "") + "</tr></thead><tbody>" +
@@ -2162,7 +2163,7 @@
     var A = GEO.Algo, chk = A.waCheck(g), ev = A.waEvents(g.events), lo = g.landCh ? A.waLandOrg(g.landCh) : null;
     var need = '<p class="xs muted mt">Chưa đủ dữ liệu: bấm “Cập nhật dữ liệu” để lấy thêm bảng này từ GA4.</p>';
     var qa = '<div class="card"><b>Kiểm tra dữ liệu</b> ' + tip("Rà tracking trước khi đọc số: sự kiện bắn trùng (> 4 lượt/người), hai sự kiện cùng trigger, sự kiện tự động bị đánh dấu chuyển đổi, Direct/Unassigned chuyển đổi cao bất thường (nghi mất nguồn), kênh tương tác dưới 40%, ngày 0 phiên, thiếu ngày. Đây là gợi ý cần kiểm tra, không phải kết luận. GA4 đếm thiếu khi khách chặn cookie; lượt nhấp GSC khác phiên GA4 là bình thường.") +
-      (chk.length ? '<ul class="waqa-l mt">' + chk.map(function (x) { return '<li class="xs"><span class="' + (x.lvl === "warn" ? "tx-fail" : "muted") + '">!</span> ' + esc(x.text) + "</li>"; }).join("") + "</ul>" : '<p class="xs mt"><span class="tx-pass">✓</span> Không thấy dấu hiệu lỗi tracking trong dữ liệu đã lấy.</p>') +
+      (chk.length ? '<ul class="waqa-l mt">' + chk.map(function (x) { return '<li class="xs"><span class="' + (x.lvl === "warn" ? "tx-fail" : "muted") + '">!</span> ' + esc(x.text) + "</li>"; }).join("") + "</ul>" : '<p class="xs mt">Không thấy dấu hiệu lỗi tracking trong dữ liệu đã lấy.</p>') +
       (g.events ? "" : need) + "</div>";
     var evc = '<div class="card"><b>Sự kiện chính</b> ' + tip("Các sự kiện đã đánh dấu “Sự kiện chính” trong GA4. Lead ước tính = số người dùng có sự kiện (ưu tiên hơn số lượt, vì một người có thể bấm nhiều lần). Dưới 5 người dùng: mẫu nhỏ, chưa đủ kết luận.") +
       (!g.events ? need : !ev.length ? '<p class="xs muted mt">GA4 chưa có sự kiện nào được đánh dấu Sự kiện chính.</p>' :
@@ -3644,7 +3645,7 @@
       if (!list.length) return '<p class="muted">Không có.</p>';
       var ST = { fail: "bad", partial: "mid", pass: "good" };
       /* 02/12/2026: lời thường — tên ngắn + kết luận dễ hiểu (+ nghĩa là gì khi chưa đạt), tiêu đề gốc nhỏ bên dưới; cột Kết luận có ✓ ✕ ! */
-      var MARK = { pass: "✓ ", observed: "✓ ", fail: "✕ ", partial: "! ", unverified: "! " };
+      var MARK = { pass: "", observed: "", fail: "✕ ", partial: "! ", unverified: "! " };
       return '<table class="rt rcrit' + (withFix ? " wfix" : "") + '"><colgroup><col class="c-code"><col class="c-title"><col class="c-st"><col class="c-conf"><col class="c-pri">' + (withFix ? '<col class="c-fix">' : "") + "</colgroup><thead><tr><th>Mã</th><th>Tiêu chí</th><th>Kết luận</th><th>Tin cậy</th><th>Ưu tiên</th>" + (withFix ? "<th>Cần làm</th>" : "") + "</tr></thead><tbody>" +
         list.map(function (c) { var f = S.findings[c.code], st = statusOf(c), vv = (VD[st] || VD.not_checked)[0], P = plainOf(c), line = vv === "ok" ? P.ok : vv === "bad" || (vv === "warn" && st === "partial") ? P.bad : "";
           return '<tr class="rr-' + vv + '"><td class="nw"><b>' + esc(c.code) + "</b></td><td><div><b>" + esc(GEO.short(c)) + "</b></div>" + (line ? '<div class="rp rp-' + vv + '">' + esc(line) + "</div>" : "") + (withFix && P.why ? '<div class="rwhy">' + esc(P.why) + "</div>" : "") + '<div class="rorig">' + esc(c.title) + '</div></td><td class="nw rst-' + vv + '">' + esc((MARK[st] || "") + LABEL[st]) + '</td><td class="nw">' + esc(f && f.confidence || "—") + '</td><td class="nw">' + esc(c.priority) + "</td>" + (withFix ? '<td class="fx">' + esc(c.fix || "") + "</td>" : "") + "</tr>"; }).join("") + "</tbody></table>" +
@@ -3661,7 +3662,7 @@
     var aiT = M.runs.length ? '<table class="rt"><thead><tr><th>Nền tảng</th><th>Mention (category)</th><th>Mention (branded)</th><th>Citation của mình (category)</th><th>Mô tả chính xác</th></tr></thead><tbody>' +
       M.plats.map(function (pl) { var b = M.byP[pl]; return "<tr><td>" + esc(pl) + "</td><td>" + rate(b.category.m, b.category.n) + "</td><td>" + rate(b.branded.m, b.branded.n) + "</td><td>" + rate(b.category.c, b.category.n) + "</td><td>" + rate(b.acc.ok, b.acc.n) + "</td></tr>"; }).join("") + "</tbody></table>" +
       "<p>Topic Coverage: " + rate(M.topicM, M.topicN) + " · AI Answer Coverage: " + rate(M.covered, M.slots) + "</p>" : '<p class="muted">Chưa có lần chạy AI nào được tính (Valid và Confirmed).</p>';
-    return '<div class="noprint toolbar" style="margin-bottom:16px"><button class="btn" type="button" data-closereport>← Quay lại</button><button class="btn pri" type="button" data-print>In hoặc lưu PDF</button><button class="btn" type="button" data-repxls>Xuất Excel báo cáo</button><button class="btn" type="button" data-repsign>Chữ ký' + (signCfg().on ? " ✓" : "") + "</button></div>" +
+    return '<div class="noprint toolbar" style="margin-bottom:16px"><button class="btn" type="button" data-closereport>← Quay lại</button><button class="btn pri" type="button" data-print>In hoặc lưu PDF</button><button class="btn" type="button" data-repxls>Xuất Excel báo cáo</button><button class="btn" type="button" data-repsign>Chữ ký' + (signCfg().on ? " · đang bật" : "") + "</button></div>" +
       /* Khung in: thead/tfoot trống lặp lại ở mỗi trang in để chừa lề trên/dưới (vì @page margin 0 để bỏ đầu/chân trang của trình duyệt) */
       '<table class="pwrap"><thead><tr><td><div class="psp-top"></div></td></tr></thead><tfoot><tr><td><div class="psp-bot"></div></td></tr></tfoot><tbody><tr><td>' +
       '<article class="report">' +
@@ -4521,7 +4522,7 @@
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button class="btn" type="button" data-gemsave>Lưu khóa</button><button class="btn" type="button" data-gemtest' + (cfg.key ? "" : " disabled") + ">Thử kết nối</button>" + (cfg.key ? '<button class="btn" type="button" data-gemdel>Xóa khóa</button>' : "") + "</div>" +
       '<div class="sec"><h4>Chạy</h4>' + (GEM.running ? '<p><b>Đang chạy ' + GEM.done + "/" + GEM.total + '</b> · không đóng tab này. <button class="btn sm" type="button" data-gemstop>Dừng</button></p>'
         : '<div class="inline"><select id="gem-n">' + opt([["3", "Chạy thử 3 prompt đầu (khoảng 20 lượt/ngày nếu chưa bật thanh toán)"], ["10", "10 prompt đầu"], ["all", "Tất cả " + n + " prompt đang bật"]], "3") + '</select><button class="btn pri" type="button" data-gemrun' + (cfg.key && n ? "" : " disabled") + ">Bắt đầu</button></div>" + (n ? "" : '<p class="xs muted">Chưa có prompt đang bật.</p>')) +
-      (GEM.log.length ? '<ul class="list xs" style="margin-top:10px">' + GEM.log.slice(-30).reverse().map(function (l) { return "<li><span>" + (l.ok ? "✓ " : "⚠ ") + esc(l.t.slice(0, 80)) + '<br><small class="muted">' + esc(l.msg) + "</small></span></li>"; }).join("") + "</ul>" : "") + "</div></div>");
+      (GEM.log.length ? '<ul class="list xs" style="margin-top:10px">' + GEM.log.slice(-30).reverse().map(function (l) { return "<li><span>" + (l.ok ? "" : "⚠ ") + esc(l.t.slice(0, 80)) + '<br><small class="muted">' + esc(l.msg) + "</small></span></li>"; }).join("") + "</ul>" : "") + "</div></div>");
   }
   function saveRun(mode) {
     syncSug();
@@ -4709,13 +4710,13 @@
     var onFile = location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     var steps = onFile
       ? "1. Mở <b>chrome://extensions</b> (Chrome) hoặc <b>edge://extensions</b> (Edge).<br>2. Bật <b>Chế độ dành cho nhà phát triển</b> (Developer mode).<br>3. Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục <b>extension</b> trong thư mục ứng dụng.<br>4. Bấm <b>Chi tiết</b>, bật <b>Cho phép truy cập URL tệp</b> (Allow access to file URLs); mục <b>Quyền truy cập trang web</b> chọn <b>Trên tất cả các trang web</b>.<br>5. Tải lại trang (F5) › bấm biểu tượng tiện ích › <b>Kết nối với trang này</b>."
-      : '1. <a href="https://github.com/steveseo/geoworkspace/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:700">Tải tiện ích (file ZIP)</a> rồi giải nén. Bên trong có thư mục <b>extension</b>.<br>2. Mở <b>chrome://extensions</b> (Edge: <b>edge://extensions</b>), bật <b>Chế độ nhà phát triển</b> ở góc trên bên phải.<br>3. Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục <b>extension</b> vừa giải nén.<br>4. Bấm <b>Chi tiết</b> của tiện ích, mục <b>Quyền truy cập trang web</b> chọn <b>Trên tất cả các trang web</b>.<br>5. Quay lại trang này bấm <b>F5</b>, rồi bấm biểu tượng tiện ích trên thanh Chrome › <b>Kết nối với trang này</b>.';
+      : '1. <a href="https://github.com/steveseo/geoworkspace/archive/refs/heads/main.zip" target="_blank" rel="noopener" class="tlink">Tải tiện ích (file ZIP)</a> rồi giải nén. Bên trong có thư mục <b>extension</b>.<br>2. Mở <b>chrome://extensions</b> (Edge: <b>edge://extensions</b>), bật <b>Chế độ nhà phát triển</b> ở góc trên bên phải.<br>3. Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục <b>extension</b> vừa giải nén.<br>4. Bấm <b>Chi tiết</b> của tiện ích, mục <b>Quyền truy cập trang web</b> chọn <b>Trên tất cả các trang web</b>.<br>5. Quay lại trang này bấm <b>F5</b>, rồi bấm biểu tượng tiện ích trên thanh Chrome › <b>Kết nối với trang này</b>.';
     return '<details class="guide"><summary>Cài tiện ích GEO Workspace Helper (khuyên dùng)</summary><div class="gp"><p>' + steps + "</p></div></details>";
   }
   /* Báo cập nhật tiện ích (docs APP-DANG-NHAP-DONG-BO mục 17): tiện ích cài từ ZIP không tự cập nhật */
   function extUpdate(v) {
     var onFile = location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-    var get = onFile ? "Lấy thư mục <b>extension</b> trong bản ứng dụng mới" : '<a href="https://github.com/steveseo/geoworkspace/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="text-decoration:underline">Tải file ZIP</a>, giải nén';
+    var get = onFile ? "Lấy thư mục <b>extension</b> trong bản ứng dụng mới" : '<a href="https://github.com/steveseo/geoworkspace/archive/refs/heads/main.zip" target="_blank" rel="noopener" class="tlink">Tải file ZIP</a>, giải nén';
     return '<div class="note">' + ic("info") + "<span><b>Có bản GEO Helper mới " + esc(GEO.Fetcher.EXT_LATEST) + "</b> (đang dùng " + esc(v) + "). 1. " + get + ". 2. Chép thư mục <b>extension</b> đè lên thư mục tiện ích đang dùng. 3. Mở <b>chrome://extensions</b>, bấm ↻ (Tải lại) ở GEO Workspace Helper, rồi tải lại trang này.</span></div>";
   }
   function extDiag() {
@@ -4778,12 +4779,12 @@
   /* Ô tiến độ nổi + tên tab + thông báo khi xong (chạy nền) */
   var baseTitle = null, lastCrawlStatus = null, aggAutoAt = null;
   function crawlChip(c) {
-    if (baseTitle == null) baseTitle = document.title.replace(/^\(\d+%\)\s*|^✓ Quét xong · /, "");
+    if (baseTitle == null) baseTitle = document.title.replace(/^\(\d+%\)\s*|^Quét xong · /, "");
     var chip = $("crchip"); if (!chip) { chip = document.createElement("button"); chip.id = "crchip"; chip.type = "button"; chip.className = "crchip"; chip.hidden = true; chip.setAttribute("data-crchip", ""); document.body.appendChild(chip); chip.onclick = function () { if (!AC) openAutoCheck(); AC.tool = "crawl"; openAutoCheck(); }; }
     var pct = c && c.selected ? Math.round(c.done / c.selected * 100) : 0;
     if (c && c.status === "running") { chip.hidden = false; chip.innerHTML = '<span class="crdot"></span>Đang quét ' + pct + "%" + esc(crawlEta(c).replace(" · còn khoảng", " · còn")); document.title = "(" + pct + "%) " + baseTitle; }
     else if (c && c.status === "done" && lastCrawlStatus === "running") {
-      chip.hidden = false; chip.innerHTML = "✓ Quét xong · bấm để xem"; document.title = "✓ Quét xong · " + baseTitle;
+      chip.hidden = false; chip.innerHTML = "Quét xong · bấm để xem"; document.title = "Quét xong · " + baseTitle;
       try { if (window.Notification && Notification.permission === "granted") new Notification("GEO Workspace: quét xong", { body: "Đã quét " + c.done + " trang. Mở ứng dụng để xem gợi ý." }); } catch (e) {}
       setTimeout(function () { document.title = baseTitle; }, 60000);
       /* 11/12/2026 (đợt 1, docs mục 5): quét xong tự tổng hợp + tự ghi kết luận chắc chắn (không gọi API tốn lượt); mỗi lần quét chỉ chạy một lần */
@@ -5497,10 +5498,10 @@
       chk("ap-gem", c.gemini, "Tự chạy nhóm prompt đến hạn bằng Gemini", "Lần chạy lưu dạng nháp, bạn vẫn xác nhận trước khi tính vào chỉ số.") +
       '<div class="fld"><label for="ap-gemw">Tối đa lượt Gemini mỗi tuần</label><input id="ap-gemw" type="number" min="0" max="200" value="' + c.gemWeekly + '"' + ro + "></div></div>" +
       '<div class="sec"><h4>Điều kiện</h4><ul class="xs" style="margin:0;padding-left:18px">' +
-      "<li>Nguồn tải trang: " + (hasExt ? "tiện ích đã kết nối ✓" : hasW ? "máy quét Cloudflare ✓" : "<b>chưa có</b> (cần cho Crawlability và Quét toàn site)") + "</li>" +
-      "<li>API key PageSpeed: " + (m.psi_api_key ? "có ✓" : "<b>chưa có</b> (nhập ở Kiểm tra tự động › PageSpeed)") + "</li>" +
-      "<li>Khóa Gemini: " + (gemCfg().key ? "có ✓" : "chưa có (chỉ cần nếu bật chạy prompt)") + "</li>" +
-      "<li>Search Console / GA4: " + (GEO.GSC ? (GEO.GSC.ready("gsc") ? "Search Console đã đăng nhập ✓" : "Search Console <b>chưa đăng nhập</b> trong lần mở này") + " · " + (GEO.GSC.ready("ga") ? "GA4 đã đăng nhập ✓" : "GA4 <b>chưa đăng nhập</b>") + " (đăng nhập ở Web Analytics; máy chỉ tự lấy khi đã đăng nhập)" : "bản này không có kết nối API, dùng Nhập file ở Web Analytics") + "</li>" +
+      "<li>Nguồn tải trang: " + (hasExt ? "tiện ích đã kết nối" : hasW ? "máy quét Cloudflare" : "<b>chưa có</b> (cần cho Crawlability và Quét toàn site)") + "</li>" +
+      "<li>API key PageSpeed: " + (m.psi_api_key ? "đã có" : "<b>chưa có</b> (nhập ở Kiểm tra tự động › PageSpeed)") + "</li>" +
+      "<li>Khóa Gemini: " + (gemCfg().key ? "đã có" : "chưa có (chỉ cần nếu bật chạy prompt)") + "</li>" +
+      "<li>Search Console / GA4: " + (GEO.GSC ? (GEO.GSC.ready("gsc") ? "Search Console đã đăng nhập" : "Search Console <b>chưa đăng nhập</b> trong lần mở này") + " · " + (GEO.GSC.ready("ga") ? "GA4 đã đăng nhập" : "GA4 <b>chưa đăng nhập</b>") + " (đăng nhập ở Web Analytics; máy chỉ tự lấy khi đã đăng nhập)" : "bản này không có kết nối API, dùng Nhập file ở Web Analytics") + "</li>" +
       "<li>Tự động hóa chỉ chạy khi trang ứng dụng đang mở.</li></ul></div>" +
       (ro ? "" : '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-apsave>Lưu</button><button class="btn" type="button" data-aprun' + (AP.running ? " disabled" : "") + ">Lưu và chạy tất cả ngay</button></div>") +
       ((s.log || []).length ? '<div class="sec"><h4>Nhật ký tự động hóa</h4><ul class="rl">' + s.log.slice(0, 10).map(function (l) { return "<li><div><b>" + esc(fmtTime(l.at)) + "</b> " + (l.auto ? "(tự chạy)" : "(bấm tay)") + '<div class="xs muted">' + esc(apSummary(l).join("; ") || "không có thay đổi") + (l.errors && l.errors.length ? '<br><span class="warnc">' + l.errors.map(esc).join("<br>") + "</span>" : "") + "</div></div></li>"; }).join("") + "</ul></div>" : "") +
@@ -6210,7 +6211,7 @@
       if (r.state === "na") return pill("na", "Không áp dụng");
       if (r.state !== "have") return '<span class="pfst ' + (r.p.tier === "core" ? "miss-core" : "miss") + '">Chưa có</span>';
       if (r.p.kind === "earned") return '<span class="pfst ok">' + r.n + " nguồn</span>";
-      return r.match === "ok" ? '<span class="pfst ok">Khớp ✓</span>' : r.match === "diff" ? '<span class="pfst diff">Có chỗ lệch</span>' : '<span class="pfst todo">Có · chưa đối chiếu</span>';
+      return r.match === "ok" ? '<span class="pfst ok">Khớp</span>' : r.match === "diff" ? '<span class="pfst diff">Có chỗ lệch</span>' : '<span class="pfst todo">Có · chưa đối chiếu</span>';
     }
     function act(r) { return r.state === "na" ? "Xem" : r.state !== "have" ? (r.p.kind === "earned" ? "Thêm nguồn" : "Tạo hồ sơ") : r.p.kind === "earned" || r.match === "ok" ? "Xem" : r.match === "diff" ? "Sửa lệch" : "Đối chiếu"; }
     function row(r) {
@@ -6263,7 +6264,7 @@
     if (!o || !GEO.ExtSrc) return "";
     var Q = GEO.ExtSrc.queries(o, REAL.project.domain), items = extList(), PF = GEO.Profiles;
     var pfOpts = PF.LIST.map(function (p) { return [p.id, p.name]; }).concat([["wikidata", "Wikidata"]]);
-    function chip(v, l) { return v == null ? "" : pill(v ? "pass" : "fail", (v ? "✓ " : "✗ ") + l) + " "; }
+    function chip(v, l) { return v == null ? "" : pill(v ? "pass" : "fail", (v ? "" : "✗ ") + l) + " "; }
     function row(x, i) {
       var head = '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.m && x.m.title || x.url.replace(/^https?:\/\//, "").slice(0, 80)) + '</a><div class="muted xs" style="word-break:break-all">' + esc(x.url) + "</div>";
       var m = x.err ? '<span class="muted xs">Không mở được (' + esc(x.err) + "): mạng xã hội thường chặn máy đọc, hãy tự mở link để xem.</span>" : x.m ? chip(x.m.name, "Tên") + chip(x.m.phone, "Số ĐT") + chip(x.m.addr, "Địa chỉ") + chip(x.m.back, "Link về website") : "";
@@ -6671,7 +6672,7 @@
       if (m) return '<div class="evl evk"><span class="k">Máy chấm</span><b>' + esc(m[2]) + "</b>" + (m[3] ? " · độ chắc " + esc(m[3]) : "") + (m[4] ? " · " + esc(m[4]) + " trang" : "") + ' <span class="muted">(' + esc(m[1]) + ")</span></div>";
       if (h0 && s.replace(/^[✓✗]\s*/, "").replace(/[.…]$/, "").trim() === h0) return "";
       var sg = /^([✓✗])\s*([^:]+):\s*(.*?)\.?$/.exec(s);
-      if (sg) return '<div class="evl evsig ' + (sg[1] === "✓" ? "ok" : "bad") + '"><span class="evsm">' + (sg[1] === "✓" ? "✓" : "✗") + "</span><span><b>" + esc(sg[2]) + "</b>" + (sg[3] ? '<span class="muted"> — ' + evFmtInline(sg[3]) + "</span>" : "") + "</span></div>";
+      if (sg) return '<div class="evl evsig ' + (sg[1] === "✓" ? "ok" : "bad") + '"><span class="evsm">' + (sg[1] === "✓" ? "•" : "✗") + "</span><span><b>" + esc(sg[2]) + "</b>" + (sg[3] ? '<span class="muted"> — ' + evFmtInline(sg[3]) + "</span>" : "") + "</span></div>";
       var kv = /^(Phạm vi|Thuật toán|Kết quả|Điều kiện|Ghi chú|Nguồn tải|Quét lúc|Chi tiết quét|URL bị ảnh hưởng):\s*(.*)$/.exec(s);
       if (kv) return '<div class="evl evk"><span class="k">' + esc(kv[1]) + "</span>" + evFmtInline(kv[2]) + "</div>";
       return '<div class="evl">' + evFmtInline(s) + "</div>";
@@ -6692,17 +6693,17 @@
     var cm = /\b[A-Z]{2,4}-\d{2}\b/.exec(txt), code = cm ? cm[0] : "", crit = code && (S.criteria || []).filter(function (c) { return c.code === code; })[0];
     var have = {}; (REAL.issues || []).forEach(function (x) { if (!x.deleted_at) have[x.title] = 1; });
     var all = [].map.call(box.querySelectorAll(".evg"), function (g) { return evGroupData(g, code, crit); }), todo = all.filter(function (d) { if (have[d.title]) return false; have[d.title] = 1; return true; });
-    if (!todo.length) { toast("Các việc này đã có trong Action Plan"); btn.textContent = "✓ Đã có đủ việc"; btn.disabled = true; return; }
+    if (!todo.length) { toast("Các việc này đã có trong Action Plan"); btn.textContent = "Đã có đủ việc"; btn.disabled = true; return; }
     var ok = 0, fail = 0; btn.disabled = true;
     var chain = Promise.resolve();
     todo.forEach(function (d, i) { chain = chain.then(function () { btn.textContent = "Đang tạo " + (i + 1) + "/" + todo.length + "…"; return SV.run(function () { return R.createIssue(REAL.project.id, d); }).then(function () { ok++; }, function () { fail++; }); }); });
     chain.then(function () { return reloadIssues(); }).then(function () {
-      btn.textContent = "✓ Đã tạo " + ok + " việc"; if (fail) btn.disabled = false;
+      btn.textContent = "Đã tạo " + ok + " việc"; if (fail) btn.disabled = false;
       toast("Đã tạo " + ok + " việc" + (all.length - todo.length ? ", bỏ qua " + (all.length - todo.length) + " việc đã có" : "") + (fail ? ", " + fail + " việc lỗi (bấm lại để thử)" : ""));
     });
   }
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-evtask]"); if (!b) return; e.preventDefault(); e.stopPropagation(); evGroupTask(b); }, true);
-  function evFmtInline(s) { return esc(s).replace(/https?:\/\/[^\s;,)]+/g, function (u) { var r = u.replace(/&amp;/g, "&"); return evUrl(r); }); }
+  function evFmtInline(s) { return esc(s).replace(/ ✓/g, "").replace(/https?:\/\/[^\s;,)]+/g, function (u) { var r = u.replace(/&amp;/g, "&"); return evUrl(r); }); }
   function fixBox(c, f) {
     if (isSample || !f) return "";
     if (f.status === "fail" || f.status === "partial") {
@@ -6719,7 +6720,7 @@
       ["Kiểm tra website", ["GEO Audit › Crawlability › Chạy kiểm tra: tự kiểm tra 7 tiêu chí trên trang quan trọng.", "Kiểm tra tự động › Quét toàn site: soát toàn bộ trang, bấm Tổng hợp gợi ý, chọn mục áp dụng.", "Kiểm tra tự động › PageSpeed: tốc độ thực tế (cần API key)."]],
       ["Đọc kết quả", ["Tổng quan › Nên làm tiếp: 5 việc quan trọng nhất kèm cách sửa.", "Mở một tiêu chí: xem Cách sửa, bằng chứng, URL bị ảnh hưởng.", "Kết quả có biểu tượng hệ thống là do ứng dụng tự chấm; bạn đổi được."]],
       ["AI Visibility", ["Thêm câu hỏi khách hay hỏi AI (Prompt).", "Hỏi ChatGPT/Gemini, dán câu trả lời vào Ghi lần chạy, xác nhận.", "Ứng dụng tự đếm nhắc tên, trích dẫn, vị trí, thông tin sai."]],
-      ["Xử lý và báo cáo", ["Tạo việc từ tiêu chí lỗi, theo dõi ở Action Plan.", "Báo cáo: xem báo cáo, xuất Excel.", "Bấm tên dự án › Sao lưu và khôi phục: tải bản sao lưu định kỳ."]]
+      ["Xử lý và báo cáo", ["Tạo việc từ tiêu chí lỗi, theo dõi ở Action Plan.", "Báo cáo: xem báo cáo, xuất Excel.", "Bấm tên dự án › Sao lưu dự án: tải bản sao lưu định kỳ."]]
     ];
     drawer('<div class="crumb">Trợ giúp</div><h2 id="dtitle">Hướng dẫn sử dụng</h2>' + S1.map(function (s, i) { return '<div class="sec"><h4>' + (i + 1) + ". " + s[0] + '</h4><ul class="rl">' + s[1].map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>"; }).join("") +
       '<p class="muted xs">Dữ liệu chỉ nằm trong trình duyệt này: tải bản sao lưu định kỳ. Chi tiết: file README.txt và extension/HUONG-DAN.txt.</p>');
@@ -7219,7 +7220,7 @@
     /* 15/12/2026: gộp về một không gian — không còn công tắc, menu đủ mục (docs/DESIGN-SYSTEM.md mục 8) */
     var sw = TRIAL || ONE ? "" : '<div class="navmode ws2" role="group" aria-label="Không gian làm việc">' + [["audit", "n_wsaudit"], ["ops", "n_wsops"]].map(function (k) { return '<button type="button" data-mode="' + k[0] + '" title="' + MD.NAME[k[0]] + '"' + (k[0] === m ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + ic(k[1]) + '<span class="lbl">' + MD.NAME[k[0]] + "</span></button>"; }).join("") + "</div>";
     var sp = $("nav").dataset.sp = isCS((location.hash || "").slice(1)) ? "cs" : "ana";
-    if (!TRIAL) sw = '<div class="navspace" role="group" aria-label="Không gian">' + [["ana", "Analytics", "n_trend"], ["cs", "Content", "n_reports"]].map(function (k) { return '<button type="button" data-space="' + k[0] + '" aria-pressed="' + (k[0] === sp) + '" title="' + k[1] + '"' + (k[0] === sp ? ' class="on"' : "") + '><span class="spic" aria-hidden="true">' + (k[0] === "cs" && !csOpen() ? '<i class="pmcr"></i>' : ic(k[2])) + '</span><span class="lbl">' + k[1] + (k[0] === "cs" && !csOpen() ? '<i class="pmcr" title="Cần mã Premium"></i>' : "") + "</span></button>"; }).join("") + "</div>";
+    if (!TRIAL) sw = '<div class="navspace" role="group" aria-label="Không gian">' + [["ana", "Analytics", "n_trend"], ["cs", "Content", "n_reports"]].map(function (k) { return '<button type="button" data-space="' + k[0] + '" aria-pressed="' + (k[0] === sp) + '" title="' + k[1] + '"' + (k[0] === sp ? ' class="on"' : "") + '><span class="spic" aria-hidden="true">' + (k[0] === "cs" && !csOpen() ? '<i class="pmcr"></i>' : ic(k[2])) + '</span><span class="lbl">' + k[1] + (k[0] === "cs" && !csOpen() ? '<i class="pmcr" title="Cần ACCESS KEY"></i>' : "") + "</span></button>"; }).join("") + "</div>";
     $("nav").innerHTML = sw + AREAS.filter(function (a) { return isCS(a[0]) === (sp === "cs") && (TRIAL || ONE || MD.inMode(a[0], m)); }).map(function (a) { var g = a[3] || ""; var lb = g !== last && g ? '<div class="navgrp"><span class="lbl">' + esc(g) + "</span></div>" : ""; last = g; return lb + '<a href="#' + a[0] + '" data-id="' + a[0] + '" title="' + esc(a[1]) + '">' + ic(a[2]) + '<span class="lbl">' + esc(a[1]) + "</span></a>"; }).join("");
   }
   function route() {
@@ -7326,6 +7327,94 @@
     if (/^(s|u)$/.test(p[3])) aiMet = p[3];
     chartPrefSave.last = p.join("|");
   }
+  /* ---------- 23/12/2026: màn Cài đặt (docs/CAI-DAT.md) ---------- */
+  TITLE.settings = "Cài đặt";
+  var stTab = "acct", stPw = false, stMsg = {}, stBusy = "", stHtml = "";
+  var STABS = [["acct", "user", "Cài đặt tài khoản"], ["look", "palette", "Giao diện"], ["keys", "lock", "Khóa truy cập"], ["help", "info", "Trợ giúp"]];
+  function stSay(k) { var m = stMsg[k]; return m ? '<p class="stmsg ' + (m.bad ? "bad" : "ok") + '" role="' + (m.bad ? "alert" : "status") + '">' + esc(m.t) + "</p>" : ""; }
+  function stRow(name, desc, ctl, more) { return '<div class="strow"><div class="sttx"><h3>' + name + "</h3>" + (desc ? "<p>" + desc + "</p>" : "") + '</div><div class="stctl">' + (ctl || "") + "</div>" + (more ? '<div class="stmore">' + more + "</div>" : "") + "</div>"; }
+  function stSw(act, on, label) { return '<button type="button" class="stsw" role="switch" aria-checked="' + on + '" aria-label="' + label + '" data-stact="' + act + '"><span class="gsw' + (on ? " on" : "") + '" aria-hidden="true"><i></i></span></button>'; }
+  function stBtn(act, label, off) { return '<button class="btn sm" type="button" data-stact="' + act + '"' + (off ? " disabled" : "") + ">" + label + "</button>"; }
+  function stAcct() {
+    var A = GEO.Auth, a = A && A.state(), u = a && a.user, prj = stRow("Dự án", "Mở, sửa hoặc xóa từng dự án; sao lưu qua Google Drive.", '<button class="btn sm" type="button" data-hub>Mở danh sách dự án</button>');
+    if (!A) return prj;
+    if (!u) return (a.ready ? stRow("Đang dùng không đăng nhập", "Dự án chỉ nằm trong trình duyệt này. Đăng nhập để mở được trên máy khác.", '<button class="btn pri sm" type="button" data-augate>Đăng nhập</button>', A.msgs()) : stRow("Đang tải tài khoản…", "")) + prj;
+    var al = A.isAlias(u.email), g = u.provider === "google.com";
+    return stRow("Tài khoản", "Đăng nhập bằng " + (g ? "Google" : al ? "tên đăng nhập " + esc(A.shown(u.email)) : "email"), '<button class="btn sm" type="button" data-auout>Đăng xuất</button>') +
+      stRow("Tên hiển thị", "Tên Geno dùng để chào bạn.", '<form data-stform="name"><input id="st-name" type="text" maxlength="60" autocomplete="off" aria-label="Tên hiển thị" value="' + esc(u.name) + '"><button class="btn sm" type="submit"' + (stBusy ? " disabled" : "") + ">Lưu</button></form>", stSay("name")) +
+      (al ? stRow("Email", "Tài khoản này dùng tên đăng nhập, không có email nên không tự lấy lại mật khẩu qua thư được.") :
+        stRow("Email", esc(u.email) + (u.verified ? ' · <span class="au-ok">Đã xác minh</span>' : ' · <span class="pmwarn">! Chưa xác minh</span>'), u.verified ? "" : stBtn("resend", "Gửi lại thư xác minh", !!stBusy), stSay("resend"))) +
+      (u.pw ? stRow("Mật khẩu", "Cần nhập mật khẩu hiện tại để đổi.", stPw ? "" : stBtn("pw", "Đổi mật khẩu"), (stPw ? '<form class="stpw" data-stform="pw"><input type="text" autocomplete="username" value="' + esc(A.shown(u.email)) + '" hidden>' + [["st-pw0", "Mật khẩu hiện tại", "current-password"], ["st-pw1", "Mật khẩu mới (ít nhất 6 ký tự)", "new-password"], ["st-pw2", "Nhập lại mật khẩu mới", "new-password"]].map(function (x) { return '<div class="fld"><label for="' + x[0] + '">' + x[1] + '</label><input id="' + x[0] + '" type="password" autocomplete="' + x[2] + '"></div>'; }).join("") + '<div class="au-act"><button class="btn pri sm" type="submit"' + (stBusy ? " disabled" : "") + ">" + (stBusy === "pw" ? "Đang đổi…" : "Đổi mật khẩu") + "</button>" + stBtn("pwoff", "Hủy") + "</div></form>" : "") + stSay("pw")) :
+        stRow("Mật khẩu", "Bạn đăng nhập bằng Google nên đổi mật khẩu trong tài khoản Google.")) +
+      prj + '<div class="strow stsync">' + A.syncHtml() + A.msgs() + "</div>";
+  }
+  function stLook() {
+    var dark = document.documentElement.dataset.theme === "dark";
+    return stRow("Nền tối", "Dịu mắt hơn khi làm việc buổi tối.", stSw("theme", dark, "Nền tối")) + (GEO.Geno && !TRIAL ? stRow("Trợ lý Geno", "Hiện bé Geno và khung chat ở góc phải dưới.", stSw("geno", GEO.Geno.ON(), "Trợ lý Geno")) : "") +
+      stRow("Tùy chỉnh giao diện", "Màu sắc, phông chữ, cỡ chữ và độ thoáng.", stBtn("look", "Mở tùy chỉnh"));
+  }
+  function stKey(k, name, desc, val, off) {
+    return stRow(name, desc + "<br>" + (val ? '<span class="au-ok">Đã lưu</span>, kết thúc bằng ' + esc(String(val).slice(-4)) : "Chưa có khóa"), '<form data-stform="' + k + '"><input id="st-' + k + '" type="password" autocomplete="new-password" spellcheck="false" aria-label="API key ' + name + '" placeholder="' + (val ? "Dán khóa mới để thay" : "Dán API key") + '"' + (off ? " disabled" : "") + '><button class="btn sm" type="submit"' + (off ? " disabled" : "") + ">Lưu</button></form>",
+      stSay(k) + (off ? "" : '<div class="stlinks">' + '<button type="button" class="linkbtn" data-stact="how-' + k + '">' + (k === "gem" ? "Cách lấy khóa và tùy chọn Gemini" : "Cách lấy khóa") + "</button>" + (val ? '<button type="button" class="linkbtn" data-stact="del-' + k + '">Xóa khóa</button>' : "") + "</div>"));
+  }
+  function stKeys() {
+    var P = GEO.Premium, real = !isSample && !!REAL, off = !real || SV.state.status === "readonly", x = P && P.exp(), h = "";
+    if (P && !TRIAL) h = '<h2>ACCESS KEY</h2><p class="muted">Một mã mở mọi tính năng Premium, gắn với tài khoản của bạn.</p>' + (P.open() ? stRow("Content", '<span class="au-ok">Đã mở khóa</span> · ' + (x ? "dùng đến " + new Date(x).toLocaleDateString("vi-VN") : "không giới hạn thời gian")) : GEO.Auth && GEO.Auth.state().ready && !GEO.Auth.state().user ? stRow("Chưa đăng nhập", "Đăng nhập trước rồi nhập mã; mã dùng được trên mọi máy của bạn.", '<button class="btn pri sm" type="button" data-augate>Đăng nhập</button>') : '<div class="strow"><div class="pmform stpm">' + P.formHtml() + "</div></div>");
+    return h + '<h2>API KEY</h2><p class="muted">' + (real ? "Dùng cho dự án " + esc(REAL.project.name || "đang mở") + ". Khóa chỉ lưu trên máy này, không vào bản sao lưu." : "Mở dự án của bạn để nhập API key; dự án mẫu không lưu khóa.") + "</p>" +
+      stKey("psi", "PageSpeed Insights", "Đo tốc độ trang và Chrome UX Report.", real && REAL.meta && REAL.meta.psi_api_key, off) + stKey("gem", "Gemini", "Tự hỏi AI cho trang AI Visibility.", real && gemCfg().key, off);
+  }
+  function stHelp() {
+    return stRow("Hướng dẫn sử dụng", "Các bước chính, từ thiết lập đến báo cáo.", '<button class="btn sm" type="button" data-guide>Xem hướng dẫn</button>') + (GEO.Geno && !TRIAL && GEO.Geno.ON() ? stRow("Hỏi Geno", "Hỏi cách dùng web hoặc kiến thức SEO.", stBtn("ask", "Mở khung chat")) : "") +
+      stRow("Có gì mới", "Những thay đổi trong các bản gần đây.", stBtn("news", "Xem thay đổi")) + (GEO.Pwa && GEO.Pwa.isDev(location.hostname) ? stRow("Phát hành", "Chỉ hiện khi chạy ở máy.", stBtn("release", "Mở")) : "");
+  }
+  V.settings = function () {
+    var t = STABS.filter(function (x) { return x[0] === stTab; })[0], b = stTab === "acct" ? stAcct() : stTab === "look" ? stLook() : stTab === "keys" ? stKeys() : stHelp();
+    return stHtml = '<div class="stwrap"><nav class="card stnav" aria-label="Các mục cài đặt">' + STABS.map(function (x) { return '<button type="button" data-sttab="' + x[0] + '"' + (x[0] === stTab ? ' class="on" aria-current="true"' : "") + ">" + (x[1] === "lock" ? '<i class="pmcr" aria-hidden="true"></i>' : ic(x[1])) + "<span>" + x[2] + "</span></button>"; }).join("") + '</nav><section class="card stbody"><h1>' + t[2] + "</h1>" + b + "</section></div>";
+  };
+  function stHere() { return mode !== "welcome" && location.hash === "#settings"; }
+  /* Vẽ lại khi trạng thái đổi; giữ chữ đang gõ dở */
+  function stSoft() {
+    if (!stHere()) return; var old = stHtml; if (V.settings() === old) return;
+    var keep = {}, f = document.activeElement && document.activeElement.id; $("view").querySelectorAll(".stbody input[id]").forEach(function (i) { if (i.value !== i.defaultValue) keep[i.id] = i.value; });
+    rerender(); Object.keys(keep).forEach(function (k) { if ($(k)) $(k).value = keep[k]; }); if (f && /^(st|pm)-/.test(f) && $(f)) $(f).focus({ preventScroll: true });
+  }
+  function stGo(tab) { stTab = tab || stTab; stMsg = {}; stPw = false; if (stHere()) rerender(); else location.hash = "#settings"; }
+  function stWait(k, p, okText) { stBusy = k; stMsg = {}; stSoft(); return p.then(function () { stBusy = ""; stMsg[k] = { t: okText }; return true; }, function (e) { stBusy = ""; stMsg[k] = { bad: true, t: e.message }; return false; }); }
+  function stSaveKey(k, v) {
+    var gem = k === "gem", val = gem ? (v ? Object.assign(gemCfg(), { key: v }) : null) : v || "";
+    return R.setMeta(gem ? "gemini" : "psi_api_key", val).then(function () { REAL.meta[gem ? "gemini" : "psi_api_key"] = val; stMsg = {}; stMsg[k] = { t: v ? "Đã lưu khóa." : "Đã xóa khóa." }; rerender(); }, function (e) { stMsg = {}; stMsg[k] = { bad: true, t: SV.friendly(e) }; stSoft(); });
+  }
+  function flipTheme() {
+    var dark = document.documentElement.dataset.theme === "dark";
+    if (dark) delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = "dark";
+    pref("theme", dark ? "light" : "dark"); GEO.Theme.apply(); stSoft(); toast(dark ? "Đã chuyển sang giao diện sáng" : "Đã chuyển sang giao diện tối");
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("[data-sttab],[data-stact]"); if (!t) return;
+    if (t.dataset.sttab) { stGo(t.dataset.sttab); var b = document.querySelector('[data-sttab="' + stTab + '"]'); if (b) b.focus(); return; }
+    var a = t.dataset.stact;
+    if (a === "theme") flipTheme();
+    else if (a === "geno") { GEO.Geno.setOn(!GEO.Geno.ON()); toast(GEO.Geno.ON() ? "Đã bật trợ lý Geno" : "Đã tắt trợ lý Geno"); stSoft(); }
+    else if (a === "look") openThemePanel();
+    else if (a === "pw" || a === "pwoff") { stPw = a === "pw"; stMsg = {}; rerender(); if (stPw) $("st-pw0").focus(); }
+    else if (a === "resend") stWait("resend", GEO.Auth.resend(), "Đã gửi thư xác minh. Kiểm tra cả thư rác.").then(stSoft);
+    else if (a === "how-gem") openGem();
+    else if (a === "how-psi") { AC = AC || {}; openAutoCheck(); var p = document.querySelector('#drawer [data-actool="psi"]'); if (p) p.click(); }
+    else if (a === "del-gem" || a === "del-psi") stSaveKey(a.slice(4), "");
+    else if (a === "ask") GEO.Geno.open();
+    else if (a === "news") setTimeout(ntfOpen, 0);
+    else if (a === "release") releaseDrawer();
+    if (a === "theme" || a === "geno") { var s = document.querySelector('[data-stact="' + a + '"]'); if (s) s.focus(); }
+  });
+  document.addEventListener("submit", function (e) {
+    var k = e.target.dataset && e.target.dataset.stform; if (!k) return; e.preventDefault(); if (stBusy) return;
+    if (k === "name") { var n = $("st-name").value.trim(); if (!n) { stMsg = { name: { bad: true, t: "Tên hiển thị không được để trống." } }; stSoft(); return; } stWait("name", GEO.Auth.rename(n), "Đã lưu tên hiển thị.").then(stSoft); }
+    else if (k === "pw") {
+      var v = ["st-pw0", "st-pw1", "st-pw2"].map(function (i) { return $(i).value; }), bad = GEO.Auth.pwCheck(v[0], v[1], v[2]);
+      if (bad) { stMsg = { pw: { bad: true, t: bad } }; stSoft(); return; }
+      stWait("pw", GEO.Auth.changePw(v[0], v[1]), "Đã đổi mật khẩu.").then(function (ok) { if (ok) { stPw = false; rerender(); } else stSoft(); });
+    } else { var key = $("st-" + k).value.trim(); if (!key) { stMsg = {}; stMsg[k] = { bad: true, t: "Dán API key vào ô trước." }; stSoft(); return; } stSaveKey(k, key); }
+  });
   function rerender(focusId) {
     chartPrefSave();
     var sc = scrollSave();
@@ -7339,7 +7428,6 @@
   }
   var toastT;
   function toast(m) { if (GEO.Geno && /^Đã (lưu|nhập|thêm|chép|sao chép)/.test(m)) GEO.Geno.react("done", 2500); var t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("on"); }, 2200); }
-  function applyThemeIcon() { var dark = document.documentElement.dataset.theme === "dark"; $("themeico").innerHTML = ic(dark ? "sun" : "moon"); $("themelbl").textContent = dark ? "Nền sáng" : "Nền tối"; }
   var storageNote = "";
   var FIELDS = { name: "Tên dự án", domain: "Website", industry: "Lĩnh vực", market: "Thị trường", language: "Ngôn ngữ", goals: "Mục tiêu" };
   function fmtTime(iso) { var d = new Date(iso); return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
@@ -7667,7 +7755,7 @@
     var x = pendingRestore, c = x.counts, has = mode === "real" && REAL;
     var rows = [["Tiêu chí", c.criteria], ["Kết luận", c.findings], ["Bằng chứng", c.evidence], ["Thực thể", c.entities], ["Lần chạy AI", c.ai_runs], ["Việc", c.issues], ["Lịch sử thay đổi", c.activity_logs]];
     drawer('<div class="crumb">Mở bản sao lưu · ' + esc(fname) + '</div><h2 id="dtitle">' + esc(x.project.name) + "</h2>" +
-      '<ul class="checks"><li>' + ["Định dạng", "Phiên bản", "Mã kiểm tra (checksum)", "Dữ liệu", "Liên kết"].map(function (t) { return '<span class="okc">' + ic("check") + esc(t) + "</span>"; }).join("") + "</li></ul>" +
+      '<ul class="checks"><li>' + ["Định dạng", "Phiên bản", "Mã kiểm tra (checksum)", "Dữ liệu", "Liên kết"].map(function (t) { return '<span class="okc">' + esc(t) + "</span>"; }).join("") + "</li></ul>" +
       sec("Thông tin trong file", "<p>Website: <b>" + esc(x.project.domain) + "</b><br>Sao lưu lúc: <b>" + esc(fmtTime(x.manifest.created_at)) + "</b> · ứng dụng " + esc(x.manifest.app_version) + "</p>") +
       sec("Số bản ghi", '<div class="kv">' + rows.map(function (r) { return "<div><div class=\"muted xs\">" + r[0] + "</div><b>" + r[1] + "</b></div>"; }).join("") + "</div>" +
         '<p class="muted xs" style="margin-top:8px">' + (x.settings ? "Kèm " + Object.keys(x.settings).length + " mục cài đặt và quyết định (Cannibalization, nhóm prompt, Topical Map, trang quan trọng, hồ sơ nền tảng, chữ ký…). Khóa API và khóa máy quét không nằm trong file, cần nhập lại."
@@ -7943,41 +8031,20 @@
     if (pref("fd_light") !== "1") { pref("theme", "light"); pref("fd_light", "1"); }
     var th = pref("theme");
     if (th === "dark") document.documentElement.dataset.theme = "dark";
-    applyThemeIcon();
     if (pref("collapsed") === "1") $("app").classList.add("collapsed");
     /* 02/12/2026: chế độ Tập trung — tắt hiệu ứng rơi và ảnh nền, nhớ theo trình duyệt */
     function setFocus(on) { document.documentElement.dataset.focus = on ? "on" : ""; var b = $("focusbtn"); if (b) b.setAttribute("aria-pressed", on ? "true" : "false"); pref("focus", on ? "1" : "0"); }
     setFocus(pref("focus") === "1");
     /* 15/12/2026: thanh trên kiểu DMW — chuông = việc đang mở (mở Action Plan); avatar = Tự động hóa */
-    if ($("topthemebtn")) { $("topthemebtn").innerHTML = ic("sun"); $("topthemebtn").onclick = function () { $("theme").click(); }; }
-    if ($("sideacct") && $("projbtn") && document.documentElement.dataset.preset === "neutral")$("sideacct").appendChild($("projbtn"));
-    /* 15/12/2026: gom Nền tối, Hướng dẫn, Tùy chỉnh, Thu gọn vào nút Cài đặt ở chân thanh bên */
-    if ($("setbtn")) {
-      var setClose = function () { $("setmenu").hidden = true; $("setbtn").setAttribute("aria-expanded", "false"); };
-      $("setbtn").onclick = function (e) { e.stopPropagation(); var open = $("setmenu").hidden; $("setmenu").hidden = !open; $("setbtn").setAttribute("aria-expanded", String(open)); };
-      $("setmenu").addEventListener("click", function (e) { if (e.target.closest("#genobtn")) return; setTimeout(setClose, 0); });
-      /* 16/12/2026: công tắc bật/tắt trợ lý Geno (nhớ ở localStorage geno-on) */
-      if ($("genobtn") && GEO.Geno) {
-        var genoSw = function () { var on = GEO.Geno.ON(); $("genoico").innerHTML = ic("n_ai"); $("genolbl").innerHTML = 'Trợ lý Geno<span class="gsw' + (on ? " on" : "") + '" aria-hidden="true"><i></i></span>'; $("genobtn").setAttribute("role", "switch"); $("genobtn").setAttribute("aria-checked", String(on)); $("genobtn").hidden = !!TRIAL; };
-        genoSw();
-        $("genobtn").onclick = function () { GEO.Geno.setOn(!GEO.Geno.ON()); genoSw(); toast(GEO.Geno.ON() ? "Đã bật trợ lý Geno" : "Đã tắt trợ lý Geno"); };
-      }
-      document.addEventListener("click", function (e) { if (!e.target.closest("#setmenu,#setbtn")) setClose(); });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") setClose(); });
-    }
+    if ($("topthemebtn")) { $("topthemebtn").innerHTML = ic("sun"); $("topthemebtn").onclick = flipTheme; }
+    if ($("sideacct") && $("projbtn") && document.documentElement.dataset.preset === "neutral"){ $("sideacct").appendChild($("projbtn")); $("sideacct").appendChild(document.querySelector(".sidefoot")); } /* 23/12/2026: Cài đặt nằm cùng hàng với tên dự án */
+    $("setbtn").onclick = function () { $("app").classList.remove("mopen"); stGo("acct"); };
     if ($("avbtn")) $("avbtn").onclick = function () { if (isSample || mode !== "real") { toast("Tự động hóa chỉ dùng được ở dự án thật"); return; } openAutopilot(); };
     if ($("focusbtn")) $("focusbtn").onclick = function () { var on = document.documentElement.dataset.focus !== "on"; setFocus(on); toast(on ? "Đã bật chế độ tập trung: tắt hiệu ứng và ảnh nền" : "Đã tắt chế độ tập trung"); };
     if ($("gsearch")) $("gsearch").onclick = function () { openPalette(); };
-    $("theme").onclick = function () {
-      var dark = document.documentElement.dataset.theme === "dark";
-      if (dark) delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = "dark";
-      pref("theme", dark ? "light" : "dark"); applyThemeIcon(); GEO.Theme.apply(); toast(dark ? "Đã chuyển sang giao diện sáng" : "Đã chuyển sang giao diện tối");
-    };
-    $("customize").onclick = function () { $("app").classList.remove("mopen"); openThemePanel(); };
     /* 21/12/2026: Tài khoản — cổng đăng nhập Firebase, Đợt 1 (docs/APP-DANG-NHAP-DONG-BO.md) */
     if (G.Auth) {
-      if ($("acctbtn")) $("acctbtn").onclick = function () { $("app").classList.remove("mopen"); openHub(); };
-      G.Auth.onChange(function () { var d = $("drawer"); if (d && !d.hidden && d.dataset.kind === "acct") openHub(true); });
+      G.Auth.onChange(function () { var d = $("drawer"); if (d && !d.hidden && d.dataset.kind === "acct") openHub(true); stSoft(); });
       G.Auth.start();
     }
     /* 19/12/2026: nút chuông thông báo (docs/PWA-TU-CAP-NHAT.md) */
@@ -7987,10 +8054,10 @@
       $("bellbtn").onclick = ntfOpen;
       loadChangelog().then(bellDot);
     }
-    if ($("relbtn") && GEO.Pwa.isDev(location.hostname)) { $("relbtn").hidden = false; $("relbtn").onclick = function () { $("app").classList.remove("mopen"); releaseDrawer(); }; }
     whatsNewBoot();
     GEO.Theme.apply(); GEO.Theme.loadImage();
-    $("collapse").onclick = function () { $("app").classList.toggle("collapsed"); pref("collapsed", $("app").classList.contains("collapsed") ? "1" : "0"); };
+    var colTitle = function () { $("collapse").title = $("app").classList.contains("collapsed") ? "Mở rộng menu" : "Thu gọn menu"; };
+    colTitle(); $("collapse").onclick = function () { $("app").classList.toggle("collapsed"); colTitle(); pref("collapsed", $("app").classList.contains("collapsed") ? "1" : "0"); };
     $("menu").onclick = function () { $("app").classList.toggle("mopen"); };
     $("start-sample").onclick = enterSample;
     $("start-create").onclick = function () { if (REAL) leaveTo(GEO.Projects.create); else showCreate(); };
@@ -8530,25 +8597,28 @@
       if ((e.key === "Enter" || e.key === " ") && (d.crit || d.ent || d.issue || d.pgi !== undefined || d.pgu)) { e.preventDefault(); e.target.click(); }
     });
     window.addEventListener("hashchange", route);
-    if (GEO.Premium && !TRIAL) GEO.Premium.on(function (flip) { if (mode === "welcome") return; if (flip) renderNav(); if (isCS((location.hash || "").slice(1)) && (flip || !csOpen())) { if (flip) route(); else rerender("pm-code"); } });
+    if (GEO.Premium && !TRIAL) GEO.Premium.on(function (flip) { if (mode === "welcome") return; stSoft(); if (flip) renderNav(); if (isCS((location.hash || "").slice(1)) && (flip || !csOpen())) { if (flip) route(); else rerender("pm-code"); } });
     /* 10/12/2026: bấm thẻ dự án → xổ danh sách để chuyển dự án; "Thông tin dự án" nằm cuối danh sách */
     function projMenuClose() { var m = $("projmenu"); if (m) m.remove(); $("projbtn").setAttribute("aria-expanded", "false"); }
     $("projbtn").setAttribute("aria-haspopup", "menu"); $("projbtn").setAttribute("aria-expanded", "false");
     $("projbtn").onclick = function (ev) {
       ev.stopPropagation();
       if ($("projmenu")) { projMenuClose(); return; }
-      var cur = mode === "real" && S && S.project ? S.project : null, l = GEO.Projects.others();
-      function it(attr, name, sub, on) { return '<button type="button" role="menuitem" class="pmit' + (on ? " on" : "") + '" ' + attr + '><span class="pmn">' + esc(name) + '</span>' + (sub ? '<span class="pmd">' + esc(sub) + "</span>" : "") + "</button>"; }
+      var real = mode === "real" && !isSample && !!REAL, ro = !real || SV.state.status === "readonly", why = backupWhy(), slot = GEO.Projects.slot;
+      function act(attr, icon, name, off, note) { return '<button type="button" role="menuitem" class="pmit pmact" ' + attr + (off ? " disabled" : "") + ">" + ic(icon) + '<span class="pmn">' + name + "</span>" + (note ? '<span class="pmwarn">' + note + "</span>" : "") + "</button>"; }
       var m = document.createElement("div"); m.id = "projmenu"; m.className = "projmenu"; m.setAttribute("role", "menu");
-      m.innerHTML = '<div class="pmh">Dự án</div>' +
-        (cur ? it('data-pmcur=""', cur.name || "(chưa đặt tên)", cur.domain, true) : "") +
-        l.map(function (x) { return it('data-projopen="' + esc(x.slot) + '"', x.name || "(chưa đặt tên)", x.domain || ""); }).join("") +
-        '<div class="pmsep"></div>' +
-        it("data-pmhub", "Tài khoản và dự án", (mode === "real" && backupWhy()) || "Sửa, sao lưu, xóa dự án; đăng nhập") + it("data-newproj", "+ Tạo dự án mới", "");
+      m.innerHTML = '<div class="pmh">DỰ ÁN</div><div class="pmlist">' + GEO.Projects.all().map(function (x) {
+        var on = real && x.slot === slot;
+        return '<button type="button" role="menuitemradio" aria-checked="' + on + '" class="pmit' + (on ? " on" : "") + '" ' + (on ? "data-pmcur" : 'data-projopen="' + esc(x.slot) + '"') + ' title="' + esc(pjNm(x) + (x.domain ? " · " + x.domain : "")) + '">' + pjAv(x) + '<span class="pmn">' + esc(pjNm(x)) + "</span>" + "</button>";
+      }).join("") + '</div><div class="pmsep"></div>' + act("data-newproj", "plus", "Thêm dự án") +
+        act('data-backup title="' + esc(why || "Tải dự án đang mở về máy thành một file") + '"', "download", "Sao lưu dự án", ro, !ro && why ? (/^Chưa/.test(why) ? "Chưa sao lưu" : "Nên sao lưu") : "") +
+        act('data-restore title="Thay dự án đang mở bằng dự án trong file; có bước xem trước"', "upload", "Khôi phục dự án", ro) +
+        act('data-hubgo="del" data-slot="' + esc(slot || "") + '"', "trash", "Xóa dự án này", ro);
+      pjIcons(m);
       var r = $("projbtn").getBoundingClientRect(); m.style.left = r.left + "px"; m.style.top = (r.bottom + 6) + "px";
       document.body.appendChild(m);
       if (r.bottom + 6 + m.offsetHeight > innerHeight) m.style.top = Math.max(8, r.top - 6 - m.offsetHeight) + "px"; $("projbtn").setAttribute("aria-expanded", "true");
-      m.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-pmhub")) { projMenuClose(); openHub(); } else if (b.hasAttribute("data-pmcur")) projMenuClose(); else setTimeout(projMenuClose, 0); });
+      m.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-pmcur")) projMenuClose(); else setTimeout(projMenuClose, 0); });
     };
     document.addEventListener("click", function (e) { if ($("projmenu") && !e.target.closest("#projmenu")) projMenuClose(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("projmenu")) { projMenuClose(); $("projbtn").focus(); } });

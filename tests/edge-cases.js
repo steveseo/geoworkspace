@@ -1151,6 +1151,7 @@
   t("AU", "Chữ rác → không nhận", null, function () { return AU.parseConfig("xin chào"); });
   t("AU", "Không chạy mã lạ trong đoạn dán", null, function () { window.__auPwn = 0; var c = AU.parseConfig('{ apiKey: (window.__auPwn=1), projectId: "p", authDomain: "p" }'); return window.__auPwn ? "ĐÃ CHẠY" : c; });
   t("AU", "Email hợp lệ", [true, false, false], function () { return ["a.b@ex.vn", "a@b", " @ex.vn"].map(AU.validEmail); });
+  t("AU", "Đổi mật khẩu: thiếu mật khẩu cũ, quá ngắn, nhập lại sai, trùng mật khẩu cũ, hợp lệ", ["Nhập mật khẩu hiện tại.", "Mật khẩu mới cần ít nhất 6 ký tự.", "Hai lần nhập mật khẩu mới chưa giống nhau.", "Mật khẩu mới phải khác mật khẩu hiện tại.", ""], function () { return [["", "abcdef", "abcdef"], ["cu1234", "abc", "abc"], ["cu1234", "abcdef", "abcdeg"], ["cu1234", "cu1234", "cu1234"], ["cu1234", "abcdef", "abcdef"]].map(function (x) { return AU.pwCheck(x[0], x[1], x[2]); }); });
   t("AU", "Mật khẩu tối thiểu 6 ký tự", [false, true], function () { return ["12345", "123456"].map(AU.pwOk); });
   t("AU", "Lỗi Firebase → tiếng Việt", ["Sai tên đăng nhập/email hoặc mật khẩu.", "Email này đã có tài khoản. Hãy đăng nhập.", "Đã đóng cửa sổ đăng nhập."], function () { return ["auth/invalid-credential", "auth/email-already-in-use", "auth/popup-closed-by-user"].map(AU.errMsg); });
   t("AU", "Lỗi tên miền chưa khai báo nêu đúng tên miền", true, function () { return AU.errMsg("auth/unauthorized-domain", "steveseo.github.io").indexOf("steveseo.github.io") >= 0; });

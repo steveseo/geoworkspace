@@ -41,7 +41,7 @@ GEO.needExcel = (function () {
     wb.worksheets.forEach(function (w) { w.headerFooter = { oddHeader: "", evenHeader: "", oddFooter: "&L&8" + t + "&R&8Trang &P/&N", evenFooter: "&L&8" + t + "&R&8Trang &P/&N" }; });
   }
   /* 02/12/2026: lời thường (src/plain.js) — kết luận dễ hiểu, nghĩa là gì, tóm tắt một câu của bằng chứng */
-  function PLAINX(code, st) { var p = GEO.PLAIN && GEO.PLAIN[code]; if (!p) return null; return st === "pass" || st === "observed" ? "✓ " + p.ok : st === "fail" ? "✕ " + p.bad : st === "partial" ? "! " + p.bad : null; }
+  function PLAINX(code, st) { var p = GEO.PLAIN && GEO.PLAIN[code]; if (!p) return null; return st === "pass" || st === "observed" ? p.ok : st === "fail" ? "✕ " + p.bad : st === "partial" ? "! " + p.bad : null; }
   function PWHY(code) { var p = GEO.PLAIN && GEO.PLAIN[code]; return p && p.why || null; }
   function SUMX(t) {
     t = String(t || "").replace(/^Máy tự nhận định \([^)]*\):\s*(Pass|Fail|Partial),\s*độ chắc[^.]*\.\s*/i, "").trim(); if (!t) return null;
