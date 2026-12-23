@@ -9,3 +9,5 @@
 
 ## Nút trong Cài đặt (người dùng chốt 23/12/2026)
 Nút phụ chỉ là chữ màu chính, không viền, không nền; rê chuột thì đậm màu hơn. Không dùng kiểu khung có viền và nền xanh nhạt trong màn này. Nút chính (`.btn.pri`) và nút nguy hiểm (`.btn.danger`) giữ nguyên.
+
+Dòng chỉ để mở một nơi khác (cả mục Trợ giúp, Dự án, Tùy chỉnh giao diện) không có nút: **bấm vào cả dòng**, cuối dòng chỉ có mũi tên nhỏ (`stLink`). Chính sách và Điều khoản là hai dòng riêng.

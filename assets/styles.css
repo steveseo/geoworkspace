@@ -4639,7 +4639,12 @@ a,a:hover,.linkbtn,.linkbtn:hover{text-decoration:none!important}
 .oppgain{font-size:13px;margin:8px 0 0}.oppgain b{font-weight:600;color:var(--primary)}
 #view .pmprev .htbl th:first-child{width:auto!important}#view .wmopp .tbl{border:0!important;box-shadow:none!important;padding:0!important;border-radius:0}#view .wmopp .htbl td:last-child{min-width:210px}
 #view .btn[data-cangsc],#view .btn[data-cangscdel]{white-space:nowrap;flex-shrink:0}
-.au-law{margin-top:10px}.au-main .au-c a,.au-main .au-lrow a{color:var(--primary);font-weight:500}.stctl a.btn+a.btn{margin-left:20px}
+.au-law{margin-top:10px}.au-main .au-c a,.au-main .au-lrow a{color:var(--primary);font-weight:500}
+.stlink{width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.stbody h1+.stlink{border-top:0}
+.stlink b{display:block;font-size:13px;font-weight:600}.stlink .sttx>span{display:block;font-size:12px;line-height:1.5;color:var(--muted);margin-top:2px;font-weight:400}
+.stlink::after{content:"";width:7px;height:7px;margin-right:4px;border:solid var(--muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.stlink:hover b{color:var(--primary)}.stlink:hover::after{border-color:var(--primary)}.stlink:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
 /* Nút phụ trong Cài đặt: chỉ chữ, không khung (docs/CAI-DAT.md). Đặt trong @layer để !important thắng các luật theo giao diện. */
 @layer st{.stbody .btn:not(.pri):not(.danger){background:none!important;border-color:transparent!important;box-shadow:none!important;color:var(--primary)!important;padding:0 2px!important}.stbody .btn:not(.pri):not(.danger):hover:not(:disabled){color:color-mix(in srgb,var(--primary) 70%,var(--ink))!important}.stbody .btn:not(.pri):not(.danger):disabled{color:var(--muted)!important}}
 

@@ -1021,7 +1021,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261223r");
+        WK = new Worker("src/worker.js?v=20261223s");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -7374,10 +7374,12 @@
   var STABS = [["acct", "user", "Cài đặt tài khoản"], ["look", "palette", "Giao diện"], ["keys", "lock", "Khóa truy cập"], ["help", "info", "Trợ giúp"]];
   function stSay(k) { var m = stMsg[k]; return m ? '<p class="stmsg ' + (m.bad ? "bad" : "ok") + '" role="' + (m.bad ? "alert" : "status") + '">' + esc(m.t) + "</p>" : ""; }
   function stRow(name, desc, ctl, more) { return '<div class="strow"><div class="sttx"><h3>' + name + "</h3>" + (desc ? "<p>" + desc + "</p>" : "") + '</div><div class="stctl">' + (ctl || "") + "</div>" + (more ? '<div class="stmore">' + more + "</div>" : "") + "</div>"; }
+  /* Dòng bấm được cả dòng, không có nút (docs/CAI-DAT.md) */
+  function stLink(name, desc, attr) { var a = /^href/.test(attr); return "<" + (a ? "a" : 'button type="button"') + ' class="strow stlink" ' + attr + (a ? ' target="_blank" rel="noopener"' : "") + '><span class="sttx"><b>' + name + "</b><span>" + desc + "</span></span></" + (a ? "a" : "button") + ">"; }
   function stSw(act, on, label) { return '<button type="button" class="stsw" role="switch" aria-checked="' + on + '" aria-label="' + label + '" data-stact="' + act + '"><span class="gsw' + (on ? " on" : "") + '" aria-hidden="true"><i></i></span></button>'; }
   function stBtn(act, label, off) { return '<button class="btn sm" type="button" data-stact="' + act + '"' + (off ? " disabled" : "") + ">" + label + "</button>"; }
   function stAcct() {
-    var A = GEO.Auth, a = A && A.state(), u = a && a.user, prj = stRow("Dự án", "Mở, sửa hoặc xóa từng dự án; sao lưu qua Google Drive.", '<button class="btn sm" type="button" data-hub>Mở danh sách dự án</button>');
+    var A = GEO.Auth, a = A && A.state(), u = a && a.user, prj = stLink("Danh sách dự án", "Mở, sửa hoặc xóa từng dự án; sao lưu qua Google Drive.", "data-hub");
     if (!A) return prj;
     if (!u) return (a.ready ? stRow("Đang dùng không đăng nhập", "Dự án chỉ nằm trong trình duyệt này. Đăng nhập để mở được trên máy khác.", '<button class="btn pri sm" type="button" data-augate>Đăng nhập</button>', A.msgs()) : stRow("Đang tải tài khoản…", "")) + prj;
     var al = A.isAlias(u.email), g = u.provider === "google.com";
@@ -7392,7 +7394,7 @@
   function stLook() {
     var dark = document.documentElement.dataset.theme === "dark";
     return stRow("Nền tối", "Dịu mắt hơn khi làm việc buổi tối.", stSw("theme", dark, "Nền tối")) + (GEO.Geno && !TRIAL ? stRow("Trợ lý Geno", "Hiện bé Geno và khung chat ở góc phải dưới.", stSw("geno", GEO.Geno.ON(), "Trợ lý Geno")) : "") +
-      stRow("Tùy chỉnh giao diện", "Màu sắc, phông chữ, cỡ chữ và độ thoáng.", stBtn("look", "Mở tùy chỉnh"));
+      stLink("Tùy chỉnh giao diện", "Màu sắc, phông chữ, cỡ chữ và độ thoáng.", 'data-stact="look"');
   }
   function stKey(k, name, desc, val, off) {
     return stRow(name, desc + "<br>" + (val ? '<span class="au-ok">Đã lưu</span>, kết thúc bằng ' + esc(String(val).slice(-4)) : "Chưa có khóa"), '<form data-stform="' + k + '"><input id="st-' + k + '" type="password" autocomplete="new-password" spellcheck="false" aria-label="API key ' + name + '" placeholder="' + (val ? "Dán khóa mới để thay" : "Dán API key") + '"' + (off ? " disabled" : "") + '><button class="btn sm" type="submit"' + (off ? " disabled" : "") + ">Lưu</button></form>",
@@ -7405,9 +7407,9 @@
       stKey("psi", "PageSpeed Insights", "Đo tốc độ trang và Chrome UX Report.", real && REAL.meta && REAL.meta.psi_api_key, off) + stKey("gem", "Gemini", "Tự hỏi AI cho trang AI Visibility.", real && gemCfg().key, off);
   }
   function stHelp() {
-    return stRow("Hướng dẫn sử dụng", "Các bước chính, từ thiết lập đến báo cáo.", '<button class="btn sm" type="button" data-guide>Xem hướng dẫn</button>') + (GEO.Geno && !TRIAL && GEO.Geno.ON() ? stRow("Hỏi Geno", "Hỏi cách dùng web hoặc kiến thức SEO.", stBtn("ask", "Mở khung chat")) : "") +
-      stRow("Có gì mới", "Những thay đổi trong các bản gần đây.", stBtn("news", "Xem thay đổi")) +
-      stRow("Chính sách và điều khoản", "Dữ liệu của bạn được dùng, lưu và xóa như thế nào.", '<a class="btn sm" href="chinh-sach.html" target="_blank" rel="noopener">Chính sách</a><a class="btn sm" href="dieu-khoan.html" target="_blank" rel="noopener">Điều khoản</a>') + (GEO.Pwa && GEO.Pwa.isDev(location.hostname) ? stRow("Phát hành", "Chỉ hiện khi chạy ở máy.", stBtn("release", "Mở")) : "");
+    return stLink("Hướng dẫn sử dụng", "Các bước chính, từ thiết lập đến báo cáo.", "data-guide") + (GEO.Geno && !TRIAL && GEO.Geno.ON() ? stLink("Hỏi Geno", "Hỏi cách dùng web hoặc kiến thức SEO.", 'data-stact="ask"') : "") +
+      stLink("Có gì mới", "Những thay đổi trong các bản gần đây.", 'data-stact="news"') +
+      stLink("Chính sách quyền riêng tư", "Dữ liệu của bạn được dùng, lưu và xóa như thế nào.", 'href="chinh-sach.html"') + stLink("Điều khoản sử dụng", "Quy định khi dùng web và ACCESS KEY.", 'href="dieu-khoan.html"') + (GEO.Pwa && GEO.Pwa.isDev(location.hostname) ? stLink("Phát hành", "Chỉ hiện khi chạy ở máy.", 'data-stact="release"') : "");
   }
   V.settings = function () {
     var t = STABS.filter(function (x) { return x[0] === stTab; })[0], b = stTab === "acct" ? stAcct() : stTab === "look" ? stLook() : stTab === "keys" ? stKeys() : stHelp();
