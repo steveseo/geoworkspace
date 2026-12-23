@@ -188,3 +188,22 @@ Không khớp loại nào hoặc đã nói hôm nay → lời chào cũ (chào t
 - `luck`: khi bắt đầu việc dài (quét, kiểm tra backlink, xuất file), ghép sau "Geno đang …, bạn đợi chút nhé!".
 
 Hàm thuần: `GEO.Geno.CARE` (kho câu), `GEO.Geno.careLine(key, rnd)`, `GEO.Geno.careOf(...)`, `GEO.Geno.holiday(dateStr)`.
+## Hiểu câu hỏi tốt hơn (23/12/2026)
+Người dùng: "vấn đề là geno không nhận định được câu hỏi". Đo bằng 120 câu kiểu người dùng thật (`tests/geno-bank.js`, soạn trước khi sửa, nửa B giữ kín): bản cũ đúng 38/60 ở mỗi nửa. Không dùng AI, không gọi mạng. File `src/geno-nlu.js` (`GEO.GenoNLU`).
+1. **Chuẩn hóa** (`clean`): bỏ dấu, đổi chữ viết tắt (ko, đc, j, ntn, gg, kw…), sửa lỗi gõ của thuật ngữ (backlik → backlink). Chỉ sửa về danh sách thuật ngữ, không sửa tiếng Việt thường để khỏi đổi nghĩa.
+2. **Cách nói đời thường** (`MORE`): thêm cách hỏi cho từng câu trong kho và từng ý định số liệu.
+3. **Xếp hạng** (`rank`): so câu hỏi với mọi câu trong kho và ý định, từ hiếm nặng hơn từ phổ biến, từ lạ kéo điểm xuống.
+4. **Chưa chắc thì hỏi lại**: "Ý bạn là câu nào dưới đây?" kèm 2–3 nút. Không đủ gần câu nào thì nói chưa hiểu, không đoán bừa.
+5. **Câu nối tiếp** ("Vì sao?", "Cách sửa?"): ghép với câu ngay trước.
+- Khớp cụm từ chắc chắn của bản cũ vẫn được ưu tiên.
+6. **Đồng nghĩa và từ vùng miền** (`SYN`): đổi cả câu hỏi lẫn kho về một cách viết (vô → vào, tiệm/quán → cửa hàng, bản đồ → map…). Câu nhiều vế: chấm cả câu và từng vế.
+7. Lựa chọn khi hỏi lại hiện thành nút chữ ngay trong tin nhắn (`opts`).
+
+Đo khách quan: bộ D (80 câu, người viết không xem thuật toán), chấm trước khi chỉnh theo nó: bản cũ đúng 32/80; bản mới đúng 42/80, thêm 18/80 hỏi lại có đáp án đúng, sai 13, chưa hiểu 7. Sau đó mới thêm lớp đồng nghĩa, nên con số 47 + 26 hiện nay không còn là đo khách quan. Muốn tốt hơn: gom câu thật Geno không hiểu, hoặc thử mô hình hiểu nghĩa nhỏ trong trình duyệt.
+
+## Quy tắc viết câu trả lời (23/12/2026)
+Người dùng: "Geno trình bày khó hiểu và dài dòng".
+- Dòng đầu trả lời thẳng câu hỏi (in đậm, ≤ 120 ký tự). Sau đó tối đa 3 ý, mỗi ý một dòng `- `. Cả câu ≤ 240 ký tự. Dùng từ thường, thuật ngữ thì giải thích.
+- Không bảo đảm quá mức: giữ các giới hạn quan trọng của bản kiểm định V2. Bản đầy đủ nằm ở trường `more`, hiện khi bấm "Xem thêm".
+- Câu số liệu (`geno-data.js`): dòng đầu là kết luận; nguồn, khoảng thời gian, cách lọc đặt sau dòng trống (`\n\n`) để vào "Xem thêm".
+- `fmtMsg(text, more)` dựng tin nhắn.

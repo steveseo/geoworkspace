@@ -83,30 +83,46 @@
     });
     return best && best.sc >= 3 ? best : null;
   }
+  /* 23/12/2026: câu nối tiếp ghép với câu trước (docs/TRO-LY-GENO.md, "Hiểu câu hỏi tốt hơn") */
   function answer(q, c) {
-    c = c || {}; var s = fold(q), out = function (text, links) { return { text: text, links: links || [] }; };
+    c = c || {}; var N = G.GenoNLU; if (!N || !N.follow(q)) return answer1(q, c);
+    if (!c.prev) return { text: "Bạn đang hỏi về việc nào? Bạn viết rõ hơn một chút nhé, ví dụ \"Vì sao traffic giảm?\".", links: [], ask: [] };
+    var a = answer1(c.prev, c), b = answer1(c.prev + " " + q, c);
+    if (b.text !== a.text && !b.ask && !b.none) return b;
+    var L = (a.rel || []).slice(0, 3); return L.length ? { text: "Về câu vừa rồi, bạn muốn xem tiếp phần nào?", links: [], ask: [], rel: L } : { text: "Geno chưa có thêm thông tin về câu vừa rồi. Bạn hỏi rõ hơn một chút nhé.", links: a.links || [], ask: [] };
+  }
+  function kbAns(e) { var KB = G.GenoKB || []; return { id: e.id, text: e.a, more: e.more, links: e.go ? [{ t: "Mở trang liên quan", go: e.go }] : [], rel: e.rel.map(function (id) { return KB.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean).slice(0, 4).map(function (x) { return x.q; }) }; }
+  function answer1(q, c) {
+    c = c || {}; var s = fold(q), out = function (text, links, none) { var o = { text: text, links: links || [] }; if (none) o.none = true; return o; };
     if (!s) return out("Bạn muốn hỏi gì? Thử một câu gợi ý bên dưới nhé.");
-    var numQ = (/diem|score/.test(s) && !/tinh|cach|the nao|tang|cai thien|nang|la gi/.test(s)) || (/link/.test(s) && /\b(go|mat|lost|chet)\b|bien mat/.test(s)) || /bao nhieu (backlink|link)|qua han|tre han/.test(s);
+    var numQ = (/diem|score/.test(s) && (/geo|web|score|cua minh|hien tai|du an/.test(s) || s.split(" ").length <= 5) && !/tinh|cach|the nao|tang|cai thien|nang|la gi|thap|keo|kieu gi|lam sao/.test(s)) || (/link/.test(s) && /\b(go|mat|lost|chet)\b|bien mat/.test(s) && !/kieu gi|mat hang|doi link|cach|the nao|lam sao|co sao|noi bo/.test(s)) || /bao nhieu (backlink|link)|qua han|tre han/.test(s);
     /* 16/12/2026: câu hỏi số liệu dự án (docs/GENO-SO-LIEU.md) — nhận ý định trước, câu kiến thức đi tiếp xuống kho */
-    var GD = G.GenoData, it = !numQ && GD ? GD.detect(q, c.data) : null;
-    if (it) { var r = GD.analyze(it.id, c.data || {}, GD.period(q), c, it); if (GD.isWhy(q)) r.text += "\nĐây là số liệu quan sát được; nguyên nhân cần kiểm tra thêm (kỹ thuật, nội dung, đối thủ, mùa vụ), Geno không kết luận chắc chắn."; var tk = taskFrom(it.id, r); if (tk) r.task = tk; return r; }
+    var GD = G.GenoData, it = !numQ && GD ? GD.detect(q, c.data) : null, N = G.GenoNLU, D = null;
+    if (!numQ && N && !(it && it.ent)) { D = N.decide(q);
+      if (D.go) { var gid = D.go.id; if (gid.charAt(0) === "#") it = it && it.id === "diagnose" && /^#(traffic|pages|decay|overview|kwchange)$/.test(gid) ? it : { id: gid.slice(1), name: D.go.q, sc: 9 }; else { return kbAns((G.GenoKB || []).filter(function (x) { return x.id === gid; })[0]); } }
+      else if (it && !(D.list || []).some(function (x, i) { return x.id === "#" + it.id && (i === 0 || it.sc >= 4) && x.cov >= 0.3; })) it = null; }
+    if (it) { var r = GD.analyze(it.id, c.data || {}, GD.period(q), c, it); if (GD.isWhy(q)) r.text += (r.text.indexOf("\n\n") >= 0 ? "\n" : "\n\n") + "Đây là số liệu quan sát được; nguyên nhân cần kiểm tra thêm (kỹ thuật, nội dung, đối thủ, mùa vụ), Geno không kết luận chắc chắn."; var tk = taskFrom(it.id, r); if (tk) r.task = tk; r.id = it.id; return r; }
     if (!numQ) {
-      var hit = kbSearch(q);
-      if (hit) { var e = hit.e, KB = G.GenoKB || []; return { text: e.a, links: e.go ? [{ t: "Mở trang liên quan", go: e.go }] : [], rel: e.rel.map(function (id) { return KB.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean).slice(0, 4).map(function (x) { return x.q; }) }; }
+      var hit = kbSearch(q); if (hit && N && (hit.sc < 6 || !D || !(D.list || []).some(function (x) { return x.id === hit.e.id && x.cov >= 0.5; }))) hit = null; /* khớp yếu → để bước hỏi lại quyết định */
+      if (hit) return kbAns(hit.e);
     }
     if (/la gi|nghia|giai thich|the nao la|khai niem/.test(s)) {
       var g = Object.keys(GLOSS).filter(function (t) { return s.indexOf(fold(t)) >= 0 || (t === "e-e-a-t" && /eeat|e e a t/.test(s)) || (t === "cannibalization" && /an thit|canibal/.test(s)); })[0];
       if (g) return out(GLOSS[g]);
     }
-    if (/diem|score/.test(s) && !/tinh|cach|the nao|tang|cai thien|nang|la gi/.test(s)) return c.score != null ? out("Điểm GEO hiện tại: " + c.score + "/100.", [{ t: "Tổng quan", go: "#overview" }, { t: "Audit website", go: "#audit" }]) : out("Chưa có điểm GEO. Hãy chạy audit trước nhé.", [{ t: "Audit website", go: "#audit" }]);
-    if (/link/.test(s) && /go|mat|lost|chet|bien mat/.test(s)) return out(c.lostLinks ? "Có " + c.lostLinks + " backlink bị gỡ." : "Không có backlink nào bị gỡ.", [{ t: "Backlinks", go: "#cs_links" }]);
-    if (/qua han|tre han|tre /.test(s)) return out(c.overdue ? "Có " + c.overdue + " bài viết quá hạn." : "Không có bài nào quá hạn.", [{ t: "Bảng bài viết", go: "#cs_board" }]);
+    if (numQ && /diem|score/.test(s) && !/tinh|cach|the nao|tang|cai thien|nang|la gi/.test(s)) return c.score != null ? out("Điểm GEO hiện tại: " + c.score + "/100.", [{ t: "Tổng quan", go: "#overview" }, { t: "Audit website", go: "#audit" }]) : out("Chưa có điểm GEO. Hãy chạy audit trước nhé.", [{ t: "Audit website", go: "#audit" }]);
+    if (numQ && /link/.test(s) && /go|mat|lost|chet|bien mat/.test(s)) return out(c.lostLinks ? "Có " + c.lostLinks + " backlink bị gỡ." : "Không có backlink nào bị gỡ.", [{ t: "Backlinks", go: "#cs_links" }]);
+    if (/qua han|tre han/.test(s)) return out(c.overdue ? "Có " + c.overdue + " bài viết quá hạn." : "Không có bài nào quá hạn.", [{ t: "Bảng bài viết", go: "#cs_board" }]);
     if (/backlink|bao nhieu link/.test(s) && c.liveLinks != null) return out("Đang có " + c.liveLinks + " backlink sống" + (c.lostLinks ? ", " + c.lostLinks + " bị gỡ" : "") + ".", [{ t: "Backlinks", go: "#cs_links" }]);
     var navVerb = /\b(mo|di toi|den trang|trang|xem|o dau|vao|tim)\b/.test(s);
     var words = s.replace(/\b(mo|di toi|den|trang|xem|o dau|vao|cho|minh|toi|tim)\b/g, " ").split(" ").filter(function (w) { return w.length >= 3; });
     var hits = NAV.map(function (n) { return { n: n, sc: words.filter(function (w) { return n.keys.indexOf(w) >= 0; }).length }; }).filter(function (h) { return h.sc > 0 && (navVerb || s.indexOf(fold(h.n.name)) >= 0); }).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 3);
+    /* 23/12/2026: chỉ mở trang khi câu ngắn và gọi đúng tên trang; tránh "mở", "tin" trong câu lạc đề trùng tên trang */
+    if (G.GenoNLU) { var fs = " " + s + " "; hits = hits.filter(function (h) { return fs.indexOf(" " + fold(h.n.name) + " ") >= 0 || (words.length <= 3 && words.every(function (w) { return (" " + h.n.keys + " ").indexOf(" " + w + " ") >= 0 || /^(giup|di|nhe|minh)$/.test(w); })); }); }
+    if (D && D.ask && s.split(" ").length > 5) hits = [];
     if (hits.length) return out("Mình tìm thấy trang này:", hits.map(function (h) { return { t: "Đi tới " + h.n.name, go: "#" + h.n.id }; }));
-    return out("Mình chưa hiểu câu này. Bạn thử hỏi về việc hôm nay, điểm GEO, backlink, tên một trang, hoặc xem tab Câu hỏi có sẵn nhé.\n" + NOTE);
+    if (D && D.ask) return { text: D.ask.length > 1 ? "Ý bạn là câu nào dưới đây?" : "Ý bạn là câu này phải không?", links: [], ask: D.ask.map(function (x) { return x.id.replace("#", ""); }), rel: D.ask.map(function (x) { return x.q; }) };
+    return out("Mình chưa hiểu câu này. Bạn thử hỏi ngắn hơn, hoặc chọn ở tab Câu hỏi có sẵn nhé.\n\n" + NOTE, [], true);
   }
   var SUG = { cs_links: ["Backlink nào bị gỡ?", "Có bao nhiêu backlink?", "Anchor là gì?"], audit: ["Điểm GEO bao nhiêu?", "Schema là gì?", "Hôm nay làm gì?"], cs_board: ["Bài nào quá hạn?", "Hôm nay làm gì?", "E-E-A-T là gì?"], cannibal: ["Cannibalization là gì?", "Hôm nay làm gì?", "Mở Keyword Research"], keywords: ["Striking distance là gì?", "Mở Topical Map", "Hôm nay làm gì?"], entity: ["Entity là gì?", "GEO là gì?", "Điểm GEO bao nhiêu?"] };
   var NOTE = "Geno chỉ có thể giúp bạn nội dung liên quan đến nội bộ tool, không thể thay thế tác vụ của 1 AI agent.";
@@ -253,15 +269,21 @@
   }
   var typing = false;
   function ask(q) {
-    q = String(q || "").trim(); if (!q || typing) return; hist(); msgs.push({ me: 1, text: q }); saveHist();
-    var c0 = ctx(), a = answer(q, c0); typing = true; tab = "ask"; draw();
-    setTimeout(function () { typing = false; hist(); var m = { me: 0, text: a.text, links: a.links, rel: a.rel }; if (a.task && c0.canAdd && ADD) m.task = a.task; msgs.push(m); saveHist(); draw(); }, typeDelay(a.text));
+    q = String(q || "").trim(); if (!q || typing) return; hist(); var pv = "", NL = G.GenoNLU; msgs.forEach(function (m) { if (m.me && !(NL && NL.follow(m.text))) pv = m.text; }); msgs.push({ me: 1, text: q }); saveHist();
+    var c0 = ctx(); c0.prev = pv; var a = answer(q, c0); typing = true; tab = "ask"; draw();
+    setTimeout(function () { typing = false; hist(); var m = { me: 0, text: a.text, links: a.links, rel: a.rel }; if (a.more) m.more = a.more; if (a.ask && (a.rel || []).length) { m.opts = a.rel; m.rel = []; } if (a.task && c0.canAdd && ADD) m.task = a.task; msgs.push(m); saveHist(); draw(); }, typeDelay(a.text));
   }
   function jobCard(j) {
     var pct = j.total ? Math.min(100, Math.round(j.done / j.total * 100)) : 0, run = j.status === "running";
     return '<div class="gjob ' + j.status + '"><div class="gjob-top"><b>' + esc(j.name) + '</b><span>' + (run ? (j.total ? j.done + "/" + j.total : "Đang chạy…") : j.ok ? "Xong" : "Lỗi") + "</span></div>" +
       (run ? '<div class="gbar' + (j.total ? "" : " ind") + '"><i style="width:' + (j.total ? pct : 40) + '%"></i></div><div class="gjob-sub">' + esc(fmtEta(eta(j))) + (j.stop ? '<button type="button" data-gstop="' + esc(j.id) + '">Dừng</button>' : "") + "</div>"
         : (j.text ? '<p>' + esc(j.text) + "</p>" : "") + '<div class="gjob-sub">' + (j.go ? '<button type="button" data-ggo="' + esc(j.go) + '">Xem kết quả →</button>' : "") + (!j.ok && j.retry ? '<button type="button" data-gretry="' + esc(j.id) + '">Thử lại</button>' : "") + "</div>") + "</div>";
+  }
+  /* 23/12/2026: dòng đầu = kết luận (đậm), dòng "- " = ý ngắn, sau dòng trống hoặc more = phần "Xem thêm" */
+  function fmtMsg(t, more) {
+    var P = String(t || "").split("\n\n"), det = P.slice(1).concat(more ? [more] : []).join("\n");
+    var li = function (s, first) { var L = s.split("\n"); return L.map(function (l, i) { return /^- /.test(l) ? '<span class="gli">' + esc(l.slice(2)) + "</span>" : '<span class="gln' + (first && i === 0 && L.length > 1 ? " gtop" : "") + '">' + esc(l) + "</span>"; }).join(""); };
+    return "<div class=\"gtxt\">" + li(P[0], true) + (det ? '<details class="gmore"><summary>Xem thêm</summary>' + li(det, false) + "</details>" : "") + "</div>";
   }
   function draw() {
     if (!chat || chat.hidden) return;
@@ -286,7 +308,7 @@
         (done.length ? '<div class="gsec">Gần đây</div>' + done.map(jobCard).join("") : "");
       sug.hidden = true; form.hidden = true;
     } else {
-      body.innerHTML = hist().map(function (m, i) { var tk = m.task ? (m.task.added ? '<span class="gadded">✓ Đã thêm vào Action Plan</span>' : '<button type="button" data-gadd="' + i + '">+ Thêm vào Action Plan</button>') : ""; return '<div class="gmsg' + (m.me ? " me" : "") + '"><p>' + esc(m.text) + "</p>" + ((m.links || []).length || tk ? '<div class="glinks">' + (m.links || []).map(function (l) { return '<button type="button" data-ggo="' + esc(l.go) + '">' + esc(l.t) + " →</button>"; }).join("") + tk + "</div>" : "") + "</div>"; }).join("") + (typing ? '<div class="gmsg gtyping"><p><i></i><i></i><i></i></p></div>' : "");
+      body.innerHTML = hist().map(function (m, i) { var tk = m.task ? (m.task.added ? '<span class="gadded">✓ Đã thêm vào Action Plan</span>' : '<button type="button" data-gadd="' + i + '">+ Thêm vào Action Plan</button>') : ""; return '<div class="gmsg' + (m.me ? " me" : "") + '">' + (m.me ? "<p>" + esc(m.text) + "</p>" : fmtMsg(m.text, m.more)) + ((m.opts || []).length ? '<div class="glinks gopts">' + m.opts.map(function (q) { return '<button type="button" data-gq="' + esc(q) + '">' + esc(q) + "</button>"; }).join("") + "</div>" : "") + ((m.links || []).length || tk ? '<div class="glinks">' + (m.links || []).map(function (l) { return '<button type="button" data-ggo="' + esc(l.go) + '">' + esc(l.t) + " →</button>"; }).join("") + tk + "</div>" : "") + "</div>"; }).join("") + (typing ? '<div class="gmsg gtyping"><p><i></i><i></i><i></i></p></div>' : "");
       var lm = msgs[msgs.length - 1], rel = lm && !lm.me && (lm.rel || []).length ? lm.rel.slice(0, 4) : null;
       sug.classList.toggle("rel", !!rel);
       sug.classList.toggle("fold", sugFold); sug.innerHTML = '<button type="button" class="gsug-l" data-gsugt aria-expanded="' + !sugFold + '">' + (rel ? "Liên quan" : "Gợi ý") + (sugFold ? " ▸" : " ▾") + "</button>" + (sugFold ? "" : (rel || suggest(area)).map(function (q) { return '<button type="button" data-gq="' + esc(q) + '">' + esc(q) + "</button>"; }).join("")); sug.hidden = false; form.hidden = false;
@@ -361,7 +383,7 @@
       }, 1500); }
     },
     busy: function (on) { st.busyExt = !!on; st.busy = running().length > 0 || st.busyExt; refresh(); },
-    jobsApply: jobsApply, eta: eta, wins: wins, breakDue: breakDue, typeDelay: typeDelay, answer: answer, kbSearch: kbSearch, catalog: catalog, NOTE: NOTE, suggest: suggest, setNav: setNav, GLOSS: GLOSS,
+    jobsApply: jobsApply, eta: eta, wins: wins, breakDue: breakDue, typeDelay: typeDelay, answer: answer, kbSearch: kbSearch, fmtMsg: fmtMsg, catalog: catalog, NOTE: NOTE, suggest: suggest, setNav: setNav, GLOSS: GLOSS,
     setCtx: function (fn) { ctxFn = fn; }, open: function (t) { mount(); if (el && !el.hidden) open(t); }, close: closeChat,
     job: function (id, o) { o = o || {}; jobFx[id] = { stop: o.stop, retry: o.retry }; JOBS = jobsApply(JOBS, { t: "start", id: id, name: o.name, total: o.total, go: o.go, stop: !!o.stop, retry: !!o.retry }); jobsChanged(); nudge2("Geno đang " + String(o.name || "xử lý").charAt(0).toLowerCase() + String(o.name || "xử lý").slice(1) + ", bạn đợi chút nhé! " + careLine("luck"), ""); },
     jobTick: function (id, done, total) { JOBS = jobsApply(JOBS, { t: "tick", id: id, done: done, total: total }); jobsChanged(); },

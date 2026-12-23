@@ -1,5 +1,4 @@
-/* Thuật toán xử lý dữ liệu, không dùng AI. Mỗi hàm thuần (không đọc/ghi lưu trữ) để kiểm thử độc lập.
-   Phiên bản ghi trong VERSION; kết quả gắn mã thuật toán vào bằng chứng. */
+/*! stevenguyen - 23/12/2026 */
 window.GEO = window.GEO || {};
 (function () {
   "use strict";

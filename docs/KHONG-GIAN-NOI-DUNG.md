@@ -38,7 +38,8 @@ AI không gắn trực tiếp: app **tạo lệnh** → người dùng sao chép
 ## 2b. Loại trang, cấu trúc khối, E-E-A-T, AI chấm bài (15/12/2026)
 - Mỗi bài có **loại trang**: Bài viết / hướng dẫn · Trang sản phẩm · Trang danh mục · Trang dịch vụ / địa phương (`GEO.Content.TYPES`). Yêu cầu riêng của loại được đưa vào lệnh qua biến `{{loai_trang}}`, `{{yeu_cau_loai}}`.
 - Mọi lệnh Viết bài và Dàn ý kèm `{{yeu_cau_khoi}}` (mỗi H2 là một khối tự đủ nghĩa, 120–300 chữ, phục vụ ít nhất một truy vấn) và `{{eeat}}` (chừa chỗ [KINH NGHIỆM], khối tác giả, dẫn nguồn, không cam kết tuyệt đối).
-- Việc mới **AI chấm bài**: lệnh kèm nội dung bài (`{{bai_viet}}`), yêu cầu AI trả 4 bảng: chấm từng khối /10, yêu cầu loại trang Đạt/Chưa, E-E-A-T 4 dòng /10, 5 việc sửa và viết lại khối yếu nhất.
+- Việc mới **AI chấm bài**: lệnh kèm nội dung bài (`{{bai_viet}}`), yêu cầu AI trả (bản đầu 4 phần, nay 5 phần, xem dòng Bổ sung): chấm từng khối /10, yêu cầu loại trang Đạt/Chưa, E-E-A-T 4 dòng /10, 5 việc sửa và viết lại khối yếu nhất.
+- **Bổ sung 23/12/2026** (theo Search Quality Rater Guidelines của Google, 10/12/2026): AI chấm bài trả **5 phần**. Phần E-E-A-T xếp **Trust lên đầu**; Trust dưới 5 thì ba điểm kia không bù được. Phần mới "Dấu hiệu chất lượng thấp": mở bài lan man, tiêu đề phóng đại, tác giả hoặc trải nghiệm bịa, ngày giả hoặc thông tin cũ, viết lại nguồn khác không thêm giá trị, truy vấn nhiều ý trả lời thiếu ý. Mỗi dấu hiệu ghi Có / Không / Không rõ kèm câu trích; thiếu căn cứ thì ghi Không rõ. Đây là chuẩn tham khảo, không phải điểm xếp hạng.
 - Việc chấm chi tiết giao cho AI; app chỉ giữ bảng kiểm 8 mục kỹ thuật.
 - Lưu ý: ai đã sửa mẫu lệnh riêng thì mẫu đó không tự có các biến mới; bấm Khôi phục mặc định để lấy.
 - Bộ lọc riêng tư chỉ ẩn chuỗi liền 32+ ký tự có cả chữ và số (token), không ẩn đường dẫn có gạch nối.

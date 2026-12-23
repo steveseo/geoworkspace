@@ -4080,6 +4080,15 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 .gch-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .gmsg { max-width: 85%; align-self: flex-start; }
 .gmsg p { margin: 0; padding: 8px 11px; border-radius: 12px 12px 12px 4px; background: #f2f3f8; line-height: 1.45; white-space: pre-wrap; }
+.gtxt { padding: 9px 12px; border-radius: 12px 12px 12px 4px; background: #f2f3f8; line-height: 1.5; }
+.gtxt span { display: block; }
+.gtxt .gtop { font-weight: 600; margin-bottom: 4px; }
+.gtxt .gli { position: relative; padding-left: 12px; margin-top: 3px; overflow-wrap: anywhere; }
+.gtxt .gli::before { content: "•"; position: absolute; left: 0; }
+.gmore { margin-top: 6px; }
+.gmore summary { cursor: pointer; color: #5b5bd6; font-weight: 500; list-style: none; }
+.gmore summary::-webkit-details-marker { display: none; }
+.gmore[open] summary { margin-bottom: 4px; }
 .gmsg.me { align-self: flex-end; }
 .gmsg.me p { background: #5b5bd6; color: #fff; border-radius: 12px 12px 4px 12px; }
 .glinks { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; padding-left: 4px; }
@@ -4090,6 +4099,8 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 .geno .gbub .gcare { margin: 6px 0 0; color: #64748B; }
 [data-theme="dark"] .geno .gbub .gcare { color: #A8B3CF; }
 .glinks button, .gjob-sub button, .gclear { border: 0; background: none; padding: 2px 0; font: inherit; font-weight: 600; color: #5b5bd6; cursor: pointer; }
+.gopts { flex-direction: column; align-items: flex-start; }
+.gopts button { text-align: left; }
 .gclear { align-self: center; color: #9097a8; font-weight: 500; font-size: 12px; }
 .gch-sug { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; border-top: 1px solid #eceef4; }
 .gch-sug[hidden], .gch-in[hidden] { display: none; }
@@ -4118,7 +4129,8 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 [data-theme="dark"] .gchat { background: #1b2133; border-color: #2c3449; color: #e5e7eb; }
 [data-theme="dark"] .gch-head { background: linear-gradient(135deg,#252c45,#2a2544); }
 [data-theme="dark"] .gch-tabs, [data-theme="dark"] .gch-sug { border-color: #2c3449; }
-[data-theme="dark"] .gmsg p { background: #262e44; }
+[data-theme="dark"] .gmore summary { color: #a5a8ff; }
+[data-theme="dark"] .gmsg p, [data-theme="dark"] .gtxt { background: #262e44; }
 [data-theme="dark"] .gmsg.me p { background: #5b5bd6; }
 [data-theme="dark"] .gjob { border-color: #2c3449; }
 [data-theme="dark"] .gjob p { color: #c3c8d4; }
@@ -4562,3 +4574,22 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 /* Menu trái vừa màn 1440×900 và 1280×800, không thanh cuộn */
 @media (max-height:930px){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .nav a{height:30px!important;min-height:30px!important;padding:0 12px!important}}
 @media (max-height:820px){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .nav a{height:27px!important;min-height:27px!important;padding:0 12px!important;margin:0!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-preset="neutral"] .side .navgrp{padding:6px 12px 1px!important}}
+
+/* 23/12/2026: màn khóa Content Premium */
+.pmcard{display:grid;grid-template-columns:1.15fr 1fr;gap:36px;max-width:900px;margin:36px auto 0;padding:30px 34px!important}
+.pmcard h2{font-size:15px;margin:0 0 6px}.pmcard h3{font-size:14px;font-weight:600;margin:0 0 6px}
+.pminfo p,.pmform p{font-size:13px;margin:0}
+.pminfo ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}
+.pminfo li{display:flex;gap:12px;align-items:flex-start}.pminfo li svg{width:20px;height:20px;flex:none;margin-top:1px;color:var(--accent,#2F6BFF)}
+.pminfo b{display:block;font-size:13px;font-weight:600}.pminfo small{display:block;font-size:12px;color:var(--muted)}
+.pmform{border-left:1px solid var(--line);padding-left:36px;display:flex;flex-direction:column;justify-content:center}
+.pmform form{display:grid;gap:10px;margin-top:16px}.pmform label{font-size:12px;font-weight:500}
+.pmform input{width:100%;box-sizing:border-box;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.pmform input::placeholder{color:var(--muted);opacity:.7}
+.pmform .btn{justify-content:center;width:100%;margin:0}.pmform>.btn{margin-top:16px}
+.pmform .pmerr{color:var(--err);font-size:12px}.pmform .pmkeep{margin-top:14px;font-size:12px}
+@media (max-width:760px){.pmcard{grid-template-columns:1fr}.pmform{border-left:0;padding-left:0}}
+/* Vương miện Premium: dải màu của logo, cắt theo hình */
+.pmcr{display:inline-block;width:15px;height:15px;flex:none;background:linear-gradient(120deg,#12C0F5,#1F6BFF 45%,#A855F7);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.6 17.2 2.7 8.1c-.2-.9.8-1.5 1.5-1l4.3 3.2 2.6-5.6c.4-.8 1.5-.8 1.8 0l2.6 5.6 4.3-3.2c.7-.5 1.7.1 1.5 1l-1.9 9.1zM5 18.8h14v.9c0 .7-.5 1.2-1.2 1.2H6.2c-.7 0-1.2-.5-1.2-1.2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.6 17.2 2.7 8.1c-.2-.9.8-1.5 1.5-1l4.3 3.2 2.6-5.6c.4-.8 1.5-.8 1.8 0l2.6 5.6 4.3-3.2c.7-.5 1.7.1 1.5 1l-1.9 9.1zM5 18.8h14v.9c0 .7-.5 1.2-1.2 1.2H6.2c-.7 0-1.2-.5-1.2-1.2z'/%3E%3C/svg%3E") center/contain no-repeat}
+.navspace .lbl .pmcr{margin-left:6px;vertical-align:-2px}.navspace .spic .pmcr,.pmcard h2 .pmcr{width:19px;height:19px}
+.navspace button:not(.on) .pmcr{background:linear-gradient(120deg,#8FE3FF,#D9B8FF)}

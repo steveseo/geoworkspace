@@ -209,6 +209,16 @@
   /* 15/12/2026: không gian Nội dung — các mục cs_* chỉ hiện khi chuyển sang Nội dung */
   if (!TRIAL) AREAS.push(["cs_board", "Bảng bài viết", "n_action", "Nội dung"], ["cs_cal", "Lịch & chỉ tiêu", "n_cal", "Nội dung"],["cs_prompt", "Tạo lệnh AI", "n_ai", "Nội dung"], ["cs_links", "Backlinks", "n_links", "Nội dung"], ["cs_tpl", "Mẫu lệnh & giọng văn", "n_entity", "Nội dung"]);
   function isCS(id) { return /^cs_/.test(id); }
+  /* 23/12/2026: Content là tính năng Premium (docs/CONTENT-PREMIUM.md) */
+  function csOpen() { return !!(GEO.Premium && GEO.Premium.open()); }
+  function csLock() {
+    var n = 0, l = 0; try { var d = csData(); n = (d.posts || []).length; l = (d.links || []).length; } catch (e) { /* bỏ qua */ }
+    var has = isSample ? "" : [n ? n + " bài viết" : "", l ? l + " backlink" : ""].filter(Boolean).join(" và ");
+    return '<div class="card pmcard"><div class="pminfo"><h2><i class="pmcr" aria-hidden="true"></i>Content là tính năng Premium</h2><p class="muted">Lên kế hoạch, soạn lệnh AI và theo dõi bài viết ngay trong dự án.</p><ul>' +
+      [["n_action", "Bảng bài viết", "Theo dõi từng bài từ ý tưởng đến khi đăng"], ["n_cal", "Lịch & chỉ tiêu", "Xem hạn viết và số bài mỗi tháng"], ["n_ai", "Tạo lệnh AI", "Lệnh viết bài, dàn ý, chấm bài có sẵn dữ liệu"], ["n_links", "Backlinks", "Quản lý link và kiểm tra link còn sống"], ["n_entity", "Mẫu lệnh & giọng văn", "Giữ cách viết thống nhất"]].map(function (x) { return "<li>" + ic(x[0]) + "<span><b>" + x[1] + "</b><small>" + x[2] + "</small></span></li>"; }).join("") +
+      '</ul></div><div class="pmform">' + (GEO.Premium ? GEO.Premium.formHtml() : "") + (has ? '<p class="xs muted pmkeep">' + has + " của dự án này vẫn được giữ nguyên, mở khóa là xem lại được.</p>" : "") + "</div></div>";
+  }
+  function viewOf(id) { return isCS(id) && !csOpen() ? csLock() : V[id](); }
   var ONE = true; /* 15/12/2026: một không gian */
   function modeKey() { return "mode-" + (isSample ? "sample" : (GEO.Projects && GEO.Projects.slot) || "0"); }
   function curMode() { return TRIAL ? "audit" : MD.norm(pref(modeKey())); }
@@ -971,7 +981,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261223a");
+        WK = new Worker("src/worker.js?v=20261223g");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -7155,7 +7165,7 @@
     }).then(function () { toast("Đã kiểm tra " + L.length + " link" + (lost ? " · " + lost + " link mới bị gỡ" : "") + (back ? " · " + back + " link lên lại" : "")); if (location.hash === "#cs_links") rerender(); });
   }
   /* Tự kiểm tra: 10 giây sau khi mở app và mỗi giờ, nếu đã bật và đến hạn */
-  function clAuto() { try { if (!isSample && REAL && REAL.meta && CS.dueCheck((clData().auto) || {})) clRun(true); } catch (e) { /* bỏ qua */ } }
+  function clAuto() { try { if (csOpen() && !isSample && REAL && REAL.meta && CS.dueCheck((clData().auto) || {})) clRun(true); } catch (e) { /* bỏ qua */ } }
   setTimeout(clAuto, 10000); setInterval(clAuto, 36e5);
   document.addEventListener("change", function (e) {
     if (!e.target.matches || !e.target.matches("[data-clauto],[data-cldays]")) return;
@@ -7209,7 +7219,7 @@
     /* 15/12/2026: gộp về một không gian — không còn công tắc, menu đủ mục (docs/DESIGN-SYSTEM.md mục 8) */
     var sw = TRIAL || ONE ? "" : '<div class="navmode ws2" role="group" aria-label="Không gian làm việc">' + [["audit", "n_wsaudit"], ["ops", "n_wsops"]].map(function (k) { return '<button type="button" data-mode="' + k[0] + '" title="' + MD.NAME[k[0]] + '"' + (k[0] === m ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + ic(k[1]) + '<span class="lbl">' + MD.NAME[k[0]] + "</span></button>"; }).join("") + "</div>";
     var sp = $("nav").dataset.sp = isCS((location.hash || "").slice(1)) ? "cs" : "ana";
-    if (!TRIAL) sw = '<div class="navspace" role="group" aria-label="Không gian">' + [["ana", "Analytics", "n_trend"], ["cs", "Content", "n_reports"]].map(function (k) { return '<button type="button" data-space="' + k[0] + '" aria-pressed="' + (k[0] === sp) + '" title="' + k[1] + '"' + (k[0] === sp ? ' class="on"' : "") + '><span class="spic" aria-hidden="true">' + ic(k[2]) + '</span><span class="lbl">' + k[1] + "</span></button>"; }).join("") + "</div>";
+    if (!TRIAL) sw = '<div class="navspace" role="group" aria-label="Không gian">' + [["ana", "Analytics", "n_trend"], ["cs", "Content", "n_reports"]].map(function (k) { return '<button type="button" data-space="' + k[0] + '" aria-pressed="' + (k[0] === sp) + '" title="' + k[1] + '"' + (k[0] === sp ? ' class="on"' : "") + '><span class="spic" aria-hidden="true">' + (k[0] === "cs" && !csOpen() ? '<i class="pmcr"></i>' : ic(k[2])) + '</span><span class="lbl">' + k[1] + (k[0] === "cs" && !csOpen() ? '<i class="pmcr" title="Cần mã Premium"></i>' : "") + "</span></button>"; }).join("") + "</div>";
     $("nav").innerHTML = sw + AREAS.filter(function (a) { return isCS(a[0]) === (sp === "cs") && (TRIAL || ONE || MD.inMode(a[0], m)); }).map(function (a) { var g = a[3] || ""; var lb = g !== last && g ? '<div class="navgrp"><span class="lbl">' + esc(g) + "</span></div>" : ""; last = g; return lb + '<a href="#' + a[0] + '" data-id="' + a[0] + '" title="' + esc(a[1]) + '">' + ic(a[2]) + '<span class="lbl">' + esc(a[1]) + "</span></a>"; }).join("");
   }
   function route() {
@@ -7232,7 +7242,7 @@
       if (true) PH = ''; else
       PH = '<div class="ph2"><h1>' + esc(TITLE[id] + (id === "overview" && !TRIAL && !ONE ? (om === "ops" ? " Operations" : " Audit") : "")) + "</h1>" + (sub ? "<p>" + esc(sub) + "</p>" : "") + "</div>";
     }
-    $("view").innerHTML = '<div class="page" data-area="' + id + '">' + PH + adminStrip(id) + V[id]() + "</div>";
+    $("view").innerHTML = '<div class="page" data-area="' + id + '">' + PH + adminStrip(id) + viewOf(id) + "</div>";
     var nOpen = 0; if ($("belln")) { nOpen = MD.todayJobs(S.issues || [], "all", 99).length; $("belln").textContent = nOpen > 9 ? "9+" : nOpen; $("belln").hidden = !nOpen; }
     if ($("avtxt") && !$("avtxt").firstChild) $("avtxt").innerHTML = ic("n_auto"); if ($("avbtn")) $("avbtn").classList.toggle("apdot", !isSample && mode === "real" && apReviewN() > 0); /* 15/12/2026: nút Tự động hóa dùng icon, không dùng chữ cái */
     restoreOpen($("view"));
@@ -7245,7 +7255,7 @@
   function genoFacts(id, jobs) {
     if (!GEO.Geno || TRIAL) return; genoInit();
     var pid = isSample ? "sample" : String((REAL.project && (REAL.project.id || REAL.project.domain)) || "x");
-    try { var d = csData(), today = new Date().toISOString().slice(0, 10); GEO.Geno.update(id, { pid: pid, jobs: jobs || 0, lostLinks: (d.links || []).filter(function (l) { return l.status === "lost"; }).length, overdue: (d.posts || []).filter(function (p) { return p.due && p.due < today && p.status !== "done"; }).length }); } catch (e) { GEO.Geno.update(id, { pid: pid, jobs: jobs || 0 }); }
+    try { var d = csOpen() ? csData() : {}, today = new Date().toISOString().slice(0, 10); GEO.Geno.update(id, { pid: pid, jobs: jobs || 0, lostLinks: (d.links || []).filter(function (l) { return l.status === "lost"; }).length, overdue: (d.posts || []).filter(function (p) { return p.due && p.due < today && p.status !== "done"; }).length }); } catch (e) { GEO.Geno.update(id, { pid: pid, jobs: jobs || 0 }); }
   }
   /* 16/12/2026: khung chat Geno — danh sách trang, số liệu cho "Hỏi Geno", theo dõi quét trang */
   /* 16/12/2026: số liệu cho Geno phân tích (docs/GENO-SO-LIEU.md) — chỉ đọc, không tính lại */
@@ -7261,7 +7271,7 @@
     try { if (CAN && CAN.res) o.canClusters = (CAN.res.clusters || []).map(function (c) { var m = c.pages[0] || {}; return { level: c.level, n: c.pages.length, main: m.title || pathOnly(m.url || "") }; }); } catch (e) { }
     try { if (!isSample && TM && TM.res && TM.crawled) o.gaps = (TM.res.gaps || []).map(function (g) { return { q: g.q, imp: g.imp || 0 }; }); } catch (e) { }
     try { if (!isSample) { var G0 = exGraph(); if (G0 && G0.pages && G0.pages.length) { var low = G0.pages.filter(function (p) { return !p.isRoot && p.inN > 0 && p.inN <= 2; }).sort(function (a, b) { return a.inN - b.inN; }); o.il = { pages: G0.pages.length, orphans: G0.orphans.map(function (p) { return p.url; }), low: low.slice(0, 3).map(function (p) { return { url: p.url, inN: p.inN }; }), lowN: low.length, broken: G0.broken.map(function (b) { return b.to; }).filter(function (u, i, a) { return a.indexOf(u) === i; }).length }; } } } catch (e) { }
-    try { o.anchor = CS.anchorMix(clData().links, clOpt()); } catch (e) { }
+    if (csOpen()) try { o.anchor = CS.anchorMix(clData().links, clOpt()); } catch (e) { }
     /* đợt E: nguồn dữ liệu + số liệu theo trang, truy vấn × trang, GA4 */
     try {
       var M = dmMeta(), g0 = (M.snaps || [])[0], a0 = (M.ga || [])[0], lastOf = function (D) { var L = (D || []).map(function (r) { return r.k; }).sort(); return L[L.length - 1] || null; };
@@ -7276,8 +7286,8 @@
   function genoInit() {
     if (GENO_INIT) return; GENO_INIT = true; var GN = GEO.Geno;
     GN.setNav(AREAS.map(function (a) { return [a[0], a[1], a[3] || ""]; }));
-    GN.setCtx(function () { var d = {}; try { d = csData(); } catch (e) { d = {}; } var s = null; try { s = curScore(); s = s && typeof s === "object" ? s.score : s; } catch (e) { s = null; } var gd = genoData(), due = {}; /* 18/12/2026: nhắc lịch định kỳ (docs/TRO-LY-GENO.md) */ if (!isSample) { try { var cst = GEO.Crawler.state() || {}; due.crawlAt = cst.finishedAt || null; } catch (e) { } try { var cl = clData(); due.linksN = (cl.links || []).length; due.linksAt = (cl.auto || {}).last || null; } catch (e) { } due.gscLast = gd.src && gd.src.gsc ? gd.src.gsc.last : null; }
-      return { score: s != null && !isNaN(s) ? Math.round(s) : null, liveLinks: (d.links || []).filter(function (l) { return l.status === "live"; }).length, data: gd, due: due, canAdd: !isSample && !!(REAL && REAL.project) && SV.state.status !== "readonly" }; });
+    GN.setCtx(function () { var d = {}; try { if (csOpen()) d = csData(); } catch (e) { d = {}; } var s = null; try { s = curScore(); s = s && typeof s === "object" ? s.score : s; } catch (e) { s = null; } var gd = genoData(), due = {}; /* 18/12/2026: nhắc lịch định kỳ (docs/TRO-LY-GENO.md) */ if (!isSample) { try { var cst = GEO.Crawler.state() || {}; due.crawlAt = cst.finishedAt || null; } catch (e) { } if (csOpen()) try { var cl = clData(); due.linksN = (cl.links || []).length; due.linksAt = (cl.auto || {}).last || null; } catch (e) { } due.gscLast = gd.src && gd.src.gsc ? gd.src.gsc.last : null; }
+      return { score: s != null && !isNaN(s) ? Math.round(s) : null, liveLinks: csOpen() ? (d.links || []).filter(function (l) { return l.status === "live"; }).length : null, data: gd, due: due, canAdd: !isSample && !!(REAL && REAL.project) && SV.state.status !== "readonly" }; });
     /* 18/12/2026: thêm việc từ câu trả lời của Geno — không tạo trùng việc đang mở cùng tên */
     GN.setAdd(function (tk) {
       if (isSample || !REAL || !REAL.project || SV.state.status === "readonly") return false;
@@ -7321,7 +7331,7 @@
     var sc = scrollSave();
     var pos = focusId && $(focusId) ? $(focusId).selectionStart : null;
     var id = (location.hash || "#" + HOME).slice(1);
-    $("view").querySelector(".page").innerHTML = V[TITLE[id] ? id : HOME]();
+    $("view").querySelector(".page").innerHTML = viewOf(TITLE[id] ? id : HOME);
     restoreOpen($("view"));
     $("view").querySelector(".page").style.animation = "none";
     scrollRestore(sc);
@@ -8520,6 +8530,7 @@
       if ((e.key === "Enter" || e.key === " ") && (d.crit || d.ent || d.issue || d.pgi !== undefined || d.pgu)) { e.preventDefault(); e.target.click(); }
     });
     window.addEventListener("hashchange", route);
+    if (GEO.Premium && !TRIAL) GEO.Premium.on(function (flip) { if (mode === "welcome") return; if (flip) renderNav(); if (isCS((location.hash || "").slice(1)) && (flip || !csOpen())) { if (flip) route(); else rerender("pm-code"); } });
     /* 10/12/2026: bấm thẻ dự án → xổ danh sách để chuyển dự án; "Thông tin dự án" nằm cuối danh sách */
     function projMenuClose() { var m = $("projmenu"); if (m) m.remove(); $("projbtn").setAttribute("aria-expanded", "false"); }
     $("projbtn").setAttribute("aria-haspopup", "menu"); $("projbtn").setAttribute("aria-expanded", "false");

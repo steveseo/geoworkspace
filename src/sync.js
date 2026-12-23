@@ -235,7 +235,7 @@ window.GEO = window.GEO || {};
 
   G.Sync = { state: function () { return st; }, on: function (f) { subs.push(f); }, onUser: onUser, push: function () { return push(true); }, pull: function () { var id = st.pid || info().pid; return id ? pull(id) : Promise.resolve(false); },
     slotState: slotState, removed: removed, goneList: goneList, goneBack: goneBack, waiting: waiting, retry: function () { if (user) startUp(); else location.reload(); },
-    setUser: function (u) { user = u; },
+    setUser: function (u) { user = u; }, fs: fs,
     keepLocal: function () { return push(true); }, migStart: migStart, migCancel: migCancel, acctId: acctId,
     _t: { acctId: acctId, docId: docId, split: split, b64: b64, unb64: unb64, decide: decide, merge: merge, dirtyCall: dirtyCall } };
 })();

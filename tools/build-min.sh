@@ -5,7 +5,7 @@
 set -e
 cd "$(dirname "$0")/.."
 EB="${ESBUILD:-esbuild}"
-"$EB" src/algo.js      --minify --charset=utf8 --legal-comments=none --outfile=src/algo.min.js
+"$EB" src/algo.js      --minify --charset=utf8 --legal-comments=inline --outfile=src/algo.min.js
 "$EB" src/app.js       --minify --charset=utf8 --legal-comments=none --outfile=src/app.min.js
 "$EB" assets/styles.css --minify --charset=utf8 --outfile=assets/styles.min.css
 echo "Done: algo.min.js, app.min.js, styles.min.css"

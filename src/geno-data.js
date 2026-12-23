@@ -72,7 +72,7 @@
   var dm = function (k) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(k || ""); return m ? m[3] + "/" + m[2] : k; };
   var out = function (text, links) { return { text: text, links: links || [] }; };
   var WEBM = { t: "Mở Web Analytics", go: "#webm" };
-  var MISS_GSC = "Chưa có số liệu Search Console cho dự án này, nên Geno chưa phân tích được. Bạn nhập file hoặc kết nối Search Console ở trang Web Analytics nhé.";
+  var MISS_GSC = "Chưa có số liệu Search Console nên Geno chưa xem được.\n- Bạn kết nối hoặc nhập file ở trang Web Analytics nhé.";
 
   function sum(D) { return D.reduce(function (a, r) { a.c += +r.c || 0; a.i += +r.i || 0; a.pw += (+r.p || 0) * (+r.i || 0); return a; }, { c: 0, i: 0, pw: 0 }); }
   function traffic(d, per) {
@@ -82,36 +82,37 @@
     if (D.length < 2 * n) { if (D.length < 14) return out("Số liệu Search Console mới có " + D.length + " ngày, chưa đủ để so hai kỳ (cần tối thiểu 14 ngày).", [WEBM]); n = Math.floor(D.length / 2); note = " (dữ liệu chỉ đủ cho " + n + " ngày mỗi kỳ)"; }
     var A = D.slice(-n), B = D.slice(-2 * n, -n), a = sum(A), b = sum(B);
     var ctr = function (x) { return x.i ? (x.c / x.i * 100).toFixed(1).replace(".", ",") + "%" : "—"; }, pos = function (x) { return x.i ? (x.pw / x.i).toFixed(1).replace(".", ",") : "—"; };
-    return out(n + " ngày gần nhất (" + dm(A[0].k) + "–" + dm(A[A.length - 1].k) + ") so với " + n + " ngày trước" + note + ":\n" +
+    var dc = b.c ? (a.c - b.c) / b.c : a.c ? 1 : 0;
+    return out((Math.abs(dc) < 0.05 ? "Traffic đi ngang" : "Traffic đang " + (dc < 0 ? "giảm" : "tăng")) + " so với " + n + " ngày trước.\n" +
       "- Click: " + fmt(a.c) + " click (" + pct(a.c, b.c) + ", kỳ trước " + fmt(b.c) + ")\n" +
       "- Lượt hiển thị: " + fmt(a.i) + " (" + pct(a.i, b.i) + ")\n" +
       "- CTR: " + ctr(a) + " (kỳ trước " + ctr(b) + ")\n" +
-      "- Vị trí trung bình: " + pos(a) + " (kỳ trước " + pos(b) + ")\n" +
-      "Nguồn: Search Console, lần nhập gần nhất.", [WEBM]);
+      "- Vị trí trung bình: " + pos(a) + " (kỳ trước " + pos(b) + ")\n\n" +
+      "So " + n + " ngày gần nhất (" + dm(A[0].k) + "–" + dm(A[A.length - 1].k) + ") với " + n + " ngày trước đó" + note + ". Nguồn: Search Console, lần nhập gần nhất.", [WEBM]);
   }
   function pairPages(d) {
     var P = {}; (d.pagesPrev || []).forEach(function (r) { P[r.k] = r; });
     return (d.pagesNow || []).map(function (r) { var o = P[r.k] || { c: 0, i: 0 }; return { k: r.k, c: +r.c || 0, c0: +o.c || 0, dc: (+r.c || 0) - (+o.c || 0) }; });
   }
-  var MISS_PG = "Chưa có số liệu theo trang của hai kỳ để so sánh. Số liệu này có khi kết nối Search Console ở trang Web Analytics (so 90 ngày gần nhất với 90 ngày trước).";
+  var MISS_PG = "Chưa đủ số liệu để so từng trang.\n- Bạn kết nối Search Console ở trang Web Analytics nhé.\n\nGeno so 90 ngày gần nhất với 90 ngày trước đó.";
   function short(u) { return String(u).replace(/^https?:\/\/(www\.)?[^/]+/, "") || "/"; }
   function pages(d, rng) {
     if (!(d.pagesNow || []).length || !(d.pagesPrev || []).length) return out(MISS_PG, [WEBM]);
     var R = pairPages(d), up = R.filter(function (r) { return r.dc > 0; }).sort(function (a, b) { return b.dc - a.dc; }).slice(0, 3), dn = R.filter(function (r) { return r.dc < 0; }).sort(function (a, b) { return a.dc - b.dc; }).slice(0, 3);
     var line = function (r) { return "- " + short(r.k) + ": " + fmt(r.c0) + " → " + fmt(r.c) + " click (" + (r.dc > 0 ? "+" : "") + fmt(r.dc) + ")"; };
-    return out("So click theo trang " + (rng || "kỳ này với kỳ trước") + ":\nTăng nhiều nhất:\n" + (up.length ? up.map(line).join("\n") : "- Không có trang nào tăng") + "\nGiảm nhiều nhất:\n" + (dn.length ? dn.map(line).join("\n") : "- Không có trang nào giảm") + "\nNguồn: Search Console theo trang.", [WEBM]);
+    return out((dn.length ? "Trang giảm nhiều nhất là " + short(dn[0].k) + "." : "Không có trang nào giảm click.") + "\nTăng nhiều nhất:\n" + (up.length ? up.map(line).join("\n") : "- Không có trang nào tăng") + "\nGiảm nhiều nhất:\n" + (dn.length ? dn.map(line).join("\n") : "- Không có trang nào giảm") + "\n\nSo click theo trang " + (rng || "kỳ này với kỳ trước") + ". Nguồn: Search Console theo trang.", [WEBM]);
   }
   function decay(d, rng) {
     if (!(d.pagesNow || []).length || !(d.pagesPrev || []).length) return out(MISS_PG, [WEBM]);
     var R = pairPages(d).filter(function (r) { return r.c0 >= 10 && r.c <= r.c0 * 0.8; }).sort(function (a, b) { return a.dc - b.dc; });
-    if (!R.length) return out("Chưa thấy bài nào đang tụt rõ (kỳ trước từ 10 click và giảm từ 20% trở lên) " + (rng || "") + ".", [WEBM]);
-    return out(R.length + " bài đang tụt (kỳ trước từ 10 click, giảm từ 20%), mất nhiều click nhất:\n" + R.slice(0, 5).map(function (r) { return "- " + short(r.k) + ": " + fmt(r.c0) + " → " + fmt(r.c) + " click (" + pct(r.c, r.c0) + ")"; }).join("\n") + "\nNên xem lại nội dung, ý định tìm kiếm và đối thủ của các bài này trước khi sửa.", [WEBM]);
+    if (!R.length) return out("Chưa thấy bài nào đang tụt rõ.\n\nGeno chỉ báo bài kỳ trước có từ 10 click và giảm từ 20% trở lên" + (rng ? " (" + rng + ")" : "") + ".", [WEBM]);
+    return out(R.length + " bài đang tụt. Nên xem trước:\n" + R.slice(0, 5).map(function (r) { return "- " + short(r.k) + ": " + fmt(r.c0) + " → " + fmt(r.c) + " click (" + pct(r.c, r.c0) + ")"; }).join("\n") + "\n\nTính bài kỳ trước có từ 10 click và giảm từ 20%. Trước khi sửa, xem lại nội dung, ý định tìm kiếm và đối thủ của bài.", [WEBM]);
   }
   function striking(d) {
     var Q = d.queries || []; if (!Q.length) return out("Chưa có danh sách truy vấn Search Console nên chưa tìm được từ khóa gần top. Bạn nhập số liệu truy vấn ở trang Web Analytics nhé.", [WEBM]);
     var R = Q.filter(function (r) { return +r.p >= 4 && +r.p <= 20; }).sort(function (a, b) { return b.i - a.i; });
     if (!R.length) return out("Không có từ khóa nào ở hạng trung bình 4–20 trong lần nhập gần nhất.", [WEBM]);
-    return out(R.length + " từ khóa đang ở hạng trung bình 4–20. Nhiều lượt hiển thị nhất:\n" + R.slice(0, 5).map(function (r) { return "- " + r.k + ": hạng " + (+r.p).toFixed(1).replace(".", ",") + ", " + fmt(r.i) + " lượt hiển thị, " + fmt(r.c) + " click"; }).join("\n") + "\nĐây là nhóm đáng phân tích; không bảo đảm lên top sau khi tối ưu.", [WEBM, { t: "Keyword Research", go: "#keywords" }]);
+    return out(R.length + " từ khóa đang gần lên top (hạng 4–20). Nên làm trước:\n" + R.slice(0, 5).map(function (r) { return "- " + r.k + ": hạng " + (+r.p).toFixed(1).replace(".", ",") + ", " + fmt(r.i) + " lượt hiển thị, " + fmt(r.c) + " click"; }).join("\n") + "\n\nXếp theo lượt hiển thị. Đây là nhóm đáng làm trước, không bảo đảm sẽ lên top.", [WEBM, { t: "Keyword Research", go: "#keywords" }]);
   }
   function kwchange(d) {
     var Q = d.queries || [], P = {}; (d.queriesPrev || []).forEach(function (r) { P[r.k] = r; });
@@ -119,7 +120,7 @@
     var R = Q.filter(function (r) { return P[r.k]; }).map(function (r) { return { k: r.k, p: +r.p, p0: +P[r.k].p, d: +P[r.k].p - +r.p }; });
     var up = R.filter(function (r) { return r.d >= 0.5; }).sort(function (a, b) { return b.d - a.d; }).slice(0, 3), dn = R.filter(function (r) { return r.d <= -0.5; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3);
     var f = function (x) { return String(Math.round(x * 10) / 10).replace(".", ","); }, line = function (r) { return "- " + r.k + ": hạng " + f(r.p0) + " → " + f(r.p); };
-    return out("So hạng trung bình giữa 2 lần nhập gần nhất:\nLên hạng:\n" + (up.length ? up.map(line).join("\n") : "- Không có") + "\nXuống hạng:\n" + (dn.length ? dn.map(line).join("\n") : "- Không có") + "\nHạng trung bình là số tổng hợp, có thể khác khi bạn tự tìm.", [WEBM]);
+    return out((dn.length ? "Tụt hạng nhiều nhất: " + dn[0].k + "." : "Không có từ khóa nào tụt hạng rõ.") + "\nLên hạng:\n" + (up.length ? up.map(line).join("\n") : "- Không có") + "\nXuống hạng:\n" + (dn.length ? dn.map(line).join("\n") : "- Không có") + "\n\nSo hạng trung bình giữa 2 lần nhập gần nhất. Con số này có thể khác khi bạn tự tìm.", [WEBM]);
   }
   function priority(d, c) {
     var T = d.tasks;
@@ -144,7 +145,8 @@
     var D = (d.dates || []).slice().sort(function (a, b) { return a.k < b.k ? -1 : 1; });
     if (D.length >= 14) { var n = Math.min(28, Math.floor(D.length / 2)), a = sum(D.slice(-n)), b = sum(D.slice(-2 * n, -n)); L.push("- Click " + n + " ngày gần nhất: " + fmt(a.c) + " (" + pct(a.c, b.c) + " so kỳ trước)"); }
     else L.push("- Chưa có số liệu Search Console để xem traffic.");
-    return out("Tổng quan dự án:\n" + L.join("\n"), [{ t: "Tổng quan", go: "#overview" }, { t: "Action Plan", go: "#action" }]);
+    var H0 = []; if (c.score != null) H0.push("điểm GEO " + c.score + "/100"); if (D.length >= 14) H0.push("click " + pct(a.c, b.c) + " so với kỳ trước");
+    return out((H0.length ? "Tình hình dự án: " + H0.join(", ") + "." : "Dự án chưa có đủ dữ liệu để đánh giá.") + "\n" + L.join("\n"), [{ t: "Tổng quan", go: "#overview" }, { t: "Action Plan", go: "#action" }]);
   }
 
   /* ---------- đợt C ---------- */
@@ -154,26 +156,26 @@
     if (d.canState !== "ok") return out("App chưa phân tích Cannibalization cho dự án này. Mở trang Cannibalization (sau khi đã quét website) để app tính, rồi hỏi lại Geno nhé.", [{ t: "Mở Cannibalization", go: "#cannibal" }]);
     var C = d.canClusters || []; if (!C.length) return out("Chưa thấy nhóm trang nào trùng ý định trong lần phân tích gần nhất.", [{ t: "Cannibalization", go: "#cannibal" }]);
     var real = C.filter(function (c) { return c.level === "real"; }), top = real.concat(C.filter(function (c) { return c.level !== "real"; })).slice(0, 3);
-    return out(C.length + " nhóm trang có dấu hiệu trùng ý định, trong đó " + real.length + " nhóm tranh truy vấn (có số liệu Search Console):\n" + top.map(function (c) { return "- " + c.main + ": " + c.n + " trang" + (c.level === "real" ? " (tranh truy vấn)" : " (dấu hiệu)"); }).join("\n") + "\nĐây là dấu hiệu cần xem, chưa phải kết luận; so ý định, nội dung và chuyển đổi trước khi gộp hay chuyển hướng.", [{ t: "Mở Cannibalization", go: "#cannibal" }]);
+    return out(C.length + " nhóm trang có dấu hiệu trùng nhau, " + real.length + " nhóm đang tranh từ khóa thật.\n" + top.map(function (c) { return "- " + c.main + ": " + c.n + " trang" + (c.level === "real" ? " (đang tranh từ khóa)" : " (mới là dấu hiệu)"); }).join("\n") + "\n\nĐây là dấu hiệu cần xem, chưa phải kết luận. So nội dung và vai trò từng trang trước khi gộp hay chuyển hướng.", [{ t: "Mở Cannibalization", go: "#cannibal" }]);
   }
   function gaps(d) {
     if (d.canState === "sample") return out(SAMPLE_X, [{ t: "Topical Map", go: "#topicmap" }]);
     var G0 = d.gaps; if (!G0) return out("Chưa có Topical Map cho dự án này. Mở trang Topical Map (sau khi quét website) để app tìm chủ đề còn thiếu.", [{ t: "Mở Topical Map", go: "#topicmap" }]);
     if (!G0.length) return out("Topical Map chưa thấy chủ đề nào còn thiếu bài.", [{ t: "Topical Map", go: "#topicmap" }]);
     var R = G0.slice().sort(function (a, b) { return (b.imp || 0) - (a.imp || 0); });
-    return out(R.length + " chủ đề còn thiếu hoặc chưa đủ bài. Nhiều lượt hiển thị nhất:\n" + R.slice(0, 5).map(function (g) { return "- " + g.q + (g.imp ? " (" + fmt(g.imp) + " lượt hiển thị)" : ""); }).join("\n") + "\nChỉ viết khi chủ đề có nhu cầu thật và hợp mục tiêu trang; không cần lấp mọi nhánh.", [{ t: "Mở Topical Map", go: "#topicmap" }, { t: "Bảng bài viết", go: "#cs_board" }]);
+    return out(R.length + " chủ đề còn thiếu hoặc chưa đủ bài. Nên xem trước:\n" + R.slice(0, 5).map(function (g) { return "- " + g.q + (g.imp ? " (" + fmt(g.imp) + " lượt hiển thị)" : ""); }).join("\n") + "\n\nXếp theo lượt hiển thị. Chỉ viết chủ đề khách thật sự cần, không cần lấp mọi nhánh.", [{ t: "Mở Topical Map", go: "#topicmap" }, { t: "Bảng bài viết", go: "#cs_board" }]);
   }
   function ilinks(d) {
     if (d.canState === "sample") return out(SAMPLE_X, [{ t: "Internal Links", go: "#links" }]);
     var L = d.il; if (!L || !L.pages) return out("Chưa có dữ liệu quét website nên chưa phân tích được liên kết nội bộ. Quét ở trang Crawled Pages trước nhé.", [{ t: "Crawled Pages", go: "#pages" }]);
     var low = (L.low || []).slice(0, 3);
-    return out("Liên kết nội bộ (" + fmt(L.pages) + " trang đã quét):\n- " + L.orphans.length + " trang mồ côi" + (L.orphans.length ? " (ví dụ " + L.orphans.slice(0, 2).map(short).join(", ") + ")" : "") + "\n- " + (L.lowN != null ? L.lowN : (L.low || []).length) + " trang chỉ có 1–2 link vào" + (low.length ? ": " + low.map(function (p) { return short(p.url) + " (" + p.inN + ")"; }).join(", ") : "") + "\n- " + fmt(L.broken || 0) + " URL link hỏng\nChỉ tính link giữa các trang đã quét; quét mẫu thì số mồ côi có thể cao hơn thực tế.", [{ t: "Mở Internal Links", go: "#links" }]);
+    return out((L.orphans.length ? "Có " + L.orphans.length + " trang chưa được trang nào trỏ link tới." : "Không có trang nào bị bỏ sót link.") + "\n- " + L.orphans.length + " trang mồ côi" + (L.orphans.length ? " (ví dụ " + L.orphans.slice(0, 2).map(short).join(", ") + ")" : "") + "\n- " + (L.lowN != null ? L.lowN : (L.low || []).length) + " trang chỉ có 1–2 link vào" + (low.length ? ": " + low.map(function (p) { return short(p.url) + " (" + p.inN + ")"; }).join(", ") : "") + "\n- " + fmt(L.broken || 0) + " URL link hỏng\n\nTính trên " + fmt(L.pages) + " trang đã quét. Quét mẫu thì số mồ côi có thể cao hơn thực tế.", [{ t: "Mở Internal Links", go: "#links" }]);
   }
   var ANL = { brand: "Thương hiệu", url: "URL", partial: "Một phần từ khóa", exact: "Đúng từ khóa", generic: "Chung chung", other: "Khác" };
   function anchor(d) {
     var A = d.anchor; if (!A || !A.n) return out("Chưa có backlink nào (không tính link bị gỡ) để tính tỉ lệ anchor. Nhập backlink ở trang Backlinks nhé.", [{ t: "Backlinks", go: "#cs_links" }]);
     var P = A.pct || {}, L = Object.keys(ANL).filter(function (k) { return P[k]; }).map(function (k) { return "- " + ANL[k] + ": " + P[k] + "%"; });
-    return out("Tỉ lệ anchor của " + A.n + " backlink đang có:\n" + L.join("\n") + (A.warn && A.warn.length ? "\nCảnh báo của app: " + A.warn.join(" ") : "") + "\nMốc cảnh báo trong app là quy tắc nội bộ để rà soát, không phải tiêu chuẩn của Google.", [{ t: "Backlinks", go: "#cs_links" }]);
+    return out("Tỉ lệ anchor của " + A.n + " backlink đang có:\n" + L.join("\n") + (A.warn && A.warn.length ? "\nCảnh báo của app: " + A.warn.join(" ") : "") + "\n\nMốc cảnh báo trong app là quy tắc nội bộ để rà soát, không phải tiêu chuẩn của Google.", [{ t: "Backlinks", go: "#cs_links" }]);
   }
 
   /* ---------- đợt D: tự nhắc khi có biến động ---------- */
@@ -208,7 +210,7 @@
     src("Search Console", S.gsc, "Web Analytics"); src("GA4", S.ga, "Web Analytics");
     if (S.crawl && S.crawl.pages) L.push("- Quét website: " + fmt(S.crawl.pages) + " trang"); else { L.push("- Quét website: Chưa có"); miss.push("dữ liệu quét (Crawled Pages)"); }
     if (S.links) L.push("- Backlinks: " + fmt(S.links) + " link đã nhập"); else { L.push("- Backlinks: Chưa có"); miss.push("backlink (Backlinks)"); }
-    return out("Dữ liệu Geno đang dùng:\n" + L.join("\n") + (miss.length ? "\nCòn thiếu: " + miss.join(", ") + "." : "") + "\nGeno chỉ đọc số liệu bạn đã nhập, không tự lấy mới. Con số là quan sát; nguyên nhân Geno nêu luôn là giả thuyết cần kiểm tra.", [WEBM]);
+    return out("Dữ liệu Geno đang dùng:\n" + L.join("\n") + (miss.length ? "\nCòn thiếu: " + miss.join(", ") + "." : "") + "\n\nGeno chỉ đọc số liệu bạn đã nhập, không tự lấy mới. Con số là quan sát; nguyên nhân Geno nêu luôn là giả thuyết cần kiểm tra.", [WEBM]);
   }
 
   function lookup(d, it) {
@@ -278,11 +280,15 @@
       if (dct <= -0.15) { H.push("Tiêu đề, mô tả kém hấp dẫn hoặc bị Google viết lại: xem lại title, meta của trang mất click."); H.push("Kết quả tìm kiếm có thêm AI Overview, quảng cáo, đoạn trích: tự tìm vài từ khóa chính để xem."); }
       if (odd.length) H.push("Giảm đột ngột theo ngày: kiểm tra website có lỗi, đổi giao diện, robots.txt hay máy chủ vào ngày đó; đối chiếu lịch cập nhật thuật toán của Google.");
       if (!H.length) H.push("Mức giảm nhỏ, có thể là dao động bình thường: theo dõi thêm 1–2 tuần.");
-    } else H.push("Traffic đang tăng: ghi lại việc đã làm gần đây để đối chiếu về sau.");
-    L.push("Giả thuyết cần kiểm tra (chưa phải kết luận):\n" + H.map(function (h) { return "- " + h; }).join("\n"));
+    } else H.push("Nên ghi lại việc đã làm gần đây để biết điều gì đang hiệu quả.");
     if (miss.length) L.push("Còn thiếu để chẩn đoán kỹ hơn: " + miss.join(", ") + ".");
     L.push("Hỏi tiếp: “trang nào giảm”, “từ khóa nào tụt hạng”, hoặc tra một từ khóa / URL cụ thể.");
-    return out(L.join("\n"), [WEBM]);
+    var pcA = b.c ? Math.round(Math.abs(a.c - b.c) / b.c * 100) : 0, flat = pcA < 5;
+    var why = di <= -0.15 || dp >= 1 ? "web ít hiện hơn trên Google" : dct <= -0.15 ? "web vẫn hiện nhưng ít người bấm hơn" : "";
+    var top = (flat ? "Traffic gần như không đổi." : "Click " + (down ? "giảm " : "đang tăng ") + pcA + "% so với " + n + " ngày trước" + (down && why ? ", chủ yếu vì " + why : "") + ".") +
+      (down ? "\nGiả thuyết cần kiểm tra (chưa phải kết luận):\n" : "\n") + H.slice(0, 3).map(function (h) { return "- " + h; }).join("\n");
+    if (H.length > 3) L.push("Kiểm tra thêm:\n" + H.slice(3).map(function (h) { return "- " + h; }).join("\n"));
+    return out(top + "\n\n" + L.join("\n"), [WEBM]);
   }
 
   function lowctr(d) {
@@ -291,10 +297,10 @@
     var t = sum((d.dates || []).length ? d.dates : Q.length ? Q : Pg), site = t.i ? t.c / t.i : 0, ga = gaOf(d);
     var pick = function (A) { return A.filter(function (r) { return +r.i >= 100 && +r.p > 0 && +r.p <= 15 && +r.c / +r.i < site / 2; }).map(function (r) { return { r: r, lost: +r.i * (site - +r.c / +r.i) }; }).sort(function (a, b) { return b.lost - a.lost; }); };
     var line = function (x, isP) { var r = x.r, g = isP && ga && ga[pth(r.k)]; return "- " + (isP ? short(r.k) : r.k) + ": " + fmt(r.i) + " lượt hiển thị, CTR " + pc(r.c, r.i) + ", hạng " + f1(+r.p) + ", bỏ lỡ khoảng " + fmt(x.lost) + " click" + (g ? " · " + gaTxt(g) : ""); };
-    var A = pick(Q), B = pick(Pg), L = ["CTR trung bình của web: " + pc(t.c, t.i) + ". Lọc mục từ 100 lượt hiển thị, hạng ≤ 15, CTR dưới một nửa mức trung bình:"];
-    if (Q.length) L.push(A.length ? "Từ khóa:\n" + A.slice(0, 5).map(function (x) { return line(x, false); }).join("\n") : "Từ khóa: không có mục nào.");
-    if (Pg.length) L.push(B.length ? "Trang:\n" + B.slice(0, 5).map(function (x) { return line(x, true); }).join("\n") : "Trang: không có mục nào.");
-    L.push("Số click bỏ lỡ là ước tính theo CTR trung bình, chỉ để xếp thứ tự. Nên xem lại title, meta và ý định tìm kiếm của các mục này.");
+    var A = pick(Q), B = pick(Pg), nl = A.length + B.length, L = [nl ? "Có " + nl + " mục nhiều người thấy nhưng ít người bấm." : "Không có mục nào nhiều hiển thị mà ít click."];
+    if (nl && Q.length) L.push(A.length ? "Từ khóa:\n" + A.slice(0, 3).map(function (x) { return line(x, false); }).join("\n") : "Từ khóa: không có mục nào.");
+    if (nl && Pg.length) L.push(B.length ? "Trang:\n" + B.slice(0, 3).map(function (x) { return line(x, true); }).join("\n") : "Trang: không có mục nào.");
+    L.push((nl ? "Nên sửa tiêu đề và mô tả của các mục này trước." : "- Tiêu đề và mô tả hiện chưa có gì đáng lo.") + "\n\nCTR trung bình của web: " + pc(t.c, t.i) + ". Lọc mục từ 100 lượt hiển thị, hạng ≤ 15, CTR dưới một nửa mức trung bình. Số click bỏ lỡ là ước tính, chỉ để xếp thứ tự.");
     return out(L.join("\n"), [WEBM]);
   }
 

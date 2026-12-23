@@ -27,3 +27,5 @@ Nếu quên, app thật chạy CODE CŨ.
 3. Kiểm chứng: trang `tests/edge-cases.html` phải ĐẠT TOÀN BỘ; mở app bấm thử các trang, không lỗi console.
 
 Không sửa tay các file `.min`.
+
+- Dòng đầu `src/algo.js` là chữ ký tác giả `/*! stevenguyen - 23/12/2026 */` (người dùng yêu cầu). Dấu `!` để bản nén giữ lại; không xóa.

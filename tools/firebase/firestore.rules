@@ -15,6 +15,26 @@ service cloud.firestore {
           && get(/databases/$(db)/documents/projects/$(pid)).data.owner == request.auth.uid;
       }
     }
+    // Content Premium (docs/CONTENT-PREMIUM.md). Mã do chủ web tạo trong Console; app chỉ được nhận mã chưa có chủ.
+    match /codes/{code} {
+      allow get: if request.auth != null
+        && (resource == null || resource.data.get('uid', '') in ['', request.auth.uid]);
+      allow update: if request.auth != null
+        && resource.data.get('uid', '') == ''
+        && resource.data.get('on', false) == true
+        && (!('exp' in resource.data) || resource.data.exp > request.time)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time;
+    }
+    match /premium/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code', 'at'])
+        && request.resource.data.code is string
+        && request.resource.data.code.matches('^[A-Z0-9-]{8,40}$')
+        && getAfter(/databases/$(db)/documents/codes/$(request.resource.data.code)).data.get('uid', '') == request.auth.uid;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }
