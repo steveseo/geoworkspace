@@ -11,3 +11,9 @@
 - Nội dung phải đúng với code. **Đổi nơi lưu, nơi gửi dữ liệu hoặc quyền Google (`src/gsc.js`, `src/sync.js`, `src/backup.js`, scanner) thì sửa trang chính sách và ngày cập nhật cùng lúc.**
 - Xóa dự án trong app chỉ xóa ở máy; bản đồng bộ xóa theo yêu cầu qua email (chưa có nút xóa tài khoản).
 - Đây không phải tư vấn pháp lý; nên nhờ người rành luật xem trước khi bán rộng.
+
+## Cách trình bày và văn phong
+- Hai cột: mục lục bên trái (đứng yên khi cuộn), nội dung bên phải. Mỗi mục cách nhau bằng khoảng trống và một đường kẻ mảnh.
+- Chữ nội dung 14, tiêu đề mục 15, lề trong khung 56px, mỗi dòng không quá dài.
+- Xưng "chúng tôi", gọi người đọc là "bạn", gọi sản phẩm là "GEO Workspace" hoặc "ứng dụng" (không viết "app"). Câu đầy đủ chủ vị, giọng trang trọng, không khẩu ngữ, không quảng cáo.
+- Sửa lời văn không được làm đổi cam kết. Đổi cam kết thì hỏi người dùng trước.
