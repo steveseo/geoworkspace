@@ -42,7 +42,7 @@ window.GEO = window.GEO || {};
   }
 
   /* Vấn đề của một trang: [{k, lv:"err"|"warn", text}] */
-  var ISSUE = { load: "Lỗi tải", redirect: "Chuyển hướng", noindex: "Noindex", notitle: "Thiếu title", noh1: "Thiếu H1", multih1: "Nhiều H1", skip: "Nhảy cấp tiêu đề", ld: "Schema lỗi", thin: "Ít chữ" };
+  var ISSUE = { load: "Lỗi tải", redirect: "Chuyển hướng", noindex: "Noindex", notitle: "Thiếu title", noh1: "Thiếu H1", multih1: "Nhiều H1", skip: "Nhảy cấp tiêu đề", ld: "Schema lỗi", thin: "Ít chữ", nodesc: "Thiếu mô tả", duptitle: "Title trùng", dupdesc: "Mô tả trùng" };
   function pageIssues(r) {
     var p = r.result || {}, out = [];
     function add(k, lv, t) { out.push({ k: k, lv: lv, text: t || ISSUE[k] }); }

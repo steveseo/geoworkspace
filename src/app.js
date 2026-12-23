@@ -971,7 +971,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261222w");
+        WK = new Worker("src/worker.js?v=20261222x");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -1080,7 +1080,7 @@
   }
   V.pages = function () {
     var g = exGate("Crawled Pages", "Mọi URL trong lần quét gần nhất, xem theo từng trang. Bấm một trang để xem dàn ý tiêu đề và chi tiết. Kết luận theo tiêu chí (noindex, chuyển hướng, sitemap…) ở <a href=\"#audit\" data-gocrawl>Audit › Crawl</a>."); if (g.html) return g.html;
-    var rows = EX.rows, iss = EX.iss;
+    var rows = EX.rows, iss = exIss();
     var nErr = iss.filter(function (l) { return l.some(function (i) { return i.lv === "err"; }); }).length, nWarn = iss.filter(function (l) { return l.length && !l.some(function (i) { return i.lv === "err"; }); }).length;
     var ok = rows.filter(function (r) { return r.result && (r.result.finalStatus || r.result.status) === 200; }).length;
     var kinds = {}; iss.forEach(function (l) { l.forEach(function (i) { kinds[i.k] = (kinds[i.k] || 0) + 1; }); });
@@ -1109,7 +1109,7 @@
 
   function openPg(i) {
     var r = EX && EX.rows[i]; if (!r) return;
-    var p = r.result || {}, l = EX.iss[i], gr = exGraph(), gp = gr.pages.filter(function (x) { return x.url === r.url; })[0];
+    var p = r.result || {}, l = exIss()[i], gr = exGraph(), gp = gr.pages.filter(function (x) { return x.url === r.url; })[0];
     function kv(k, v) { return "<tr><th>" + esc(k) + "</th><td>" + v + "</td></tr>"; }
     var info = '<div class="tbl"><table class="kvt"><tbody>' +
       kv("Mã trạng thái", esc((p.chain || [p.status]).filter(Boolean).join(" → ") || (r.state === "blocked" ? "robots.txt chặn" : p.error || "—"))) +
@@ -1139,51 +1139,93 @@
       sec("Vấn đề", issues) + sec("Dàn ý tiêu đề (" + (p.heads ? p.heads.length : 0) + ")", ol) + sec("Thông tin trang", info) +
       (gp && gp.from.length ? '<details class="urls" data-key="pg-from"><summary class="xs">Trang liên kết tới đây (' + gp.inN + ")</summary><ul class=\"rl xs\">" + gp.from.map(function (u) { return '<li><a href="#" data-pgu="' + esc(u) + '">' + esc(pathOnly(u)) + "</a></li>"; }).join("") + "</ul></details>" : ""));
   }
-  function openPgUrl(u) { if (!EX) return; for (var i = 0; i < EX.rows.length; i++) if (EX.rows[i].url === u) { hLv = 0; openPg(i); return; } toast("Trang này không có trong lần quét"); }
+  function openPgUrl(u) { if (!EX) return; for (var i = 0; i < EX.rows.length; i++) if (EX.rows[i].url === u) { hLv = 0; openPg(i); return; } var K = GEO.Explorer.key, k = K(u); for (i = 0; i < EX.rows.length; i++) if (K(EX.rows[i].url) === k) { hLv = 0; openPg(i); return; } toast("Trang này không có trong lần quét"); }
 
-  /* 22/12/2026: Technical SEO — docs/TECHNICAL-SEO.md, logic ở src/tech.js */
-  var tcG = "", tcAll = false;
+  /* 22/12/2026: Technical SEO bản 2 — docs/TECHNICAL-SEO.md, logic ở src/tech.js, hỏi Google ở src/gindex.js */
+  var tcG = "", tcAll = false, GIRUN = null, giMsg = "";
   function tcData() {
     if (!EX || !EX.rows) return null;
-    if (!EX.tech) { var st = GEO.Crawler.state() || {}; EX.tech = GEO.Tech.scan(EX.rows, exGraph(), { full: st.mode === "full" && st.status === "done" }); }
+    var sg = [REAL.meta.lh_hist, REAL.meta.gidx, REAL.meta.webm, REAL.meta.crw_disc]; if (EX.tech && EX.techSg.some(function (x, i) { return x !== sg[i]; })) EX.tech = null;
+    if (!EX.tech) {
+      EX.techSg = sg; var st = GEO.Crawler.state() || {}, m = REAL.meta || {}, w = webmMeta(), s0 = w.snaps[0], gi = m.gidx;
+      EX.tech = GEO.Tech.scan(EX.rows, { root: EX.root, sitemap: st.mode === "full" ? st.sitemap : null, robots: m.crw_disc && m.crw_disc.robots, lh: m.lh_hist, gidx: gi && gi.site === w.gscSite ? gi : null,
+        gsc: s0 && ((s0.decay && s0.decay.now) || s0.pages), typeOf: function (u) { try { return GEO.Platform.pageType(new URL(u).pathname, EX.platform); } catch (e) { return null; } } });
+    }
     return EX.tech;
   }
+  /* Title trùng, mô tả trùng, thiếu mô tả: chỉ ghép thêm khi hiển thị Crawled Pages, không tính vào Technical health */
+  function exIss() { if (!EX.issV) { var op = GEO.Tech.onpage(EX.rows); EX.issV = EX.iss.map(function (l, i) { return op[i].length ? l.concat(op[i]) : l; }); } return EX.issV; }
   function tcLv(l) { return '<span class="tclv ' + ({ err: "tx-fail", warn: "tx-warn", ok: "tx-pass" }[l] || "muted") + '">' + GEO.Tech.LEVEL[l] + "</span>"; }
   function tcTask(c) {
     var i = GEO.Tech.openTask(c, S.issues); if (i) return '<a href="#" data-issue="' + S.issues.indexOf(i) + '">Xem việc</a>';
     return '<button class="btn sm" type="button" data-tcadd="' + c.k + '"' + (SV.state.status === "readonly" ? " disabled" : "") + ">Tạo việc</button>";
   }
+  function giDue(D, site, keys) { var g = REAL.meta.gidx, map = g && g.site === site ? g.map : {}, now = Date.now(); return GEO.GIndex.pick(keys ? D.open.filter(function (p) { return keys[p.key]; }) : D.open, map, site, GEO.GIndex.left(g, site, now), now, !!keys); }
+  function giProg() { return "Đang hỏi " + fmtN(GIRUN.done) + "/" + fmtN(GIRUN.total) + " trang…"; }
+  function giBar(D) {
+    var site = webmMeta().gscSite, s = D.step, ro = SV.state.status === "readonly", t, b = "";
+    if (GIRUN) { t = '<span data-giprog>' + giProg() + "</span> Bạn có thể mở màn khác, app vẫn chạy."; b = '<button class="btn sm" type="button" data-gistop>Dừng</button>'; }
+    else if (!site) { t = "Kết nối Search Console để biết Google đã index trang nào và vì sao chưa."; b = '<button class="btn sm pri" type="button" data-giask>Kết nối</button>'; }
+    else {
+      var fit = D.open.filter(function (p) { return GEO.GIndex.belongs(site, p.url); }).length, n = giDue(D, site).length, lf = GEO.GIndex.left(REAL.meta.gidx, site, Date.now());
+      t = !fit ? "Site Search Console đang chọn (" + esc(site) + ") không khớp địa chỉ website này. Chọn lại ở Web Analytics." : giMsg ? esc(giMsg) : s.asked ? "Đã hỏi " + fmtN(s.asked) + "/" + fmtN(s.open) + " trang, lần cuối " + esc(fmtTime(new Date(s.last).toISOString())) + "." + (n ? " Còn " + fmtN(n) + " trang chưa hỏi hoặc đã quá 7 ngày." : lf ? " Mọi trang đều mới hỏi trong 7 ngày." : " Đã hết lượt hôm nay, mai chạy tiếp.") : fmtN(n) + " trang chưa hỏi. Mỗi ngày Google cho hỏi tối đa 2.000 trang.";
+      if (n) b = '<button class="btn sm pri" type="button" data-giask' + (ro ? " disabled" : "") + ">Hỏi Google " + fmtN(n) + " trang</button>";
+    }
+    return '<div class="card gibar mt"><div><div class="gih">Tình trạng index từ Google</div><div class="muted xs">' + t + "</div></div>" + b + "</div>";
+  }
+  function giRun(keys) {
+    var D = tcData(), site = webmMeta().gscSite, cid = pref("gsc_cid"), pid = REAL.project.id; if (!D || GIRUN || SV.state.status === "readonly") return;
+    if (!cid || !site) { gscDrawer(); if (GEO.GSC.ready() && !gscSites) gscLoadSites(); return; }
+    var list = giDue(D, site, keys); if (!list.length) { toast(GEO.GIndex.left(REAL.meta.gidx, site, Date.now()) ? "Không có trang nào cần hỏi" : "Đã hết lượt hỏi hôm nay, mai chạy tiếp nhé"); return; }
+    var old = REAL.meta.gidx, now0 = Date.now(), g = { site: site, map: Object.assign({}, old && old.site === site ? old.map : {}), day: { d: GEO.GIndex.day(now0), n: GEO.GIndex.CAP - GEO.GIndex.left(old, site, now0) } }, n0 = g.day.n;
+    function same() { return REAL && REAL.project && REAL.project.id === pid; }
+    function save(used) { if (!same()) { GEO.GIndex.stop(); return Promise.resolve(); } g.day.n = n0 + used; return R.setMeta("gidx", g).then(function () { if (same()) REAL.meta.gidx = g; }); }
+    function redraw() { if (location.hash === "#techseo") rerender(); }
+    GIRUN = { done: 0, total: list.length }; giMsg = "";
+    (GEO.GSC.ready("gsc") ? Promise.resolve() : GEO.GSC.connect(cid, "gsc")).then(function () {
+      if (GEO.Geno) GEO.Geno.job("gidx", { name: "Hỏi Google tình trạng index", total: list.length, go: "#techseo", stop: GEO.GIndex.stop }); redraw();
+      return GEO.GIndex.run({ site: site, list: list, map: g.map, save: save, tick: function (n) { GIRUN.done = n; if (GEO.Geno) GEO.Geno.jobTick("gidx", n); var el = document.querySelector("[data-giprog]"); if (el) el.textContent = giProg(); } });
+    }).then(function (r) {
+      GIRUN = null; if (EX) EX.tech = null; giMsg = r.stop ? "Đã hỏi được " + fmtN(r.used) + " trang. " + GEO.GIndex.WHY[r.stop] : r.bad ? "Đã hỏi xong, " + r.bad + " trang Google không trả kết quả rõ ràng, sẽ hỏi lại ở lần sau." : "";
+      if (GEO.Geno) GEO.Geno.jobEnd("gidx", { ok: !r.stop || r.stop === "user" || r.stop === "quota", text: giMsg || "Google đã trả lời " + fmtN(r.used) + " trang.", go: "#techseo" }); redraw(); if (!GEO.Geno) toast(giMsg || "Đã hỏi xong");
+    }).catch(function (e) { GIRUN = null; giMsg = "Chưa hỏi được: " + (e.userMessage || e.message || e); if (GEO.Geno) GEO.Geno.jobEnd("gidx", { ok: false, text: giMsg }); redraw(); });
+  }
   V.techseo = function () {
-    var g = exGate("Technical SEO", "Vấn đề kỹ thuật toàn site, gom theo từng loại lỗi."); if (g.html) return g.html;
-    var D = tcData(), GR = GEO.Tech.GROUPS, bad = function (c) { return c.lv === "err" || c.lv === "warn" || c.lv === "check"; };
+    var g = exGate("Technical SEO", "Google vào được, index được và đã index trang nào; trang rơi ở bước nào."); if (g.html) return g.html;
+    var D = tcData(), GR = GEO.Tech.GROUPS, s = D.step, bad = function (c) { return c.lv === "err" || c.lv === "warn" || c.lv === "check"; }, BL = "#2F6BFF";
     var L = D.checks.filter(function (c) { return !tcG || c.g === tcG; }), show = L.filter(function (c) { return tcAll || bad(c); }), rest = L.length - L.filter(bad).length;
-    var tiles = stTiles([["Loại lỗi cần sửa", fmtN(D.err), D.err ? "#D64545" : "#2F6BFF", "", null, "n_broken", "Chắc chắn sai, nên sửa trước"], ["Trang có lỗi", fmtN(D.badPages), D.badPages ? "#D64545" : "#2F6BFF", "Đếm mỗi trang một lần, chỉ tính mức Lỗi. Link hỏng tính cho trang chứa link.", D.pages ? D.badPages / D.pages * 100 : null, "n_pages", "Trên " + fmtN(D.pages) + " URL đã quét"],
-      ["Loại cảnh báo", fmtN(D.warn), D.warn ? "#64748B" : "#2F6BFF", "", null, "n_attn", "Có thể đúng ý, nên xem lại"], ["Mục đạt", D.ok + "/" + D.checks.length, "#2F6BFF", "", D.ok / D.checks.length * 100, "n_valid", D.na ? D.na + " mục chưa đủ dữ liệu" : "Đủ dữ liệu cho mọi mục"]]);
-    var seg = '<div class="toolbar mt"><div class="seg" role="group" aria-label="Lọc theo nhóm">' + [["", "Tất cả"]].concat(Object.keys(GR).map(function (k) { return [k, GR[k]]; })).map(function (x) { return '<button type="button" data-tcg="' + x[0] + '" aria-pressed="' + (tcG === x[0]) + '">' + x[1] + ' <span class="cnt">' + D.checks.filter(function (c) { return bad(c) && (!x[0] || c.g === x[0]); }).length + "</span></button>"; }).join("") + "</div>" +
-      (rest ? '<button class="btn sm" type="button" data-tcall aria-pressed="' + tcAll + '">' + (tcAll ? "Ẩn" : "Hiện") + " " + rest + " mục còn lại</button>" : "") + "</div>";
+    function pc(a, b) { return b ? a / b * 100 : null; }
+    var tiles = stTiles([["1. Quét được", fmtN(s.html), BL, "Trang HTML tải được bình thường, mỗi trang đếm một lần.", pc(s.html, s.urls), "n_pages", "Trên " + fmtN(s.urls) + " URL đã quét"],
+      ["2. Cho phép index", fmtN(s.open), BL, "Không có noindex và canonical trỏ về chính trang đó. Trang bị loại xem ở nhóm Lập chỉ mục.", pc(s.open, s.html), "n_valid", s.html - s.open ? fmtN(s.html - s.open) + " trang bị loại" : "Không trang nào bị chặn"],
+      ["3. Đã index", s.asked ? fmtN(s.inN) : "—", s.asked && s.inN < s.asked ? "#D64545" : BL, "Google trả lời trực tiếp cho từng trang đã hỏi.", s.asked ? pc(s.inN, s.asked) : null, "n_attn", s.asked ? (s.asked < s.open ? "Trên " + fmtN(s.asked) + " trang đã hỏi" : fmtN(s.asked - s.inN) + " trang chưa được index") : "Chưa hỏi Google"],
+      ["4. Có click", s.click == null ? "—" : fmtN(s.click), BL, "Trang có click trong kỳ Search Console gần nhất ở Web Analytics.", s.click == null ? null : pc(s.click, s.open), "n_trend", s.click == null ? "Chưa có số liệu GSC" : "Trên " + fmtN(s.open) + " trang cho phép index"]]);
+    var seg = '<div class="toolbar mt"><div class="seg" role="group" aria-label="Lọc theo nhóm">' + [["", "Tất cả"]].concat(Object.keys(GR).map(function (k) { return [k, GR[k]]; })).map(function (x) { return '<button type="button" data-tcg="' + x[0] + '" aria-pressed="' + (tcG === x[0]) + '">' + x[1] + ' <span class="cnt">' + D.checks.filter(function (c) { return bad(c) && (!x[0] || c.g === x[0]); }).length + "</span></button>"; }).join("") + "</div></div>";
+    var allNa = L.every(function (c) { return c.lv === "na"; }), needs = allNa ? L.map(function (c) { return c.need; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join("; ") : "";
     var tb = show.length ? '<div class="tbl"><table class="tctbl"><thead><tr><th>Vấn đề</th><th>Nhóm</th><th>Mức</th><th class="num">Số URL</th><th>Việc</th></tr></thead><tbody>' + show.map(function (c) {
-      var b = bad(c); return "<tr" + (b ? ' class="click" tabindex="0" data-tcopen="' + c.k + '"' : "") + '><td><div class="tcn">' + esc(c.name) + '</div><div class="muted xs">' + esc(c.why) + '</div></td><td>' + GR[c.g] + "</td><td>" + tcLv(c.lv) + '</td><td class="num">' + (b ? fmtN(c.n) : c.lv === "na" ? "—" : "0") + "</td><td>" + (b ? tcTask(c) : "") + "</td></tr>";
-    }).join("") + "</tbody></table></div>" : '<div class="card">' + empty("check", "Không thấy vấn đề", "Các mục có dữ liệu trong nhóm này đều đạt.") + "</div>";
-    return g.head + tiles + seg + tb;
+      var b = bad(c); return "<tr" + (b ? ' class="click" tabindex="0" data-tcopen="' + c.k + '"' : "") + '><td><div class="tcn">' + esc(c.name) + '</div><div class="muted xs">' + esc(c.lv === "na" ? (/^(Chỉ|Chưa|Lần)/.test(c.need) ? "" : "Để có dữ liệu: ") + c.need + "." : c.why) + '</div></td><td>' + GR[c.g] + "</td><td>" + tcLv(c.lv) + '</td><td class="num">' + (b ? fmtN(c.n) : c.lv === "na" ? "—" : "0") + "</td><td>" + (b ? tcTask(c) : "") + "</td></tr>";
+    }).join("") + "</tbody></table></div>" : '<div class="card">' + (allNa ? empty("search", "Chưa đủ dữ liệu", "Để có dữ liệu: " + esc(needs) + ".") : empty("check", "Không thấy vấn đề", "Các mục có dữ liệu trong nhóm này đều đạt.")) + "</div>";
+    return g.head + tiles + giBar(D) + seg + tb + '<div class="gibar mt"><p class="muted xs">Title, mô tả, H1, nội dung ít chữ xem ở <a href="#pages">Crawled Pages</a>. Link hỏng, trang mồ côi xem ở <a href="#links">Internal Links</a>.</p>' + (rest ? '<button class="btn sm" type="button" data-tcall aria-pressed="' + tcAll + '">' + (tcAll ? "Ẩn" : "Hiện") + " " + rest + " mục không có lỗi</button>" : "") + "</div>";
   };
   function tcOpen(k) {
     var D = tcData(), c = D && D.checks.filter(function (x) { return x.k === k; })[0]; if (!c) return;
-    var L = c.urls.slice(0, 200), brk = k === "brokenlink";
+    var L = c.urls.slice(0, 200), site = webmMeta().gscSite;
     drawer('<div class="crumb">Technical SEO · ' + GEO.Tech.GROUPS[c.g] + '</div><h2 id="dtitle">' + esc(c.name) + '</h2><p style="margin:-4px 0 12px">' + tcLv(c.lv) + ' <span class="muted">· ' + fmtN(c.n) + " URL · Ưu tiên " + c.pri + "</span></p>" +
-      sec("Vì sao cần xem", "<p>" + esc(c.why) + "</p>") + sec("Cách sửa", "<p>" + esc(c.fix) + "</p><p>" + tcTask(c) + "</p>") +
-      sec("URL bị ảnh hưởng", '<ul class="tcurl">' + L.map(function (u) { return '<li><a href="#" data-pgu="' + esc(brk ? u.from[0] : u.url) + '">' + esc(pathOnly(u.url)) + "</a>" + (u.note ? '<div class="muted xs">' + esc(u.note) + "</div>" : "") + "</li>"; }).join("") + "</ul>" + (c.n > L.length ? '<p class="muted xs">Hiện ' + L.length + " trên " + fmtN(c.n) + " URL.</p>" : "") + (brk ? '<p class="muted xs">Bấm một dòng để mở trang đang chứa link hỏng.</p>' : "")));
+      sec("Vì sao cần xem", "<p>" + esc(c.why) + "</p>") + sec("Cách sửa", "<p>" + esc(c.fix) + '</p><p class="tcact">' + tcTask(c) + (c.google && !GIRUN ? '<button class="btn sm" type="button" data-gire="' + c.k + '"' + (SV.state.status === "readonly" ? " disabled" : "") + ">Hỏi lại Google</button>" : "") + "</p>") +
+      sec("URL bị ảnh hưởng", '<ul class="tcurl">' + L.map(function (u) { return '<li><div><a href="#" data-pgu="' + esc(u.url) + '">' + esc(pathOnly(u.url)) + "</a>" + (u.note ? '<div class="muted xs">' + esc(u.note) + "</div>" : "") + "</div>" + (c.google && site ? '<a class="xs tcsc" href="https://search.google.com/search-console/inspect?resource_id=' + encodeURIComponent(site) + "&id=" + encodeURIComponent(u.url) + '" target="_blank" rel="noopener noreferrer">Search Console ↗</a>' : "") + "</li>"; }).join("") + "</ul>" + (c.n > L.length ? '<p class="muted xs">Hiện ' + L.length + " trên " + fmtN(c.n) + " URL.</p>" : "")));
   }
   function tcAdd(btn) {
     var D = tcData(), k = btn.getAttribute("data-tcadd"), c = D && D.checks.filter(function (x) { return x.k === k; })[0], inD = !!btn.closest("#drawer"); if (!c || GEO.Tech.openTask(c, S.issues)) return;
     btn.disabled = true;
-    SV.run(function () { return R.createIssue(REAL.project.id, GEO.Tech.task(c, D.pages)); }).then(function () { return reloadIssues(); }).then(function () { toast("Đã tạo việc trong Action Plan"); rerender(); if (inD) tcOpen(k); }, function () { btn.disabled = false; toast("Chưa tạo được việc, thử lại nhé"); });
+    SV.run(function () { return R.createIssue(REAL.project.id, GEO.Tech.task(c, D.step.html)); }).then(function () { return reloadIssues(); }).then(function () { toast("Đã tạo việc trong Action Plan"); rerender(); if (inD) tcOpen(k); }, function () { btn.disabled = false; toast("Chưa tạo được việc, thử lại nhé"); });
   }
   document.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest("[data-tcg],[data-tcall],[data-tcadd],[data-tcopen]"); if (!b) return;
+    var b = e.target.closest && e.target.closest("[data-tcg],[data-tcall],[data-tcadd],[data-tcopen],[data-giask],[data-gistop],[data-gire]"); if (!b) return;
     if (b.hasAttribute("data-tcopen") && e.target.closest("a")) return; /* "Xem việc" trong dòng */
     e.preventDefault(); e.stopPropagation();
     if (b.hasAttribute("data-tcg")) { tcG = b.getAttribute("data-tcg"); rerender(); } else if (b.hasAttribute("data-tcall")) { tcAll = !tcAll; rerender(); }
-    else if (b.hasAttribute("data-tcadd")) tcAdd(b); else tcOpen(b.getAttribute("data-tcopen"));
+    else if (b.hasAttribute("data-tcadd")) tcAdd(b); else if (b.hasAttribute("data-giask")) giRun(); else if (b.hasAttribute("data-gistop")) { GEO.GIndex.stop(); b.disabled = true; }
+    else if (b.hasAttribute("data-gire")) { var ks = {}, c0 = tcData().checks.filter(function (x) { return x.k === b.getAttribute("data-gire"); })[0]; if (c0) { c0.urls.forEach(function (u) { ks[u.key] = 1; }); closeDrawer(); giRun(ks); } }
+    else tcOpen(b.getAttribute("data-tcopen"));
   }, true);
   document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.hasAttribute && e.target.hasAttribute("data-tcopen")) { e.preventDefault(); e.stopPropagation(); tcOpen(e.target.getAttribute("data-tcopen")); } }, true);
 
@@ -3918,6 +3960,7 @@
     ["prev", "Ảnh chụp lần quét trước", "Dùng cho phần “so với lần quét trước”.", ["crawl_prev"]],
     ["crw", "Dữ liệu các lần chạy CRW", "robots.txt, sitemap đã đọc, trạng thái 7 quy tắc, URL canonical đã tải. Lần sau phải chạy lại đầy đủ.", ["crw_disc", "crw_last", "crw_tg", "crw_changes", "crw_js", "crw_dual"]],
     ["lh", "Lịch sử PageSpeed / Lighthouse", "Điểm các lần đo trước.", ["lh_hist"]],
+    ["gidx", "Tình trạng index từ Google", "Kết quả đã hỏi ở Technical SEO. Lần sau hỏi lại từ đầu.", ["gidx"]],
     ["ap", "Nhật ký tự động hóa", "30 lần chạy gần nhất (giữ cài đặt tự động hóa).", null]
   ];
   function swAutoEvs() {
@@ -3929,8 +3972,8 @@
     if (isSample) return;
     var m = REAL.meta || {}, st = GEO.Crawler.state() || {};
     GEO.Crawler.rows().then(function (rows) {
-      var has = { crawl: rows.length, prev: m.crawl_prev ? 1 : 0, crw: m.crw_disc || m.crw_last ? 1 : 0, lh: m.lh_hist ? Object.keys(m.lh_hist).length : 0, ap: m.autopilot_state && (m.autopilot_state.log || []).length };
-      var cnt = { crawl: rows.length + " URL" + (st.finishedAt || st.startedAt ? " · quét " + fmtTime(st.finishedAt || st.startedAt) : ""), prev: m.crawl_prev && m.crawl_prev.at ? "lần quét " + fmtTime(m.crawl_prev.at) : "", crw: m.crw_last && m.crw_last.at ? "chạy " + fmtTime(m.crw_last.at) : "", lh: has.lh ? has.lh + " URL" : "", ap: has.ap ? has.ap + " lần" : "" };
+      var has = { crawl: rows.length, prev: m.crawl_prev ? 1 : 0, crw: m.crw_disc || m.crw_last ? 1 : 0, lh: m.lh_hist ? Object.keys(m.lh_hist).length : 0, gidx: m.gidx ? Object.keys(m.gidx.map || {}).length : 0, ap: m.autopilot_state && (m.autopilot_state.log || []).length };
+      var cnt = { crawl: rows.length + " URL" + (st.finishedAt || st.startedAt ? " · quét " + fmtTime(st.finishedAt || st.startedAt) : ""), prev: m.crawl_prev && m.crawl_prev.at ? "lần quét " + fmtTime(m.crawl_prev.at) : "", crw: m.crw_last && m.crw_last.at ? "chạy " + fmtTime(m.crw_last.at) : "", lh: has.lh ? has.lh + " URL" : "", gidx: has.gidx ? has.gidx + " URL" : "", ap: has.ap ? has.ap + " lần" : "" };
       var days = {}; swAutoEvs().forEach(function (x) { (days[x.day] = days[x.day] || []).push(x); });
       var dk = Object.keys(days).sort().reverse();
       drawer('<div class="crumb">Dữ liệu quét</div><h2 id="dtitle">Xóa dữ liệu quét</h2><p class="muted xs" style="margin:-6px 0 12px">Chọn những gì muốn xóa. Không thể hoàn tác; nên <b>sao lưu JSON</b> trước. Kết luận audit bạn tự chấm không bị xóa.</p>' +

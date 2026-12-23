@@ -1,35 +1,42 @@
-# Technical SEO (màn riêng) — 22/12/2026, người dùng duyệt "C - TRIỂN KHAI"
+# Technical SEO — bản 2 (22/12/2026)
 
-Gom lỗi kỹ thuật toàn site vào một bảng: mỗi dòng là MỘT vấn đề, bấm vào xem trang bị ảnh hưởng và cách sửa. Không thay Crawled Pages (xem theo trang) và Audit (chấm theo tiêu chí).
+Người dùng góp ý bản 1 "có thực sự là technical SEO không", duyệt "Làm lại". Bản 1 lẫn việc on-page, trùng Internal Links và thiếu tình trạng index thật.
 
-- Menu: Kiểm tra › Technical SEO (`techseo`), ngay sau Audit website. Logic: `src/tech.js` (`GEO.Tech.scan`), chỉ đọc `crawl_pages`, không quét lại, không đổi kết luận Audit.
-- Trên cùng: 4 thẻ số (Lỗi cần sửa, Cảnh báo, Trang có lỗi, Đạt). Dưới: lọc theo nhóm, bảng Vấn đề · Nhóm · Mức · Số trang · Việc.
+Màn trả lời: **Google vào được, index được và đã index trang nào; trang rơi ở bước nào.**
 
-## Mức
-| Mức | Nghĩa |
+- Menu: Kiểm tra › Technical SEO (`techseo`). Logic: `src/tech.js` (`GEO.Tech.scan`), hỏi index: `src/gindex.js` (`GEO.GIndex`). Không đổi kết luận Audit, không đổi Technical health.
+- Trên cùng: 4 bước **Quét được → Cho phép index → Google đã index → Có click**. Dưới: thanh Hỏi Google, lọc 6 nhóm, bảng vấn đề, dòng dẫn sang Crawled Pages và Internal Links.
+
+## 4 bước
+| Bước | Đếm gì |
 |---|---|
-| Lỗi | Chắc chắn sai, nên sửa |
-| Cảnh báo | Có thể đúng ý, cần xem |
-| Cần kiểm tra lại | 401/403/408/429, 5xx, lỗi kết nối: chưa kết luận |
-| Đạt | Có dữ liệu và không thấy vấn đề |
-| Chưa đủ dữ liệu | Lần quét không có trường cần thiết. Không tính là đạt, không tính là 0 |
+| Quét được | Trang HTML trả 200 (mỗi trang một lần) trên tổng URL đã quét |
+| Cho phép index | Trong số đó: không noindex, canonical về chính nó |
+| Google đã index | Kết quả hỏi Google (URL Inspection), trên số trang ĐÃ HỎI. Chưa hỏi thì ghi "Chưa đủ dữ liệu" |
+| Có click | Trang có click trong kỳ Search Console gần nhất. Không có số liệu GSC thì "Chưa đủ dữ liệu" |
 
-## Kiểm tra
-| Nhóm | Vấn đề | Mức |
-|---|---|---|
-| Lập chỉ mục | Trang trong sitemap bị lỗi, chuyển hướng, noindex hoặc canonical sang trang khác | Lỗi |
-| | Canonical trỏ sang tên miền khác | Lỗi |
-| | Canonical trỏ sang trang khác (bỏ qua URL có tham số và quy ước /collections/…/products/) | Cảnh báo |
-| | Thiếu canonical; Noindex | Cảnh báo |
-| Tải trang | Trang 404, 410, 4xx rõ ràng; Trang chưa dùng HTTPS | Lỗi |
-| | Chuyển hướng từ 2 bước; Phản hồi từ 3 giây lúc quét (chỉ là dấu hiệu, đo lại bằng PageSpeed) | Cảnh báo |
-| | Trang không tải được chắc chắn | Cần kiểm tra lại |
-| Thẻ trang | Thiếu title; Thiếu H1 | Lỗi |
-| | Title trùng; Mô tả trùng; Thiếu mô tả; Nhiều H1 | Cảnh báo |
-| Liên kết | Link nội bộ hỏng (gom theo URL đích) | Lỗi |
-| | Trang mồ côi, sâu hơn 3 lần bấm (chỉ khi quét Toàn bộ đã xong) | Cảnh báo |
-| Cấu trúc | JSON-LD lỗi cú pháp; Nhảy cấp tiêu đề | Lỗi, Cảnh báo |
-| | Ít chữ (dưới 150 từ) | Cảnh báo |
+## 6 nhóm
+| Nhóm | Vấn đề |
+|---|---|
+| Thu thập | Sitemap hỏng hoặc không có · Sitemap chứa trang không nên có (gồm trang bị robots.txt chặn) · robots.txt lỗi máy chủ · 404/410/4xx · Vòng lặp chuyển hướng · Chuyển hướng nhiều bước · Chưa tải được (Cần kiểm tra lại) |
+| Lập chỉ mục | Từ Google: đã quét chưa index · biết nhưng chưa quét · chưa biết · chọn canonical khác · soft 404 · gặp lỗi · bị robots.txt chặn · còn thấy noindex/chuyển hướng · lý do khác. Từ lần quét: canonical sang tên miền khác, sang trang khác, noindex, thiếu canonical |
+| Tốc độ | LCP, CLS, TBT, phản hồi máy chủ theo lần PageSpeed gần nhất của từng URL (đo thử, ưu tiên di động; không phải số thực tế, không có INP) · Phản hồi chậm lúc quét |
+| JavaScript | H1 chỉ có sau khi chạy JavaScript · Phần lớn chữ chỉ có sau JavaScript · Schema chỉ có sau JavaScript |
+| Bảo mật và ngôn ngữ | Chưa HTTPS · Tài nguyên HTTP trong trang HTTPS · Thiếu khai báo ngôn ngữ · hreflang thiếu x-default |
+| Schema | JSON-LD lỗi · Trang sản phẩm thiếu Product · Trang không có schema |
 
-- Trùng title/mô tả: chỉ so trang 200, không noindex, canonical về chính nó; gộp URL cùng khóa trước khi đếm.
-- Tạo việc: một vấn đề một việc, tên `Technical SEO: <vấn đề>`. Còn việc chưa xong cùng tên thì không tạo thêm.
+Mức: Lỗi · Cảnh báo · Cần kiểm tra lại · Đạt · Chưa đủ dữ liệu (không tính là đạt).
+
+- On-page (title, mô tả, H1, tiêu đề, ít chữ) xem ở Crawled Pages; bản 2 thêm Title trùng, Mô tả trùng, Thiếu mô tả vào màn đó (chỉ hiển thị, không tính vào Technical health).
+- Link hỏng, trang mồ côi xem ở Internal Links.
+
+## Hỏi Google (URL Inspection API)
+- Dùng đăng nhập Search Console sẵn có (quyền chỉ đọc) và site đã chọn ở Web Analytics.
+- Chỉ hỏi trang cho phép index và thuộc site đã chọn. Thứ tự: chưa hỏi mà chưa có hiển thị trên Google → chưa hỏi → hỏi đã lâu nhất. Kết quả dưới 7 ngày không hỏi lại, trừ khi bấm "Hỏi lại" ở một vấn đề.
+- Trần 2.000 lượt mỗi ngày mỗi site; app tự đếm và dừng khi Google báo hết lượt. Chạy 4 trang cùng lúc, lưu mỗi 20 trang, dừng được, chạy tiếp được.
+- Lỗi của một URL không ghi thành "chưa index".
+- Lưu meta `gidx` { site, day:{d,n}, map }, không vào file sao lưu, không đồng bộ (hỏi lại được). Xóa được ở Xóa dữ liệu quét.
+- API chỉ đọc: không gửi yêu cầu lập chỉ mục được. Mỗi URL có link mở thẳng Search Console để tự bấm.
+
+## Tạo việc
+Một vấn đề một việc, tên `Technical SEO: <vấn đề>`. Còn việc chưa xong cùng tên thì không tạo thêm.
