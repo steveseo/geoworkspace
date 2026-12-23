@@ -326,8 +326,8 @@
   t("16", "Loại trang sản phẩm: lệnh viết có yêu cầu sản phẩm, khối, E-E-A-T", [true, true, true, true], function () { var v = Object.assign({ tu_khoa: "máy uốn sắt", thuong_hieu: "SV" }, CT.typeVars("product", { thuong_hieu: "SV" })), s = CT.build("write", v); return [/Trang sản phẩm/.test(s), /thông số kỹ thuật/.test(s), /tự đủ nghĩa/.test(s), /Experience/.test(s)]; });
   t("16", "Loại trang dịch vụ: biến {{thuong_hieu}} trong yêu cầu được ghép", true, function () { return /NAP đúng: SV,/.test(CT.typeVars("service", { thuong_hieu: "SV" }).yeu_cau_loai); });
   t("16", "AI chấm bài: có bài viết, 5 phần, loại không rõ → bài viết", [true, true, true], function () { var s = CT.build("review", Object.assign({ bai_viet: "# Bài thử", tu_khoa: "x" }, CT.typeVars("khong-co"))); return [/BÀI VIẾT:\n# Bài thử/.test(s), /Chấm từng khối/.test(s) && /E-E-A-T/.test(s), /Bài viết \/ hướng dẫn/.test(s)]; });  t("16", "Lệnh viết HTML: có quy tắc HTML và tránh lỗi AI, từ cấm riêng", [true, true, true], function () { var s = CT.build("write", { dinh_dang: CT.FORMAT.html, chong_loi_ai: CT.antiAI({ tu_cam: "siêu rẻ" }) }); return [/Không bọc trong khối ```html/.test(s), /Cấm cụm sáo rỗng: trong bối cảnh/.test(s), /siêu rẻ/.test(s)]; });
-  t("16", "Dò lỗi AI: bài sạch đạt 7/7", 7, function () { return CT.aiIssues("<h1>Máy uốn sắt</h1><p>Máy uốn sắt GW42 uốn thép tới 42 mm.</p><h2>Thông số</h2><p>Công suất 3 kW.</p>", { fmt: "html" }).score; });
-  t("16", "Dò lỗi AI: sáo rỗng, dấu câu, Markdown sót, thẻ rỗng, chatbot, mã hóa, chữ lạ", [false, false, false, false, false, false, false], function () {
+  t("16", "Dò lỗi AI: bài sạch đạt 9/9", 9, function () { return CT.aiIssues("<h1>Máy uốn sắt</h1><p>Máy uốn sắt GW42 uốn thép tới 42 mm.</p><h2>Thông số</h2><p>Công suất 3 kW.</p>", { fmt: "html" }).score; });
+  t("16", "Dò lỗi AI: sáo rỗng, dấu câu, Markdown sót, thẻ rỗng, chatbot, mã hóa, chữ lạ", [false, false, false, false, false, false, false, true, true], function () {
     var b = "Chắc chắn rồi! Dưới đây là bài viết.\n<h1>Xe</h1><p>Trong bối cảnh hiện nay xe **mạnh**!! Thiết kế—gọn.</p><p></p><br><br><p>So sÃ¡nh xe Ä‘iá»‡n vận hành 稳定.</p><p>## Mục</p><a href=“/x”>x</a><p>Hy vọng bài viết hữu ích.</p>";
     return CT.aiIssues(b, { fmt: "html" }).items.map(function (i) { return i.ok; });
   });
@@ -343,6 +343,12 @@
     var c = "Câu này dài hơn bốn mươi ký tự để kiểm tra lặp lại.", b = "Title: Một tiêu đề rất dài vượt quá sáu mươi ký tự nên cần được rút gọn lại ngay\n# A\nMở bài. " + c + " " + c, n = CT.check(b, { kw: "xe", minWords: 1 }).words, g = CT.check(b, { kw: "xe", minWords: n + 60 }).items, f = function (id) { return g.filter(function (i) { return i.id === id; })[0]; };
     return [/dài hơn/.test(f("title").bad), /từ khóa “xe”/.test(f("title").bad), f("words").bad, f("dup").at.length];
   });
+  t("16", "Link bọc qua Google: báo kèm link đúng; link tìm kiếm thường và link trong web không tính", [["link đúng: https://x.vn/blogs/a-1", "link đúng: https://x.vn/b?c=1"], true, 2], function () {
+    var b = "Xem [a](https://www.google.com/search?q=/blogs/a-1) và <a href=\"https://www.google.com/url?q=https%3A%2F%2Fx.vn%2Fb%3Fc%3D1&sa=D\">b</a>.", r = AT16(b, "glink", { domain: "https://www.x.vn/" });
+    return [r.at.map(function (x) { return x.kind; }), AT16("[a](https://www.google.com/search?q=may+uon) [b](/blogs/a-1)", "glink", { domain: "x.vn" }).ok, r.at.length];
+  });
+  t("16", "Chỗ trống chưa điền: tìm đủ 3 loại, không nhầm link Markdown", [3, true], function () { return [AT16("[ẢNH: máy – alt: x]\n[KINH NGHIỆM: kể]\nTác giả: [CẦN BỔ SUNG: tên]", "hole").at.length, AT16("[ảnh máy](/a) [Cần biết](/b)", "hole").ok]; });
+  t("16", "Lệnh 13.000 ký tự giữ một phần, trên 30.000 mới chia", [1, true], function () { var p = new Array(130).join(new Array(100).join("a") + "\n\n"); return [CT.split(p).length, CT.split(p + p + p).length > 1]; });
   t("16", "Dò lỗi AI: bài Markdown không bị bắt lỗi sót Markdown; từ cấm riêng", [true, false], function () { var r = CT.aiIssues("# Tiêu đề\n\n**Đậm** siêu rẻ", { fmt: "md", ban: ["siêu rẻ"] }); return [r.items[2].ok, r.items[0].ok]; });  var AO = { brands: ["Siêu Việt", "sieuviet.vn"], kws: ["máy uốn sắt", "giàn giáo nêm"] };
   t("16", "Backlink: phân loại anchor (tên miền trần tính là URL)", ["brand", "url", "generic", "exact", "partial", "other", "url"], function () { return ["Siêu Việt", "https://abc.vn/x", "Xem thêm", "Máy uốn sắt", "giá máy uốn sắt tốt", "thiết bị công trình", "sieuviet.vn"].map(function (a) { return CT.anchorType(a, AO); }); });
   t("16", "Backlink: tỉ lệ anchor bỏ link bị gỡ, cảnh báo đúng từ khóa > 30%", [10, 40, 1], function () {
@@ -520,7 +526,7 @@
   t("16", "Xem trước Markdown: chữ < > được thoát, link javascript: bị bỏ", [true, false], function () { var h = CT.preview("<b>x</b> 1 < 2 [a](javascript:alert(1))"); return [/&lt;b&gt;/.test(h), /javascript:/i.test(h)]; });
 
   t("16", "Dò lỗi văn AI: bài rỗng / chỉ khoảng trắng / chỉ thẻ → không chấm (không phải 7/7)", [true, null, true, true], function () { var a = CT.aiIssues(""); return [a.empty, a.score, CT.aiIssues("  \n ").empty, CT.aiIssues("<p></p>").empty]; });
-  t("16", "Dò lỗi văn AI: bài có chữ vẫn chấm 7 mục", 7, function () { return CT.aiIssues("# Bài\n\nNội dung thật.").items.length; });
+  t("16", "Dò lỗi văn AI: bài có chữ vẫn chấm 9 mục", 9, function () { return CT.aiIssues("# Bài\n\nNội dung thật.").items.length; });
 
   /* 23/12/2026: Geno hiểu câu hỏi (docs/TRO-LY-GENO.md, "Hiểu câu hỏi tốt hơn") */
   t("17", "Geno hiểu: viết tắt, lỗi gõ, không đổi tiếng Việt thường", ["trang chua duoc index", "backlink xau la gi", "canonical la gi", "hinh anh dep"], function () { var c = GEO.GenoNLU.clean; return [c("trang chưa đc index"), c("backlik xấu là gì"), c("canonial là gì"), c("hình ảnh đẹp")]; });

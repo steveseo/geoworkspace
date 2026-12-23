@@ -33,7 +33,7 @@
   }
   /* Chia lệnh dài theo đoạn; mỗi phần ≤ max ký tự, có nhãn [Phần i/n] */
   function split(text, max) {
-    max = max || 12000; text = String(text || ""); if (text.length <= max) return [text];
+    max = max || 30000; text = String(text || ""); if (text.length <= max) return [text];
     var room = max - 200, parts = [], cur = "";
     text.split(/\n\n/).forEach(function (p) {
       while (p.length > room) { if (cur) { parts.push(cur); cur = ""; } parts.push(p.slice(0, room)); p = p.slice(room); }
@@ -114,7 +114,7 @@
       "- Tiếng Việt Unicode dựng sẵn, đúng chính tả; tự loại bỏ mọi ký tự lỗi mã hóa (Ã, Ä‘, á», ô vuông) trước khi trả kết quả.\n" +
       "- Ngôn ngữ 100% tiếng Việt; chỉ giữ tiếng Anh cho tên thương hiệu, thuật ngữ không dịch được. Cấm chữ Trung, Nhật, Hàn, Nga, Thái, Ả Rập.";
   }
-  /* Dò 7 lỗi văn AI trong kết quả dán về; o: { fmt: "md"|"html", ban: [] } */
+  /* Dò 9 lỗi văn AI trong kết quả dán về; o: { fmt: "md"|"html", ban: [], domain } */
   function aiIssues(body, o) {
     o = o || {}; var b = String(body || "");
     /* 16/12/2026: bài chưa có chữ → không chấm (thiếu dữ liệu không phải Đạt) */
@@ -135,6 +135,11 @@
     var mdAt = mdLeft ? spots(b, mask(b, /<(script|pre|code)[\s\S]*?<\/\1>/gi), /\*\*[^*]+\*\*|^\s*#{1,6}\s|>\s*#{1,6}\s|\]\(https?:|~~/m) : [];
     var junkAt = junk ? spots(b, b, /<p>\s*(&nbsp;|\s)*<\/p>|(<br\s*\/?>\s*){2,}|<!--[\s\S]*?-->|<!--|^\s*```/im, function (h) { return /^<p/i.test(h) ? "thẻ <p> trống" : /^<br/i.test(h) ? "nhiều <br> liền nhau" : /^<!--/.test(h) ? "chú thích HTML" : "dấu ``` bọc bài"; }) : [];
     var botAt = bot ? spots(b, noTag, /chắc chắn rồi|dưới đây là|tất nhiên|được thôi|certainly|hy vọng bài viết|nếu bạn cần (hỗ trợ|thêm)|hãy nhắn|đừng ngần ngại liên hệ với tôi|chúc bạn thành công/i).filter(function (x) { return x.i < 400 || x.i > b.length - 600; }) : [];
+    /* 23/12/2026: link bị bọc qua Google và chỗ trống chưa điền */
+    var gdom = String(o.domain || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
+    var gReal = function (h) { var m = /[?&](?:q|url)=([^&]+)/i.exec(h), u = m ? m[1] : ""; try { u = decodeURIComponent(u); } catch (e) {} return /^https?:\/\/[^\s]+$/i.test(u) ? u : /^\/[^\/\s]/.test(u) ? (gdom ? "https://" + gdom : "") + u : ""; };
+    var gAt = spots(b, b, /https?:\/\/(?:www\.)?google\.[a-z.]+\/(?:search|url)\?[^\s"'<>)\]]+/i, function (h) { var u = gReal(h); return u ? "link đúng: " + u : ""; }).filter(function (x) { return x.kind; });
+    var holeAt = spots(b, b, /\[(?:CẦN BỔ SUNG|KINH NGHIỆM|ẢNH)(?::[^\]\n]*)?\]/);
     var items = [
       ["cliche", "Không có cụm sáo rỗng", !hit.length, hit.slice(0, 3).join(", "), n1(hit.length, "cụm sáo rỗng"), "Xóa cụm này hoặc thay bằng thông tin cụ thể.", hitAt],
       ["punct", "Dấu câu tiết chế (!, —, nháy cong)", bang <= 1 && !dash && !curly, [bang > 1 ? bang + " dấu !" : "", dash ? dash + " dấu —" : "", curly ? "nháy cong trong thẻ/JSON" : ""].filter(Boolean).join(", "),
@@ -143,7 +148,9 @@
       ["junk", "Không có thẻ rác HTML", !junk, junk ? junk + " chỗ" : "", n1(junk, "thẻ rác HTML"), "Xóa các đoạn này, bài không mất chữ nào.", junkAt],
       ["bot", "Không có câu chào của chatbot", !bot, bot ? "có ở đầu hoặc cuối bài" : "", "Còn câu chào hoặc lời mời của chatbot", "Xóa câu này ở đầu hoặc cuối bài.", botAt],
       ["moji", "Không lỗi mã hóa tiếng Việt", !moji, moji ? moji + " ký tự lỗi" : "", n1(moji, "ký tự lỗi mã hóa"), "Gõ lại chữ bị lỗi, hoặc chép lại bài từ nguồn.", spots(b, b, /[^\s<>]*(Ã.|Ä‘|á»|Æ°|Ä\u0090|\uFFFD)[^\s<>]*/)],
-      ["alien", "Không có chữ Trung, Nhật, Hàn…", !alien, alien ? alien + " ký tự" : "", n1(alien, "ký tự nước ngoài"), "Dịch sang tiếng Việt hoặc xóa.", spots(b, b, /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u04ff\u0e00-\u0e7f\u0600-\u06ff]+/)]
+      ["alien", "Không có chữ Trung, Nhật, Hàn…", !alien, alien ? alien + " ký tự" : "", n1(alien, "ký tự nước ngoài"), "Dịch sang tiếng Việt hoặc xóa.", spots(b, b, /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u04ff\u0e00-\u0e7f\u0600-\u06ff]+/)],
+      ["glink", "Không có link bọc qua Google", !gAt.length, gAt.length ? gAt.length + " link" : "", n1(gAt.length, "link bị bọc qua Google"), "Thay bằng link đúng ghi bên dưới, mở thử trước khi đăng.", gAt],
+      ["hole", "Không còn chỗ trống chưa điền", !holeAt.length, holeAt.length ? holeAt.length + " chỗ" : "", n1(holeAt.length, "chỗ trống chưa điền"), "Điền thông tin thật, chèn ảnh, hoặc xóa chỗ này trước khi đăng.", holeAt]
     ].map(item);
     return { items: items, score: items.filter(function (i) { return i.ok; }).length };
   }  /* ---------- 15/12/2026: Backlinks ---------- */

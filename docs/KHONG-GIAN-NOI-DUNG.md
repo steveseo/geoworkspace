@@ -31,7 +31,7 @@ AI không gắn trực tiếp: app **tạo lệnh** → người dùng sao chép
 | Bài đăng backlink | URL đích, anchor, loại nơi đăng (guest post, web 2.0, mạng xã hội), độ dài, quy tắc không spam |
 
 - Ô "Liên kết nội bộ thêm" (lưu theo bài, mỗi dòng `anchor | đường dẫn`): đứng trước gợi ý tự động từ Crawled Pages, bỏ trùng theo đường dẫn.
-- Nút "Sao chép lệnh"; lệnh > 12.000 ký tự thì chia phần có đánh số.
+- Nút "Sao chép lệnh"; lệnh > 30.000 ký tự (trước 23/12/2026: 12.000) thì chia phần có đánh số.
 - Ô "Dán kết quả" → chấm bảng kiểm → "Lưu vào bài".
 - Lệnh không bao giờ chứa key, email, token.
 
@@ -47,7 +47,7 @@ AI không gắn trực tiếp: app **tạo lệnh** → người dùng sao chép
 ## 2c. Chống lỗi văn AI (15/12/2026)
 - **Định dạng trả về**: Markdown hoặc HTML (dán thẳng lên web), biến `{{dinh_dang}}`. HTML: không bọc khối code, không sót Markdown, không thẻ rỗng/`<br>` liên tiếp/chú thích, nháy thẳng trong thuộc tính và JSON-LD.
 - Lệnh Viết bài và Backlink kèm `{{chong_loi_ai}}`: cấm cụm sáo rỗng (danh sách mặc định + Từ cấm ở Giọng văn), tiết chế dấu ! và —, không câu chào/lời chúc chatbot, Unicode dựng sẵn không lỗi mã hóa, 100% tiếng Việt.
-- Khi dán kết quả, app dò 7 lỗi (`GEO.Content.aiIssues`): sáo rỗng · dấu câu · sót Markdown trong HTML · thẻ rác · câu chatbot · lỗi mã hóa (Ã, Ä‘, á», �) · chữ Trung/Nhật/Hàn/Nga/Thái/Ả Rập. Hiện thành bảng thứ hai ''Lỗi văn AI hay mắc · x/7''.
+- Khi dán kết quả, app dò 9 lỗi (`GEO.Content.aiIssues`): sáo rỗng · dấu câu · sót Markdown trong HTML · thẻ rác · câu chatbot · lỗi mã hóa (Ã, Ä‘, á», �) · chữ Trung/Nhật/Hàn/Nga/Thái/Ả Rập. Hiện thành bảng thứ hai ''Lỗi văn AI hay mắc · x/7''.
 
 ## 3. Bảng kiểm bài viết (8 mục)
 Title 30–60 ký tự có từ khóa · Mô tả 120–160 ký tự · Có đúng 1 H1 · Có ≥ 2 H2 · Từ khóa chính xuất hiện trong 100 chữ đầu · Số chữ ≥ mục tiêu · Có ≥ 2 liên kết nội bộ · Không có câu bị lặp nguyên văn.
@@ -97,7 +97,7 @@ Khác thiết kế ban đầu khi làm:
 ### 6d. Trình soạn thảo trong ngăn bài
 - Ô Nội dung chia 2 nửa: soạn | xem trước (tự nhận Markdown/HTML); nút ẩn/hiện xem trước.
 - Dòng trạng thái dưới ô: số chữ / mục tiêu · số H2 · số link nội bộ · bảng kiểm x/8 — tính lại 0,5 giây sau khi ngừng gõ.
-- Bảng kiểm và "Lỗi văn AI x/7" chạy trực tiếp, không cần bấm chấm.
+- Bảng kiểm và "Lỗi văn AI x/9" chạy trực tiếp, không cần bấm chấm.
 - Xem trước chỉ hiển thị, lọc bỏ `<script>`, sự kiện `on*`, `iframe`.
 
 ### Ngưỡng cần người dùng xác nhận
@@ -121,3 +121,6 @@ Ghép biến vào mẫu; chia lệnh dài; bảng kiểm 8 mục với bài mẫ
 - Mỗi lỗi hiện tối đa 5 chỗ, còn lại ghi "Còn N chỗ khác".
 - Mục đã đạt nằm ở hai bảng bên dưới như cũ. Cách tính đạt/chưa và điểm x/8, x/7 không đổi.
 - Bài trống → "Chưa đủ dữ liệu", không liệt kê 8 lỗi.
+- Thêm 2 lỗi (23/12/2026), tổng 9:
+  - `glink`: link bị bọc qua Google (`google.*/search?q=` hoặc `google.*/url?q=`) mà phần sau là đường dẫn hoặc URL; hiện kèm link đúng (đường dẫn ngắn ghép tên miền dự án). Link tìm kiếm Google bình thường không tính.
+  - `hole`: chỗ trống chưa điền `[CẦN BỔ SUNG…]`, `[KINH NGHIỆM…]`, `[ẢNH…]`.

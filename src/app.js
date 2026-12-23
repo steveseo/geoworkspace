@@ -1021,7 +1021,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261223u");
+        WK = new Worker("src/worker.js?v=20261223v");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -6953,12 +6953,12 @@
     var cls = r.dc == null ? "muted" : r.dc <= -30 ? "wmdown" : r.dc >= 10 ? "wmup" : "muted";
     return "<span>" + fmtN(r.c) + ' clicks <b class="' + cls + '">' + (r.dc == null ? "" : (r.dc > 0 ? "↑" : r.dc < 0 ? "↓" : "") + Math.abs(r.dc) + "%") + "</b> · vị trí " + csPos(r.p) + "</span>" + (r.state === "refresh" ? '<span class="wmdown">! Cần làm mới</span>' : "");
   }
-  function csPrompt() { var p = csPost(CSSEL) || {}; return CS.split(CS.build(CSTASK, csVars(p), csData().templates), 12000); }
+  function csPrompt() { var p = csPost(CSSEL) || {}; return CS.split(CS.build(CSTASK, csVars(p), csData().templates)); }
   function csScore(p) { return CS.check(p.body || "", { kw: p.kw, minWords: +CSEX.do_dai || 1200, domain: csSite() }); }
   /* 23/12/2026: mục chưa đạt lên đầu, chỉ rõ sai gì, ở đâu, sửa thế nào; bấm vào chỗ sai → bôi chọn trong ô nội dung (docs/KHONG-GIAN-NOI-DUNG.md) */
   var CSAT = [];
   function csReport(body, r) {
-    var ai = CS.aiIssues(body, { fmt: CSEX.fmt, ban: String(csData().voice.tu_cam || "").split(",") }); CSAT = [];
+    var ai = CS.aiIssues(body, { fmt: CSEX.fmt, ban: String(csData().voice.tu_cam || "").split(","), domain: csSite() }); CSAT = [];
     if (ai.empty) return '<h3 class="csh3">Bảng kiểm</h3><p class="xs muted">Chưa đủ dữ liệu: bài chưa có nội dung để chấm.</p>';
     var bad = r.items.concat(ai.items).filter(function (i) { return !i.ok; });
     var fix = bad.length ? '<h3 class="csh3 wmdown">Cần sửa · ' + bad.length + '</h3><ol class="csfix">' + bad.map(function (i) {
@@ -6967,7 +6967,7 @@
         return x.i < 0 ? "<li><div>" + tx + "</div></li>" : '<li><button type="button" data-csat="' + (CSAT.push(x) - 1) + '" title="Bấm để tới chỗ này trong bài">' + tx + "</button></li>";
       }).join("") + "</ul>" + (i.more ? '<p class="xs">Còn ' + fmtN(i.more) + " chỗ khác, sửa xong các chỗ trên rồi chấm lại.</p>" : "") : "") + "</li>";
     }).join("") + "</ol>" : '<p class="csh3 wmup">Không có lỗi cần sửa.</p>';
-    return fix + '<h3 class="csh3">Bảng kiểm · ' + r.score + "/8</h3>" + csChk(r) + '<h3 class="csh3">Lỗi văn AI hay mắc · ' + ai.score + "/7</h3>" + csChk(ai);
+    return fix + '<h3 class="csh3">Bảng kiểm · ' + r.score + "/8</h3>" + csChk(r) + '<h3 class="csh3">Lỗi văn AI hay mắc · ' + ai.score + "/" + ai.items.length + "</h3>" + csChk(ai);
   }
   function csGoAt(x) {
     var ta = document.querySelector("#drawer.open [data-csbody]") || document.querySelector("[data-csbody]") || document.querySelector("[data-csresult]"); if (!ta || !x) return;
@@ -7058,7 +7058,7 @@
       '<div class="card"><div class="cardhead"><h2>' + ic("n_clipchk") + "Dán kết quả và chấm điểm</h2></div>" +
       '<textarea class="csres" rows="14" data-csresult placeholder="Dán bài AI trả về (Markdown hoặc HTML)">' + esc(CSRES != null ? CSRES : (p && p.body) || "") + "</textarea>" +
       '<div class="csbar"><button type="button" class="btn" data-cscheck>Chấm điểm</button><button type="button" class="btn primary" data-cssaveres' + (p ? "" : " disabled") + ">Lưu vào bài</button></div>" +
-      '<div id="cschkout">' + (CSRES != null || (p && p.body) ? csReport(CSRES != null ? CSRES : p.body, CS.check(CSRES != null ? CSRES : p.body, { kw: p && p.kw, minWords: +CSEX.do_dai || 1200, domain: csSite() })) : '<p class="xs muted">Bảng kiểm 8 mục và bảng dò 7 lỗi văn AI hiện ở đây sau khi dán kết quả.</p>') + "</div></div></div>";
+      '<div id="cschkout">' + (CSRES != null || (p && p.body) ? csReport(CSRES != null ? CSRES : p.body, CS.check(CSRES != null ? CSRES : p.body, { kw: p && p.kw, minWords: +CSEX.do_dai || 1200, domain: csSite() })) : '<p class="xs muted">Bảng kiểm 8 mục và bảng dò 9 lỗi văn AI hiện ở đây sau khi dán kết quả.</p>') + "</div></div></div>";
   };
   V.cs_tpl = function () {
     var d = csData(), v = Object.assign({}, CS.VOICE, d.voice);
