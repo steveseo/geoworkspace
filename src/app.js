@@ -1021,7 +1021,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261223p");
+        WK = new Worker("src/worker.js?v=20261223q");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -7406,7 +7406,8 @@
   }
   function stHelp() {
     return stRow("Hướng dẫn sử dụng", "Các bước chính, từ thiết lập đến báo cáo.", '<button class="btn sm" type="button" data-guide>Xem hướng dẫn</button>') + (GEO.Geno && !TRIAL && GEO.Geno.ON() ? stRow("Hỏi Geno", "Hỏi cách dùng web hoặc kiến thức SEO.", stBtn("ask", "Mở khung chat")) : "") +
-      stRow("Có gì mới", "Những thay đổi trong các bản gần đây.", stBtn("news", "Xem thay đổi")) + (GEO.Pwa && GEO.Pwa.isDev(location.hostname) ? stRow("Phát hành", "Chỉ hiện khi chạy ở máy.", stBtn("release", "Mở")) : "");
+      stRow("Có gì mới", "Những thay đổi trong các bản gần đây.", stBtn("news", "Xem thay đổi")) +
+      stRow("Chính sách và điều khoản", "Dữ liệu của bạn được dùng, lưu và xóa như thế nào.", '<a class="btn sm" href="chinh-sach.html" target="_blank" rel="noopener">Chính sách</a><a class="btn sm" href="dieu-khoan.html" target="_blank" rel="noopener">Điều khoản</a>') + (GEO.Pwa && GEO.Pwa.isDev(location.hostname) ? stRow("Phát hành", "Chỉ hiện khi chạy ở máy.", stBtn("release", "Mở")) : "");
   }
   V.settings = function () {
     var t = STABS.filter(function (x) { return x[0] === stTab; })[0], b = stTab === "acct" ? stAcct() : stTab === "look" ? stLook() : stTab === "keys" ? stKeys() : stHelp();

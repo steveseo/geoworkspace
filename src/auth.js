@@ -132,7 +132,8 @@
       '<div class="fld"><div class="au-lrow"><label for="au-pw">Mật khẩu</label>' + (up ? "" : '<a href="#" class="xs" data-aureset>Quên mật khẩu?</a>') + '</div><input id="au-pw" type="password" autocomplete="' + (up ? "new-password" : "current-password") + '" placeholder="' + (up ? "Ít nhất 6 ký tự" : "") + '"></div>' +
       '<button class="btn pri au-g" type="button" data-auemail' + (b ? " disabled" : "") + ">" + (b === "email" ? "Đang xử lý…" : up ? "Tạo tài khoản" : "Đăng nhập") + "</button>" + msgs() +
       '<p class="xs muted au-c">' + (up ? 'Đã có tài khoản? <a href="#" data-aumode="in">Đăng nhập</a>' : 'Chưa có tài khoản? <a href="#" data-aumode="up">Tạo tài khoản</a>') + "</p>" +
-      '<p class="xs au-c au-skip"><a href="#" data-auskip>Dùng không đăng nhập</a> <span class="muted">· dữ liệu chỉ lưu trên máy này</span></p>';
+      '<p class="xs au-c au-skip"><a href="#" data-auskip>Dùng không đăng nhập</a> <span class="muted">· dữ liệu chỉ lưu trên máy này</span></p>' +
+      '<p class="xs muted au-c au-law">' + (up ? "Tạo tài khoản" : "Đăng nhập") + ' là bạn đồng ý với <a href="dieu-khoan.html" target="_blank" rel="noopener">Điều khoản</a> và <a href="chinh-sach.html" target="_blank" rel="noopener">Chính sách</a></p>';
     return "";
   }
   function msgs() { return (st.err ? '<div class="note warn mt">' + esc(st.err) + "</div>" : "") + (st.note ? '<div class="note mt">' + esc(st.note) + "</div>" : ""); }
