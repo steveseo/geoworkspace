@@ -173,3 +173,20 @@ Mục đích: đọc tháng nào tăng, tháng nào giảm so với cùng kỳ n
 | Đọc nhanh tách nguồn | Chọn Clicks / Lượt hiển thị (GSC): chỉ câu GSC + bảng nhóm trang GSC. Chọn Organic Sessions (GA4): chỉ câu GA4, ẩn bảng nhóm trang GSC |
 | Không đổi | Thuật toán đối chiếu ngày, mùa vụ, dự báo, ngưỡng; thiếu dữ liệu vẫn "—" |
 | Lưu trữ | Chỉ **thêm** trường `ga.gooDates` và `webm.hist.gaGoo`; không đổi trường cũ |
+
+## Trang đang đứng top (`topPages(rows, { brandWords, minImp })`, 23/12/2026)
+
+Bộ lọc "Tất cả · Top 3 · Top 4–10" trong thẻ Top Pages (Web Analytics › Search Console). Không khóa Premium.
+
+| Quy tắc | Cách làm |
+|---|---|
+| Nguồn | Cặp truy vấn × trang của lần lấy Search Console mới nhất (`cannibal.gsc.rows`); file không có cột trang → báo cần kết nối |
+| Bậc | Vị trí trung bình < 3.5 = Top 3; từ 3.5 đến < 10.5 = Top 4–10 (cùng mốc với dự đoán của Cơ hội SEO) |
+| Xếp trang | Mỗi trang ở một nhóm: có ít nhất 1 từ khóa Top 3 → Top 3; không có thì Top 4–10 |
+| Từ khóa chính | Trong bậc tốt nhất: nhiều click nhất, bằng nhau thì nhiều hiển thị hơn |
+| Mẫu nhỏ | Từ khóa dưới 10 lượt hiển thị không tính; trang chỉ có loại này → đếm vào "chưa đủ dữ liệu" |
+| Thương hiệu | Từ khóa chứa tên thương hiệu không tính; trang chỉ đứng top nhờ thương hiệu → đếm riêng |
+| Gộp URL | http/https, www, dấu / cuối, tham số theo dõi gộp một trang; cùng từ khóa thì cộng click, hiển thị, vị trí tính trung bình theo hiển thị |
+| Click, hiển thị | Tổng của các từ khóa trong top 10 của trang (không phải tổng cả trang) |
+
+Vị trí là trung bình trong khoảng ngày đã lấy, không phải thứ hạng lúc xem.

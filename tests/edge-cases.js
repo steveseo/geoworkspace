@@ -160,6 +160,19 @@
 
   /* ---------- 6. Striking distance ---------- */
   function sdr(q, page, imp, pos, clk) { return { query: q, page: D + page, impressions: imp, position: pos, clicks: clk || 0 }; }
+  /* Trang đang đứng top (docs/PHAN-TICH-GSC-GA4.md) */
+  t("TP", "Mốc bậc: 3.4 → Top 3; 3.5 và 10.4 → Top 4–10; 10.5 bị loại", [["/a"], ["/b", "/c"]], function () {
+    var r = A.topPages([sdr("may han", "/a", 100, 3.4), sdr("may cat", "/b", 90, 3.5), sdr("may mai", "/c", 80, 10.4), sdr("may khoan", "/d", 100, 10.5)], {}), u = function (x) { return x.url.replace(D, ""); }; return [r.top3.map(u), r.top10.map(u)];
+  });
+  t("TP", "Trang có cả hai bậc chỉ nằm ở Top 3; từ khóa chính thuộc bậc tốt nhất dù ít click hơn", [1, 0, "may han que", 1, 2], function () {
+    var r = A.topPages([sdr("may han que", "/a", 100, 2, 5), sdr("may han mig", "/a", 900, 6, 50)], {}), p = r.top3[0]; return [r.top3.length, r.top10.length, p.best.q, p.n3, p.qs.length];
+  });
+  t("TP", "Dưới 10 hiển thị → không vào danh sách, đếm chưa đủ dữ liệu", [0, 1], function () { var r = A.topPages([sdr("may han", "/a", 9, 1)], {}); return [r.top3.length, r.low]; });
+  t("TP", "Chỉ đứng top nhờ thương hiệu → đếm riêng, không vào danh sách", [1, 1, 0], function () { var r = A.topPages([sdr("siêu việt", "/a", 500, 1, 200), sdr("máy hàn", "/b", 100, 2)], { brandWords: ["Siêu Việt"] }); return [r.top3.length, r.brandOnly, r.low]; });
+  t("TP", "Gộp http/www và utm; cùng từ khóa cộng click, vị trí trung bình theo hiển thị", [1, 1, 200, 12, 3], function () {
+    var r = A.topPages([sdr("may han", "/x", 100, 2, 8), { query: "may han", page: "http://www.ex.vn/x/?utm_source=z", impressions: 100, clicks: 4, position: 4 }], {}), p = r.top3[0]; return [r.top3.length, p.qs.length, p.imp, p.clicks, p.best.pos];
+  });
+  t("TP", "Không có dữ liệu theo trang → null, không phải 0", null, function () { return A.topPages([{ query: "may han", impressions: 100, position: 1 }], {}); });
   t("SD", "Chỉ lấy vị trí 4–20 và ≥10 hiển thị (3.9, 20.1, 9 hiển thị bị loại)", 2, function () {
     return A.strikingDistance([sdr("a b", "/x", 100, 3.9), sdr("c d", "/x", 100, 4), sdr("e f", "/x", 100, 20), sdr("g h", "/x", 100, 20.1), sdr("i k", "/x", 9, 8)], [], {}).queries;
   });

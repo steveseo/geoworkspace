@@ -4647,4 +4647,9 @@ a,a:hover,.linkbtn,.linkbtn:hover{text-decoration:none!important}
 .stlink:hover b{color:var(--primary)}.stlink:hover::after{border-color:var(--primary)}.stlink:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
 /* Nút phụ trong Cài đặt: chỉ chữ, không khung (docs/CAI-DAT.md). Đặt trong @layer để !important thắng các luật theo giao diện. */
 @layer st{.stbody .btn:not(.pri):not(.danger){background:none!important;border-color:transparent!important;box-shadow:none!important;color:var(--primary)!important;padding:0 2px!important}.stbody .btn:not(.pri):not(.danger):hover:not(:disabled){color:color-mix(in srgb,var(--primary) 70%,var(--ink))!important}.stbody .btn:not(.pri):not(.danger):disabled{color:var(--muted)!important}}
-
+/* 23/12/2026: trang đang đứng top (Web Analytics) */
+.wmtop .wmtr{cursor:pointer}.wmtop .wmtb{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;overflow:hidden}
+.wmtop .wmtb b,.wmtop .wmtb small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wmtop .wmtb b{font-weight:500}.wmtop .wmtb small{color:var(--muted);font-size:12px;margin-top:2px}
+.wmtop .wmtr:hover b,.wmtop .wmtb[aria-expanded="true"] b{color:var(--primary)}
+.wmtop .wmtq td{font-size:12px;color:var(--muted)}.wmtop .wmtq td:first-child{padding-left:20px!important}.wmtop .wmtq a{color:var(--primary);font-weight:500}
+.wmgrid>.wmwide{grid-column:1/-1}
