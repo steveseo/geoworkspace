@@ -4622,6 +4622,7 @@ svg.i.duo .f{fill:currentColor;fill-opacity:.2;stroke:none}svg.i.duo .d{fill:cur
 .stmore{grid-column:1/-1}.stpw{display:grid;gap:10px;max-width:340px;margin-top:8px}.stpw .fld{margin:0}.stpw input{width:100%}
 .stmsg{font-size:12px;margin:4px 0 0}.stmsg.bad{color:var(--err)}.stmsg.ok{color:var(--pass)}
 .stlinks{display:flex;gap:16px;font-size:12px}.stlinks .linkbtn{font-size:12px}
+.stsw .gsw{display:block;width:36px;height:20px;border-radius:10px;margin:0}.stsw .gsw i{width:16px;height:16px}.stsw .gsw.on{background:var(--primary)}.stsw .gsw.on i{transform:translateX(16px)}
 .stsw{border:0;background:none;padding:6px;border-radius:8px;cursor:pointer;line-height:0;display:block}
 .strow .stpm{border:0;padding:0;width:340px}.strow .stpm h3{font-size:13px;font-weight:600;margin:0}.strow .stpm p{font-size:12px}.stsync{grid-template-columns:1fr}.stsync .mt:first-child{margin-top:0}
 /* 23/12/2026: link không gạch chân — chữ màu chính, đậm vừa, rê chuột có nền nhạt; bỏ dấu tick trang trí */

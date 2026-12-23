@@ -982,7 +982,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261223l");
+        WK = new Worker("src/worker.js?v=20261223m");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -7359,7 +7359,7 @@
   }
   function stKeys() {
     var P = GEO.Premium, real = !isSample && !!REAL, off = !real || SV.state.status === "readonly", x = P && P.exp(), h = "";
-    if (P && !TRIAL) h = '<h2>ACCESS KEY</h2><p class="muted">Một mã mở mọi tính năng Premium, gắn với tài khoản của bạn.</p>' + (P.open() ? stRow("Content", '<span class="au-ok">Đã mở khóa</span> · ' + (x ? "dùng đến " + new Date(x).toLocaleDateString("vi-VN") : "không giới hạn thời gian")) : GEO.Auth && GEO.Auth.state().ready && !GEO.Auth.state().user ? stRow("Chưa đăng nhập", "Đăng nhập trước rồi nhập mã; mã dùng được trên mọi máy của bạn.", '<button class="btn pri sm" type="button" data-augate>Đăng nhập</button>') : '<div class="strow"><div class="pmform stpm">' + P.formHtml() + "</div></div>");
+    if (P && !TRIAL) h = '<h2>ACCESS KEY</h2><p class="muted">Mã gắn với tài khoản của bạn, dùng để mở mục Content.</p>' + (P.open() ? stRow("Tài khoản này đã nhập mã", '<span class="au-ok">Đã mở khóa Content</span> · ' + (x ? "dùng đến " + new Date(x).toLocaleDateString("vi-VN") : "không giới hạn thời gian")) : GEO.Auth && GEO.Auth.state().ready && !GEO.Auth.state().user ? stRow("Chưa đăng nhập", "Đăng nhập trước rồi nhập mã; mã dùng được trên mọi máy của bạn.", '<button class="btn pri sm" type="button" data-augate>Đăng nhập</button>') : '<div class="strow"><div class="pmform stpm">' + P.formHtml() + "</div></div>");
     return h + '<h2>API KEY</h2><p class="muted">' + (real ? "Dùng cho dự án " + esc(REAL.project.name || "đang mở") + ". Khóa chỉ lưu trên máy này, không vào bản sao lưu." : "Mở dự án của bạn để nhập API key; dự án mẫu không lưu khóa.") + "</p>" +
       stKey("psi", "PageSpeed Insights", "Đo tốc độ trang và Chrome UX Report.", real && REAL.meta && REAL.meta.psi_api_key, off) + stKey("gem", "Gemini", "Tự hỏi AI cho trang AI Visibility.", real && gemCfg().key, off);
   }
