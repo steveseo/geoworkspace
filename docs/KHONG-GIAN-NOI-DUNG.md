@@ -114,3 +114,10 @@ Khác thiết kế ban đầu khi làm:
 
 ## Kiểm thử (seo-tests mục 16)
 Ghép biến vào mẫu; chia lệnh dài; bảng kiểm 8 mục với bài mẫu Markdown/HTML; lệnh không chứa chuỗi giống key/email.
+
+### Chấm điểm: hiện rõ lỗi (người dùng yêu cầu 23/12/2026)
+- Mục chưa đạt của cả hai bảng gom lên đầu, dưới tiêu đề "Cần sửa · N". Mỗi lỗi có: **sai gì** (`bad`, câu nói thẳng lỗi, không dùng câu dạng "Không có…"), **cách sửa** (`fix`), **ở đâu** (`at`: số dòng + đoạn chữ, chỗ sai tô chữ đỏ).
+- Bấm vào một chỗ → con trỏ nhảy tới và bôi chọn đúng đoạn trong ô nội dung. Bài đã đổi sau khi chấm → tìm lại đoạn gần nhất; không còn thì báo chấm lại.
+- Mỗi lỗi hiện tối đa 5 chỗ, còn lại ghi "Còn N chỗ khác".
+- Mục đã đạt nằm ở hai bảng bên dưới như cũ. Cách tính đạt/chưa và điểm x/8, x/7 không đổi.
+- Bài trống → "Chưa đủ dữ liệu", không liệt kê 8 lỗi.

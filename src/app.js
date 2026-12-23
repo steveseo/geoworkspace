@@ -1021,7 +1021,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261223t");
+        WK = new Worker("src/worker.js?v=20261223u");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -6955,8 +6955,29 @@
   }
   function csPrompt() { var p = csPost(CSSEL) || {}; return CS.split(CS.build(CSTASK, csVars(p), csData().templates), 12000); }
   function csScore(p) { return CS.check(p.body || "", { kw: p.kw, minWords: +CSEX.do_dai || 1200, domain: csSite() }); }
-  function csAi(body) { var r = CS.aiIssues(body, { fmt: CSEX.fmt, ban: String(csData().voice.tu_cam || "").split(",") }); if (r.empty) return '<h3 class="csh3">Lỗi văn AI hay mắc</h3><p class="xs muted">Chưa đủ dữ liệu: bài chưa có nội dung để dò.</p>'; return '<h3 class="csh3">Lỗi văn AI hay mắc · ' + r.score + "/7</h3>" + csChk(r); }
-  function csChk(r) { return '<table class="cschk"><tbody>' + r.items.map(function (i) { return '<tr><td class="' + (i.ok ? "wmup" : "wmdown") + '">' + (i.ok ? "Đạt" : "Chưa") + "</td><td>" + esc(i.label) + '</td><td class="muted">' + esc(i.note || "") + "</td></tr>"; }).join("") + "</tbody></table>"; }
+  /* 23/12/2026: mục chưa đạt lên đầu, chỉ rõ sai gì, ở đâu, sửa thế nào; bấm vào chỗ sai → bôi chọn trong ô nội dung (docs/KHONG-GIAN-NOI-DUNG.md) */
+  var CSAT = [];
+  function csReport(body, r) {
+    var ai = CS.aiIssues(body, { fmt: CSEX.fmt, ban: String(csData().voice.tu_cam || "").split(",") }); CSAT = [];
+    if (ai.empty) return '<h3 class="csh3">Bảng kiểm</h3><p class="xs muted">Chưa đủ dữ liệu: bài chưa có nội dung để chấm.</p>';
+    var bad = r.items.concat(ai.items).filter(function (i) { return !i.ok; });
+    var fix = bad.length ? '<h3 class="csh3 wmdown">Cần sửa · ' + bad.length + '</h3><ol class="csfix">' + bad.map(function (i) {
+      return "<li><b>" + esc(i.bad || i.label) + "</b><p>" + esc(i.fix) + "</p>" + (i.at.length ? "<ul>" + i.at.map(function (x) {
+        var tx = "<small>" + (x.line ? "Dòng " + x.line : "") + (x.kind ? (x.line ? " · " : "") + esc(x.kind) : "") + "</small><span>" + esc(x.pre) + '<mark>' + esc(x.hit.length > 90 ? x.hit.slice(0, 90) + "…" : x.hit) + "</mark>" + esc(x.post) + "</span>";
+        return x.i < 0 ? "<li><div>" + tx + "</div></li>" : '<li><button type="button" data-csat="' + (CSAT.push(x) - 1) + '" title="Bấm để tới chỗ này trong bài">' + tx + "</button></li>";
+      }).join("") + "</ul>" + (i.more ? '<p class="xs">Còn ' + fmtN(i.more) + " chỗ khác, sửa xong các chỗ trên rồi chấm lại.</p>" : "") : "") + "</li>";
+    }).join("") + "</ol>" : '<p class="csh3 wmup">Không có lỗi cần sửa.</p>';
+    return fix + '<h3 class="csh3">Bảng kiểm · ' + r.score + "/8</h3>" + csChk(r) + '<h3 class="csh3">Lỗi văn AI hay mắc · ' + ai.score + "/7</h3>" + csChk(ai);
+  }
+  function csGoAt(x) {
+    var ta = document.querySelector("#drawer.open [data-csbody]") || document.querySelector("[data-csbody]") || document.querySelector("[data-csresult]"); if (!ta || !x) return;
+    var v = ta.value, i = x.i; if (v.substr(i, x.hit.length) !== x.hit) { var a = v.lastIndexOf(x.hit, i), b = v.indexOf(x.hit, i); i = a < 0 ? b : b < 0 ? a : i - a < b - i ? a : b; }
+    if (i < 0) { toast("Đoạn này đã đổi, hãy chấm điểm lại"); return; }
+    /* đo chiều cao phần chữ phía trước để cuộn đúng chỗ, không đụng nội dung đang soạn */
+    var c = ta.cloneNode(); c.removeAttribute("data-csbody"); c.removeAttribute("data-csresult"); c.removeAttribute("data-pf"); c.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;height:0;min-height:0;width:" + ta.offsetWidth + "px"; ta.parentNode.appendChild(c); c.value = v.slice(0, i); var h = c.scrollHeight; c.remove();
+    ta.focus({ preventScroll: true }); ta.setSelectionRange(i, i + x.hit.length); ta.scrollTop = Math.max(0, h - ta.clientHeight / 2); ta.scrollIntoView({ block: "center" });
+  }
+  function csChk(r) { if (!r.items.some(function (i) { return i.ok; })) return '<p class="xs muted">Chưa có mục nào đạt.</p>'; return '<table class="cschk"><tbody>' + r.items.filter(function (i) { return i.ok; }).map(function (i) { return '<tr><td class="wmup">Đạt</td><td>' + esc(i.label) + '</td><td class="muted">' + esc(i.note || "") + "</td></tr>"; }).join("") + "</tbody></table>"; }
 
   V.cs_board = function () {
     var d = csData();
@@ -7037,7 +7058,7 @@
       '<div class="card"><div class="cardhead"><h2>' + ic("n_clipchk") + "Dán kết quả và chấm điểm</h2></div>" +
       '<textarea class="csres" rows="14" data-csresult placeholder="Dán bài AI trả về (Markdown hoặc HTML)">' + esc(CSRES != null ? CSRES : (p && p.body) || "") + "</textarea>" +
       '<div class="csbar"><button type="button" class="btn" data-cscheck>Chấm điểm</button><button type="button" class="btn primary" data-cssaveres' + (p ? "" : " disabled") + ">Lưu vào bài</button></div>" +
-      '<div id="cschkout">' + (CSRES != null || (p && p.body) ? csChk(CS.check(CSRES != null ? CSRES : p.body, { kw: p && p.kw, minWords: +CSEX.do_dai || 1200, domain: csSite() })) + csAi(CSRES != null ? CSRES : p.body) : '<p class="xs muted">Bảng kiểm 8 mục và bảng dò 7 lỗi văn AI hiện ở đây sau khi dán kết quả.</p>') + "</div></div></div>";
+      '<div id="cschkout">' + (CSRES != null || (p && p.body) ? csReport(CSRES != null ? CSRES : p.body, CS.check(CSRES != null ? CSRES : p.body, { kw: p && p.kw, minWords: +CSEX.do_dai || 1200, domain: csSite() })) : '<p class="xs muted">Bảng kiểm 8 mục và bảng dò 7 lỗi văn AI hiện ở đây sau khi dán kết quả.</p>') + "</div></div></div>";
   };
   V.cs_tpl = function () {
     var d = csData(), v = Object.assign({}, CS.VOICE, d.voice);
@@ -7069,7 +7090,7 @@
     var r = CS.check(body, { kw: kw, minWords: +CSEX.do_dai || 1200, domain: csSite() });
     if ($("cspv")) $("cspv").innerHTML = CS.preview(body);
     if ($("csstat")) $("csstat").innerHTML = csStatLine(body, kw, r);
-    if ($("csdrchk")) $("csdrchk").innerHTML = "<h3>Bảng kiểm · " + r.score + "/8</h3>" + csChk(r) + csAi(body);
+    if ($("csdrchk")) $("csdrchk").innerHTML = csReport(body, r);
   }
   document.addEventListener("input", function (e) { if (e.target.matches && e.target.matches("[data-csbody],[data-csform] [data-pf=kw]")) { clearTimeout(csLiveT); csLiveT = setTimeout(csLive, 500); } });
   function csOpenPost(id) {
@@ -7086,7 +7107,7 @@
       csTrackBox(p) +
       '<div class="csf"><span class="csedh">Nội dung <button type="button" class="linkbtn" data-cspv>' + (CSPV ? "Ẩn xem trước" : "Hiện xem trước") + '</button></span><div class="csed' + (CSPV ? " pv" : "") + '"><textarea rows="16" data-pf="body" data-csbody placeholder="Dán bài AI trả về hoặc soạn trực tiếp (Markdown hoặc HTML)">' + esc(p.body) + '</textarea><div class="cspv" id="cspv">' + CS.preview(p.body) + "</div></div>" +
       '<div class="csstat xs muted" id="csstat">' + csStatLine(p.body, p.kw, r) + "</div></div>" +
-      '<div id="csdrchk"><h3>Bảng kiểm · ' + r.score + "/8</h3>" + csChk(r) + csAi(p.body || "") + "</div>" +
+      '<div id="csdrchk">' + csReport(p.body || "", r) + "</div>" +
       '<div class="csbar"><button type="button" class="btn primary" data-cssave>Lưu</button><button type="button" class="btn" data-csgoprompt>Tạo lệnh AI</button>' + (csPost(id) ? '<button type="button" class="btn danger" data-csdel>Xóa bài</button>' : "") + "</div></div>");
   }
   function csIdeas() {
@@ -7104,7 +7125,7 @@
   function csUpsert(p) { var d = csData(), i = d.posts.findIndex(function (x) { return x.id === p.id; }); p.updated_at = new Date().toISOString(); if (p.status === "done" && !p.published_at && (i < 0 || d.posts[i].status !== "done")) p.published_at = p.updated_at; p.score = csScore(p).score; if (i >= 0) d.posts[i] = p; else d.posts.push(p); return csSave(d); }
   function csCopy(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Đã sao chép lệnh"); }, function () { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Đã sao chép lệnh"); } catch (e) { toast("Không sao chép được, hãy chọn và chép tay"); } ta.remove(); }); }
   document.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-csnew],[data-csideas],[data-cspost],[data-cssave],[data-csdel],[data-csgoprompt],[data-cspv],[data-csrefresh],[data-csadd],[data-cstask],[data-cscopy],[data-cscheck],[data-cssaveres],[data-csvoicesave],[data-cstplsave],[data-cstplreset],[data-space]"); if (!t) return;
+    var t = e.target.closest("[data-csat],[data-csnew],[data-csideas],[data-cspost],[data-cssave],[data-csdel],[data-csgoprompt],[data-cspv],[data-csrefresh],[data-csadd],[data-cstask],[data-cscopy],[data-cscheck],[data-cssaveres],[data-csvoicesave],[data-cstplsave],[data-cstplreset],[data-space]"); if (!t) return;
     if (t.hasAttribute("data-space")) { location.hash = t.dataset.space === "cs" ? "#cs_board" : "#" + HOME; return; }
     if (t.hasAttribute("data-csnew")) csOpenPost("");
     else if (t.hasAttribute("data-csideas")) csIdeas();
@@ -7121,6 +7142,7 @@
     else if (t.hasAttribute("data-csdel")) { var id2 = $("drawer").querySelector("[data-csform]").dataset.csform; if (!confirm("Xóa bài này khỏi bảng?")) return; var d2 = csData(); d2.posts = d2.posts.filter(function (x) { return x.id !== id2; }); csSave(d2).then(function () { closeDrawer(); rerender(); toast("Đã xóa bài"); }); }
     else if (t.hasAttribute("data-cstask")) { CSTASK = t.dataset.cstask; rerender(); }
     else if (t.hasAttribute("data-cscopy")) csCopy(csPrompt()[+t.dataset.cscopy] || "");
+    else if (t.dataset.csat) csGoAt(CSAT[+t.dataset.csat]);
     else if (t.hasAttribute("data-cscheck")) { CSRES = document.querySelector("[data-csresult]").value; rerender(); }
     else if (t.hasAttribute("data-cssaveres")) { var p3 = Object.assign({}, csPost(CSSEL)); if (!p3.id) return; p3.body = document.querySelector("[data-csresult]").value; var m = CS.check(p3.body, { kw: p3.kw }); if (!p3.title && m.title) p3.title = m.title; if (p3.status === "idea") p3.status = "writing"; csUpsert(p3).then(function () { CSRES = null; toast("Đã lưu vào bài · " + p3.score + "/8 mục"); rerender(); }); }
     else if (t.hasAttribute("data-csvoicesave")) { var d3 = csData(); document.querySelectorAll("[data-csvoice]").forEach(function (el) { d3.voice[el.dataset.csvoice] = el.value.trim(); }); csSave(d3).then(function () { toast("Đã lưu giọng văn"); }); }

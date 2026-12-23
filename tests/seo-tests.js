@@ -331,6 +331,18 @@
     var b = "Chắc chắn rồi! Dưới đây là bài viết.\n<h1>Xe</h1><p>Trong bối cảnh hiện nay xe **mạnh**!! Thiết kế—gọn.</p><p></p><br><br><p>So sÃ¡nh xe Ä‘iá»‡n vận hành 稳定.</p><p>## Mục</p><a href=“/x”>x</a><p>Hy vọng bài viết hữu ích.</p>";
     return CT.aiIssues(b, { fmt: "html" }).items.map(function (i) { return i.ok; });
   });
+  var AT16 = function (b, id, o) { var r = CT.aiIssues(b, o || { fmt: "html" }).items.filter(function (i) { return i.id === id; })[0]; return r; };
+  t("16", "Chỉ rõ lỗi: thẻ rác ghi đúng loại, đúng dòng, đúng vị trí trong bài", [false, "Có 2 thẻ rác HTML", [["thẻ <p> trống", 2, "<p></p>"], ["nhiều <br> liền nhau", 3, "<br><br>"]], true], function () {
+    var b = "<h1>Xe</h1>\n<p></p>\n<p>a</p><br><br><p>b</p>", r = AT16(b, "junk"); return [r.ok, r.bad, r.at.map(function (x) { return [x.kind, x.line, x.hit]; }), r.at.every(function (x) { return b.substr(x.i, x.hit.length) === x.hit; }) && !!r.fix];
+  });
+  t("16", "Chỉ rõ lỗi: sáo rỗng, dấu —, Markdown sót đều có vị trí khớp bài gốc", [["Trong bối cảnh", "tóm lại"], ["—"], ["**mạnh**"]], function () {
+    var b = "<p>Trong bối cảnh nay xe **mạnh**.</p><p>Thiết kế—gọn, tóm lại tốt.</p>"; return ["cliche", "punct", "md"].map(function (k) { return AT16(b, k).at.map(function (x) { return b.substr(x.i, x.hit.length); }); });
+  });
+  t("16", "Chỉ rõ lỗi: mục đạt không có chỗ sai; nhiều hơn 5 chỗ thì giữ 5 và đếm phần còn lại", [0, 5, 2], function () { var b = "<h1>a</h1>" + new Array(8).join("<p></p>"), j = AT16(b, "junk"); return [AT16(b, "cliche").at.length, j.at.length, j.more]; });
+  t("16", "Chỉ rõ lỗi bảng kiểm: title thiếu từ khóa và dài, thiếu chữ, câu lặp có vị trí", [true, true, "Thiếu 60 chữ", 1], function () {
+    var c = "Câu này dài hơn bốn mươi ký tự để kiểm tra lặp lại.", b = "Title: Một tiêu đề rất dài vượt quá sáu mươi ký tự nên cần được rút gọn lại ngay\n# A\nMở bài. " + c + " " + c, n = CT.check(b, { kw: "xe", minWords: 1 }).words, g = CT.check(b, { kw: "xe", minWords: n + 60 }).items, f = function (id) { return g.filter(function (i) { return i.id === id; })[0]; };
+    return [/dài hơn/.test(f("title").bad), /từ khóa “xe”/.test(f("title").bad), f("words").bad, f("dup").at.length];
+  });
   t("16", "Dò lỗi AI: bài Markdown không bị bắt lỗi sót Markdown; từ cấm riêng", [true, false], function () { var r = CT.aiIssues("# Tiêu đề\n\n**Đậm** siêu rẻ", { fmt: "md", ban: ["siêu rẻ"] }); return [r.items[2].ok, r.items[0].ok]; });  var AO = { brands: ["Siêu Việt", "sieuviet.vn"], kws: ["máy uốn sắt", "giàn giáo nêm"] };
   t("16", "Backlink: phân loại anchor (tên miền trần tính là URL)", ["brand", "url", "generic", "exact", "partial", "other", "url"], function () { return ["Siêu Việt", "https://abc.vn/x", "Xem thêm", "Máy uốn sắt", "giá máy uốn sắt tốt", "thiết bị công trình", "sieuviet.vn"].map(function (a) { return CT.anchorType(a, AO); }); });
   t("16", "Backlink: tỉ lệ anchor bỏ link bị gỡ, cảnh báo đúng từ khóa > 30%", [10, 40, 1], function () {

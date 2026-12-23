@@ -52,6 +52,14 @@
     if (!d && (m = /^\s*Description:\s*(.+)$/im.exec(b) || /<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)/i.exec(b))) d = m[1];
     return { title: String(t || "").trim(), desc: String(d || "").trim() };
   }
+  /* 23/12/2026: vị trí lỗi trong bài gốc (docs/KHONG-GIAN-NOI-DUNG.md, "hiện rõ lỗi"). i, hit: vị trí và đoạn sai; pre, post: chữ xung quanh */
+  var AT_MAX = 5;
+  function spot(b, i, n, kind) { var one = function (s) { return s.replace(/\s+/g, " "); }; return { i: i, hit: b.substr(i, n), line: b.slice(0, i).split("\n").length, pre: (i > 32 ? "…" : "") + one(b.slice(Math.max(0, i - 32), i)), post: one(b.slice(i + n, i + n + 32)) + (i + n + 32 < b.length ? "…" : ""), kind: kind || "" }; }
+  function spots(b, src, re, kind) { var out = [], m; re = new RegExp(re.source, re.flags.replace("g", "") + "g"); while ((m = re.exec(src))) { if (!m[0]) { re.lastIndex++; continue; } var lead = /^\s*/.exec(m[0])[0].length, hit = m[0].trim(); out.push(spot(b, m.index + lead, hit.length, typeof kind === "function" ? kind(hit) : kind)); } return out; }
+  /* Che thẻ bằng khoảng trắng cùng độ dài để vị trí không lệch */
+  function mask(s, re) { return s.replace(re, function (x) { return x.replace(/[^\n]/g, " "); }); }
+  function item(r) { var at = r[2] ? [] : (r[6] || []).sort(function (a, b) { return a.i - b.i; }); return { id: r[0], label: r[1], ok: !!r[2], note: r[3], bad: r[2] ? "" : r[4], fix: r[2] ? "" : r[5], at: at.slice(0, AT_MAX), more: Math.max(0, at.length - AT_MAX) }; }
+  function lenBad(name, n, a, z) { return !n ? "Chưa có " + name : n < a ? name.charAt(0).toUpperCase() + name.slice(1) + " " + n + " ký tự, ngắn hơn " + (a - n) + " ký tự" : n > z ? name.charAt(0).toUpperCase() + name.slice(1) + " " + n + " ký tự, dài hơn " + (n - z) + " ký tự" : ""; }
   /* Bảng kiểm 8 mục; o: { kw, title, desc, minWords, domain } */
   function check(body, o) {
     o = o || {}; var b = String(body || ""), kw = low(o.kw).trim(), html = /<(h[1-6]|p|div|a)\b/i.test(b), M = metaOf(b, o), txt = plain(b);
@@ -62,18 +70,24 @@
     var hrefs = []; b.replace(/\]\(([^)\s]+)[^)]*\)/g, function (_, h) { hrefs.push(h); }); b.replace(/href=["']([^"']+)["']/gi, function (_, h) { hrefs.push(h); });
     var dom = low(o.domain).replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
     var inLinks = hrefs.filter(function (h) { h = low(h); return h.charAt(0) === "/" && h.charAt(1) !== "/" || (dom && h.replace(/^https?:\/\//, "").replace(/^www\./, "").indexOf(dom) === 0); }).length;
-    var seen = {}, dup = 0; txt.split(/(?<=[.!?])\s+/).forEach(function (s) { s = low(s).replace(/[.!?\s]+$/, "").trim(); if (s.length < 40) return; if (seen[s]) dup++; seen[s] = 1; });
+    var seen = {}, dup = 0, dupAt = []; txt.split(/(?<=[.!?])\s+/).forEach(function (s) {
+      var raw = s.replace(/[.!?\s]+$/, "").trim(); s = low(raw).trim(); if (s.length < 40) return;
+      if (seen[s]) { dup++; var p0 = b.indexOf(raw), p1 = p0 < 0 ? -1 : b.indexOf(raw, seen[s] > 1 ? seen[s] : p0 + 1); if (p1 >= 0) { dupAt.push(spot(b, p1, raw.length)); seen[s] = p1 + 1; } else dupAt.push({ i: -1, hit: raw, line: 0, pre: "", post: "", kind: "" }); return; }
+      seen[s] = 1;
+    });
+    var kwAt = kw ? low(txt).indexOf(kw) : -1, noKwT = kw && M.title && low(M.title).indexOf(kw) < 0;
     var tl = M.title.length, dl = M.desc.length;
     var items = [
-      ["title", "Title 30–60 ký tự, có từ khóa", tl >= 30 && tl <= 60 && (!kw || low(M.title).indexOf(kw) >= 0), tl ? tl + " ký tự" : "chưa có"],
-      ["desc", "Mô tả 120–160 ký tự", dl >= 120 && dl <= 160, dl ? dl + " ký tự" : "chưa có"],
-      ["h1", "Đúng 1 H1", h1 === 1, h1 + " H1"],
-      ["h2", "Có từ 2 H2", h2 >= 2, h2 + " H2"],
-      ["kw100", "Từ khóa trong 100 chữ đầu", !!kw && first.indexOf(kw) >= 0, kw ? "" : "chưa nhập từ khóa"],
-      ["words", "Đủ số chữ (" + minW + ")", words >= minW, words + " chữ"],
-      ["links", "Có từ 2 liên kết nội bộ", inLinks >= 2, inLinks + " liên kết"],
-      ["dup", "Không lặp câu nguyên văn", dup === 0 && words > 0, dup ? dup + " câu lặp" : ""]
-    ].map(function (r) { return { id: r[0], label: r[1], ok: !!r[2], note: r[3] }; });
+      ["title", "Title 30–60 ký tự, có từ khóa", tl >= 30 && tl <= 60 && (!kw || low(M.title).indexOf(kw) >= 0), tl ? tl + " ký tự" : "chưa có",
+        [lenBad("title", tl, 30, 60), noKwT ? (tl >= 30 && tl <= 60 ? "Title chưa có" : "chưa có") + " từ khóa “" + kw + "”" : ""].filter(Boolean).join(", "), tl ? "Sửa dòng Title còn 30–60 ký tự và chứa từ khóa chính." : "Thêm dòng đầu bài: Title: … (30–60 ký tự, có từ khóa chính)."],
+      ["desc", "Mô tả 120–160 ký tự", dl >= 120 && dl <= 160, dl ? dl + " ký tự" : "chưa có", lenBad("mô tả", dl, 120, 160), dl ? "Sửa dòng Description về 120–160 ký tự." : "Thêm dòng thứ hai: Description: … (120–160 ký tự)."],
+      ["h1", "Đúng 1 H1", h1 === 1, h1 + " H1", h1 ? "Có " + h1 + " H1" : "Chưa có H1", h1 ? "Giữ một H1, đổi các H1 còn lại thành H2." : "Thêm một tiêu đề chính " + (html ? "<h1>…</h1>." : "bằng dấu # ở đầu dòng."), h1 > 1 ? spots(b, b, html ? /<h1\b[^>]*>[^<]*/i : /^#\s+\S.*$/m) : []],
+      ["h2", "Có từ 2 H2", h2 >= 2, h2 + " H2", h2 ? "Mới có 1 H2" : "Chưa có H2", "Chia bài thành ít nhất 2 mục lớn, mỗi mục một " + (html ? "<h2>." : "dòng ##.")],
+      ["kw100", "Từ khóa trong 100 chữ đầu", !!kw && first.indexOf(kw) >= 0, kw ? "" : "chưa nhập từ khóa", !kw ? "Chưa nhập từ khóa chính" : kwAt < 0 ? "Cả bài chưa có từ khóa “" + kw + "”" : "Từ khóa “" + kw + "” xuất hiện muộn, ở chữ thứ " + (txt.slice(0, kwAt).split(" ").length), kw ? "Đưa từ khóa vào đoạn mở đầu, trong 100 chữ đầu." : "Nhập từ khóa chính của bài rồi chấm lại."],
+      ["words", "Đủ số chữ (" + minW + ")", words >= minW, words + " chữ", "Thiếu " + (minW - words) + " chữ", "Bài có " + words + " chữ, mục tiêu " + minW + ". Bổ sung nội dung hoặc đổi mục tiêu ở ô Độ dài."],
+      ["links", "Có từ 2 liên kết nội bộ", inLinks >= 2, inLinks + " liên kết", inLinks ? "Mới có 1 liên kết nội bộ" : "Chưa có liên kết nội bộ", "Thêm " + (2 - inLinks) + " liên kết tới trang khác trên cùng website."],
+      ["dup", "Không lặp câu nguyên văn", dup === 0 && words > 0, dup ? dup + " câu lặp" : "", dup ? "Có " + dup + " câu lặp nguyên văn" : "Bài chưa có nội dung", "Viết lại hoặc xóa câu lặp.", dupAt]
+    ].map(item);
     return { items: items, score: items.filter(function (i) { return i.ok; }).length, words: words, title: M.title, desc: M.desc };
   }
   /* Gộp liên kết nội bộ: người dùng nhập (mỗi dòng "anchor | đường dẫn" hoặc chỉ đường dẫn) đứng trước, gợi ý tự động sau; bỏ trùng theo đường dẫn */
@@ -115,15 +129,22 @@
     var bot = /^(chắc chắn rồi|dưới đây là|tất nhiên|vâng|được thôi|sure|certainly)/.test(head.replace(/^title:.*$/m, "").trim()) || /(hy vọng bài viết|nếu bạn cần (hỗ trợ|thêm)|hãy nhắn|đừng ngần ngại liên hệ với tôi|chúc bạn thành công)/.test(tail);
     var moji = (b.match(/Ã.|Ä‘|á»|Æ°|Ä\u0090|\uFFFD/g) || []).length;
     var alien = (b.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u04ff\u0e00-\u0e7f\u0600-\u06ff]/g) || []).length;
+    var noTag = mask(b, /<[^>]+>/g), low2 = b.toLowerCase(), hitAt = [], n1 = function (n, t) { return "Có " + n + " " + t; };
+    if (low2.length === b.length) hit.forEach(function (s) { for (var p = low2.indexOf(s); p >= 0; p = low2.indexOf(s, p + s.length)) hitAt.push(spot(b, p, s.length)); });
+    var pAt = (bang > 1 ? spots(b, noTag, /!+/, "dấu !") : []).concat(dash ? spots(b, noTag, /—/, "dấu —") : [], curly ? spots(b, b, /<[^>]*[“”‘’][^>]*>|"[^"]*[“”]/, "nháy cong") : []);
+    var mdAt = mdLeft ? spots(b, mask(b, /<(script|pre|code)[\s\S]*?<\/\1>/gi), /\*\*[^*]+\*\*|^\s*#{1,6}\s|>\s*#{1,6}\s|\]\(https?:|~~/m) : [];
+    var junkAt = junk ? spots(b, b, /<p>\s*(&nbsp;|\s)*<\/p>|(<br\s*\/?>\s*){2,}|<!--[\s\S]*?-->|<!--|^\s*```/im, function (h) { return /^<p/i.test(h) ? "thẻ <p> trống" : /^<br/i.test(h) ? "nhiều <br> liền nhau" : /^<!--/.test(h) ? "chú thích HTML" : "dấu ``` bọc bài"; }) : [];
+    var botAt = bot ? spots(b, noTag, /chắc chắn rồi|dưới đây là|tất nhiên|được thôi|certainly|hy vọng bài viết|nếu bạn cần (hỗ trợ|thêm)|hãy nhắn|đừng ngần ngại liên hệ với tôi|chúc bạn thành công/i).filter(function (x) { return x.i < 400 || x.i > b.length - 600; }) : [];
     var items = [
-      ["cliche", "Không có cụm sáo rỗng", !hit.length, hit.slice(0, 3).join(", ")],
-      ["punct", "Dấu câu tiết chế (!, —, nháy cong)", bang <= 1 && !dash && !curly, [bang > 1 ? bang + " dấu !" : "", dash ? dash + " dấu —" : "", curly ? "nháy cong trong thẻ/JSON" : ""].filter(Boolean).join(", ")],
-      ["md", "Không sót Markdown trong HTML", !mdLeft, mdLeft ? mdLeft + " chỗ" : (html ? "" : "bài Markdown")],
-      ["junk", "Không có thẻ rác HTML", !junk, junk ? junk + " chỗ" : ""],
-      ["bot", "Không có câu chào của chatbot", !bot, bot ? "có ở đầu hoặc cuối bài" : ""],
-      ["moji", "Không lỗi mã hóa tiếng Việt", !moji, moji ? moji + " ký tự lỗi" : ""],
-      ["alien", "Không có chữ Trung, Nhật, Hàn…", !alien, alien ? alien + " ký tự" : ""]
-    ].map(function (r) { return { id: r[0], label: r[1], ok: !!r[2], note: r[3] }; });
+      ["cliche", "Không có cụm sáo rỗng", !hit.length, hit.slice(0, 3).join(", "), n1(hit.length, "cụm sáo rỗng"), "Xóa cụm này hoặc thay bằng thông tin cụ thể.", hitAt],
+      ["punct", "Dấu câu tiết chế (!, —, nháy cong)", bang <= 1 && !dash && !curly, [bang > 1 ? bang + " dấu !" : "", dash ? dash + " dấu —" : "", curly ? "nháy cong trong thẻ/JSON" : ""].filter(Boolean).join(", "),
+        "Dấu câu chưa ổn: " + [bang > 1 ? bang + " dấu !" : "", dash ? dash + " dấu —" : "", curly ? "nháy cong trong thẻ" : ""].filter(Boolean).join(", "), [bang > 1 ? "Giữ tối đa 1 dấu !." : "", dash ? "Thay dấu — bằng dấu phẩy." : "", curly ? "Đổi nháy cong trong thẻ thành nháy thẳng \"." : ""].filter(Boolean).join(" "), pAt],
+      ["md", "Không sót Markdown trong HTML", !mdLeft, mdLeft ? mdLeft + " chỗ" : (html ? "" : "bài Markdown"), n1(mdLeft, "chỗ còn ký hiệu Markdown"), "Đổi sang thẻ HTML: ** thành <strong>, # thành <h2>, [chữ](link) thành <a>.", mdAt],
+      ["junk", "Không có thẻ rác HTML", !junk, junk ? junk + " chỗ" : "", n1(junk, "thẻ rác HTML"), "Xóa các đoạn này, bài không mất chữ nào.", junkAt],
+      ["bot", "Không có câu chào của chatbot", !bot, bot ? "có ở đầu hoặc cuối bài" : "", "Còn câu chào hoặc lời mời của chatbot", "Xóa câu này ở đầu hoặc cuối bài.", botAt],
+      ["moji", "Không lỗi mã hóa tiếng Việt", !moji, moji ? moji + " ký tự lỗi" : "", n1(moji, "ký tự lỗi mã hóa"), "Gõ lại chữ bị lỗi, hoặc chép lại bài từ nguồn.", spots(b, b, /[^\s<>]*(Ã.|Ä‘|á»|Æ°|Ä\u0090|\uFFFD)[^\s<>]*/)],
+      ["alien", "Không có chữ Trung, Nhật, Hàn…", !alien, alien ? alien + " ký tự" : "", n1(alien, "ký tự nước ngoài"), "Dịch sang tiếng Việt hoặc xóa.", spots(b, b, /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u04ff\u0e00-\u0e7f\u0600-\u06ff]+/)]
+    ].map(item);
     return { items: items, score: items.filter(function (i) { return i.ok; }).length };
   }  /* ---------- 15/12/2026: Backlinks ---------- */
   var LTYPES = [["press", "Báo"], ["guest", "Guest post"], ["web2", "Web 2.0"], ["forum", "Diễn đàn"], ["social", "Mạng xã hội"], ["profile", "Profile / danh bạ"], ["other", "Khác"]];
