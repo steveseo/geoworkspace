@@ -83,6 +83,10 @@
         if (j[0] === "countries") out.forEach(function (x) { x.k = x.k.toUpperCase(); });
         snap[j[0]] = out; got.push(j[0]);
       });
+    }).then(function () {
+      /* 23/12/2026: những ngày Google chưa chốt, chỉ để vẽ biểu đồ */
+      var z = G.Algo.gscLastDay(Date.now()), z0 = ymd(new Date(Date.parse(z + "T00:00:00Z") - 9 * 864e5));
+      return call("gsc", WM + "sites/" + encodeURIComponent(site) + "/searchAnalytics/query", { startDate: z0, endDate: z, dimensions: ["date"], rowLimit: 50, dataState: "all" }).then(function (j2) { snap.fresh = G.Algo.gscFresh((j2.rows || []).map(row), snap.dates); }).catch(function () { });
     }).then(function () { if (step) step("pairs"); return query(site, a, b, ["query", "page"], 25000); }).then(function (r) {
       pairs = r.map(function (x) { return { query: x.keys[0], page: x.keys[1], clicks: x.clicks, impressions: x.impressions, position: x.position }; }); got.push("pairs");
       if (snap.dates) snap.dates.sort(function (x, y) { return x.k < y.k ? -1 : 1; });

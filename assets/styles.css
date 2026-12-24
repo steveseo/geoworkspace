@@ -4659,3 +4659,5 @@ a,a:hover,.linkbtn,.linkbtn:hover{text-decoration:none!important}
 .csfix ul{list-style:none;margin:8px 0 0;padding:0}.csfix ul button,.csfix ul div{display:grid;gap:0;width:100%;padding:4px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:12px;line-height:1.5;text-align:left}
 .csfix ul button{cursor:pointer}.csfix small{font-size:12px;color:var(--muted)}.csfix ul span{overflow-wrap:anywhere}.csfix mark{background:none;color:var(--err);font-weight:600}
 .csfix ul button:hover small{color:var(--primary)}.csfix ul button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+/* 23/12/2026: đoạn số tạm Search Console */
+@layer st{.wmchart .wmfresh{stroke-dasharray:4 4!important}}

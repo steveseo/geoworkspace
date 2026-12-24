@@ -190,3 +190,14 @@ Bộ lọc "Tất cả · Top 3 · Top 4–10" trong thẻ Top Pages (Web Analyt
 | Click, hiển thị | Tổng của các từ khóa trong top 10 của trang (không phải tổng cả trang) |
 
 Vị trí là trung bình trong khoảng ngày đã lấy, không phải thứ hạng lúc xem.
+
+## Số liệu tạm của những ngày mới nhất (`gscFresh`, 23/12/2026)
+
+API Search Console mặc định chỉ trả ngày đã chốt (`dataState: final`), trễ vài ngày so với trang Search Console (trang này hiện cả số tạm).
+
+| Quy tắc | Cách làm |
+|---|---|
+| Nguồn | Gọi thêm theo ngày với `dataState: all`, 10 ngày gần nhất, tới hết hôm qua theo giờ Thái Bình Dương (ngày của Search Console) |
+| Lưu | `snap.fresh`: chỉ các ngày sau ngày chốt cuối trong `snap.dates`. Lỗi khi lấy → bỏ qua, không làm hỏng lần cập nhật |
+| Hiện | Chỉ biểu đồ Theo ngày (Tổng quan, Web Analytics): nét đứt, hộp số ghi "số tạm", một dòng chú thích. Không hiện ở Tháng trước; Tháng này chỉ lấy ngày cùng tháng |
+| Không dùng cho | Ô số, so sánh kỳ, So sánh năm, Bài đang tụt, dự báo, Geno: vẫn chỉ dùng ngày đã chốt để không báo tụt giả |
