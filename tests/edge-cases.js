@@ -164,6 +164,11 @@
   t("FR", "Số tạm: chỉ giữ ngày sau ngày chốt cuối, xếp theo ngày, bỏ trùng", ["2026-12-20", "2026-12-21", "2026-12-22"], function () { return A.gscFresh([{ k: "2026-12-22", c: 1 }, { k: "2026-12-19", c: 5 }, { k: "2026-12-20", c: 2 }, { k: "2026-12-21", c: 3 }, { k: "2026-12-21", c: 3 }], [{ k: "2026-12-18" }, { k: "2026-12-19" }]).map(function (x) { return x.k; }); });
   t("FR", "Số tạm: chưa có ngày chốt nào hoặc không có dữ liệu → rỗng", [0, 0, 0], function () { return [A.gscFresh([{ k: "2026-12-22" }], []).length, A.gscFresh(null, [{ k: "2026-12-19" }]).length, A.gscFresh([{ k: "2026-12-19" }], [{ k: "2026-12-19" }]).length]; });
   t("FR", "Ngày cuối của Search Console: hôm qua theo giờ Thái Bình Dương", ["2026-12-22", "2026-12-21"], function () { return [A.gscLastDay(Date.parse("2026-12-24T03:00:00Z")), A.gscLastDay(Date.parse("2026-12-23T03:00:00Z"))]; });
+  t("FR", "Báo kết quả cập nhật: đủ cả hai → ok; thiếu quyền Search Console → không ok, nêu đúng nguồn", [true, false, true, false], function () {
+    var a = A.syncReport({ gsc: "ok", ga: "ok" }), b = A.syncReport({ gsc: "nogrant", ga: "ok" }); return [a.ok, b.ok, /Search Console chưa cập nhật/.test(b.text) && /quyền/.test(b.text), /GA4 chưa/.test(b.text)];
+  });
+  t("FR", "Báo kết quả cập nhật: lỗi của Google được ghi lại; nguồn không dùng thì bỏ qua", [false, true, true], function () { var a = A.syncReport({ gsc: "Quota exceeded", ga: "ok" }); return [a.ok, /Quota exceeded/.test(a.text), A.syncReport({ ga: "ok" }).ok]; });
+  t("FR", "Lấy lại site từ lần lấy gần nhất qua API; file nhập tay thì không", ["sc-domain:x.vn", ""], function () { return [A.gscSiteOf([{ src: "file", files: ["a.csv"] }, { src: "api", files: ["Search Console API · sc-domain:x.vn"] }]), A.gscSiteOf([{ files: ["a.csv"] }])]; });
   /* Trang đang đứng top (docs/PHAN-TICH-GSC-GA4.md) */
   t("TP", "Mốc bậc: 3.4 → Top 3; 3.5 và 10.4 → Top 4–10; 10.5 bị loại", [["/a"], ["/b", "/c"]], function () {
     var r = A.topPages([sdr("may han", "/a", 100, 3.4), sdr("may cat", "/b", 90, 3.5), sdr("may mai", "/c", 80, 10.4), sdr("may khoan", "/d", 100, 10.5)], {}), u = function (x) { return x.url.replace(D, ""); }; return [r.top3.map(u), r.top10.map(u)];

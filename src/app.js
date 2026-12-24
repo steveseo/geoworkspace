@@ -1021,7 +1021,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261224a");
+        WK = new Worker("src/worker.js?v=20261224b");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -1697,21 +1697,24 @@
       (m.snaps[0] && m.snaps[0].src === "api" ? '<p class="xs muted mt">Lần lấy gần nhất: ' + esc(fmtDateVN(m.snaps[0].at)) + " · " + esc(m.snaps[0].range) + "</p>" : ""));
   }
   /* 05/12/2026: một nút "Cập nhật dữ liệu" cho cả GSC và GA4 (đã chọn site/property lần đầu). Số liệu đã lấy được lưu trong dự án, hết phiên vẫn xem được. */
-  var webmSyncing = "";
+  var webmSyncing = "", webmWarn = "";
   function webmSync() {
     if (!GEO.GSC) return;
-    var cid = pref("gsc_cid"), m = webmMeta(), kinds = [], tab = webmTab;
+    var cid = pref("gsc_cid"), m = webmMeta(), kinds = [], tab = webmTab, res = {};
+    if (!m.gscSite) m.gscSite = GEO.Algo.gscSiteOf(m.snaps); /* 24/12/2026: dự án mất phần chọn site → lấy lại từ lần lấy gần nhất */
+    webmWarn = "";
     if (m.gscSite) kinds.push("gsc"); if (m.gaProp) kinds.push("ga");
     if (!cid || !kinds.length) { if (tab === "ga") { gaDrawer(); if (GEO.GSC.ready("ga") && !gaProps) gaLoadProps(); } else { gscDrawer(); if (GEO.GSC.ready() && !gscSites) gscLoadSites(); } toast("Lần đầu: kết nối và chọn site / property."); return; }
     var need = kinds.filter(function (k) { return !GEO.GSC.ready(k); });
     if (need.length && gdCfg().on && !GEO.GSC.ready("drive")) need.push("drive"); /* docs/SAO-LUU-DRIVE.md: xin chung một lần đăng nhập */
     webmSyncing = need.length ? "Đang đăng nhập…" : "Đang lấy số liệu…"; rerender();
     (need.length ? GEO.GSC.connect(cid, need) : Promise.resolve()).then(function () {
-      var job = Promise.resolve();
-      if (m.gscSite && GEO.GSC.ready("gsc")) job = job.then(function () { webmSyncing = "Đang lấy Search Console…"; rerender(); return GEO.GSC.pull(m.gscSite, m.gscDays || 90); }).then(webmApply).then(function () { rankRun().then(trendRun); });
-      if (m.gaProp && GEO.GSC.ready("ga")) job = job.then(function () { webmSyncing = "Đang lấy GA4…"; rerender(); return GEO.GSC.gaPull({ id: m.gaProp, name: m.gaName || m.gaProp }, m.gaDays || 90); }).then(webmApply).then(function () { ga4Run(); });
+      var job = Promise.resolve(), bad = function (k) { return function (e) { res[k] = (e && e.message) || String(e); }; };
+      kinds.forEach(function (k) { res[k] = GEO.GSC.ready(k) ? "ok" : "nogrant"; });
+      if (m.gscSite && GEO.GSC.ready("gsc")) job = job.then(function () { webmSyncing = "Đang lấy Search Console…"; rerender(); return GEO.GSC.pull(m.gscSite, m.gscDays || 90); }).then(webmApply).then(function () { rankRun().then(trendRun); }).catch(bad("gsc"));
+      if (m.gaProp && GEO.GSC.ready("ga")) job = job.then(function () { webmSyncing = "Đang lấy GA4…"; rerender(); return GEO.GSC.gaPull({ id: m.gaProp, name: m.gaName || m.gaProp }, m.gaDays || 90); }).then(webmApply).then(function () { ga4Run(); }).catch(bad("ga"));
       return job;
-    }).then(function () { webmSyncing = ""; webmTab = tab; rerender(); toast("Đã cập nhật số liệu."); })
+    }).then(function () { var rp = GEO.Algo.syncReport(res); webmSyncing = ""; webmTab = tab; webmWarn = rp.text; rerender(); toast(rp.ok ? "Đã cập nhật số liệu." : rp.text); })
       .catch(function (e) { webmSyncing = ""; webmTab = tab; rerender(); toast("Không cập nhật được: " + (e.message || e)); });
   }
   /* Gộp số liệu theo ngày / tuần (bắt đầu thứ Hai) / tháng cho biểu đồ */
@@ -1926,7 +1929,12 @@
     if (!F.length || !D || !D.length || webmGran !== "day" || webmDays === "lm" || !L || D[D.length - 1].k !== L.k) return [];
     return webmDays === "tm" ? F.filter(function (d) { return d.k.slice(0, 7) === L.k.slice(0, 7); }) : F;
   }
-  function webmChart(dates, a, b, la, lb, title, anom, fresh) {
+  function webmLag(s, D) {
+    if (!s || s.src !== "api" || !s.dates || !s.dates.length || webmDays === "lm" || webmFresh(s, D).length) return "";
+    if (s.freshErr) return "Chưa lấy được số tạm của những ngày mới nhất: " + s.freshErr;
+    return "Số liệu tới " + fmtDateVN(s.dates[s.dates.length - 1].k) + ", lấy ngày " + fmtDateVN(s.at) + (s.fresh ? "." : ". Bấm Cập nhật dữ liệu ở Web Analytics để có ngày mới hơn.");
+  }
+  function webmChart(dates, a, b, la, lb, title, anom, fresh, lag) {
     var nf = fresh && dates ? fresh.length : 0; if (nf) dates = dates.concat(fresh);
     if (!dates || dates.length < 2) return "";
     /* 14/12/2026: điểm bất thường của đường chính (±2 độ lệch chuẩn so với 7 ngày / 4 tuần-tháng trước) — docs/PHAN-TICH-GSC-GA4.md */
@@ -1934,7 +1942,7 @@
     /* 18/12/2026: trục dọc 5 mốc số tròn (0, ¼, ½, ¾, đỉnh làm tròn lên), trục ngang tối đa 8 mốc + đường dóng dọc mờ */
     var nice = function (v) { var s = v / 4, p = Math.pow(10, Math.floor(Math.log10(s || 1))), f = s / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p * 4; };
     var W = 760, H = 180, n = dates.length, mx = function (k) { return nice(Math.max.apply(null, dates.map(function (d) { return d[k] || 0; })) || 1); }, ma = mx(a), mb = mx(b);
-    var XK = Math.min(n, 14), xi = []; for (var q = 0; q < XK; q++) xi.push(Math.round(q * (n - 1) / (XK - 1)));
+    var XK = Math.min(n, 8), xi = []; for (var q = 0; q < XK; q++) xi.push(Math.round(q * (n - 1) / (XK - 1))); if (XK > 6) { xi.splice(XK - 2, 1); xi.splice(1, 1); } /* nhãn đầu và cuối canh sát mép, bỏ nhãn kề để không đè */
     var y = function (v, m) { return (H - 4 - v / m * (H - 12)).toFixed(1); }, x = function (i) { return (i * W / (n - 1)).toFixed(1); };
     var line = function (k, m, f, t) { return dates.map(function (d, i) { return x(i) + "," + y(d[k] || 0, m); }).slice(f || 0, t || n).join(" "); };
     var tail = function (k, m, c) { return nf ? '<polyline points="' + line(k, m, n - nf - 1) + '" class="' + c + ' wmfresh" fill="none" vector-effect="non-scaling-stroke"/>' : ""; };
@@ -1950,7 +1958,7 @@
       '<div class="wmplot"><div class="wmax k1 xs">' + axis(ma, la) + '</div><div class="wmsvgw"><svg class="wmchart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="' + la + " và " + lb + ' theo ngày">' + grid + area + tail(b, mb, "wml2") + tail(a, ma, "wml1") +
       '<polyline points="' + line(b, mb, 0, n - nf) + '" class="wml2" fill="none" stroke-width="1.75" vector-effect="non-scaling-stroke"/><polyline points="' + line(a, ma, 0, n - nf) + '" class="wml1" fill="none" stroke-width="2.25" vector-effect="non-scaling-stroke"/>' + hov + '</svg>' + AN.map(function (z) { return '<i class="waan ' + z.dir + '" style="left:' + (z.i * 100 / (n - 1)).toFixed(2) + "%;top:" + (y(z.v, ma) / H * 100).toFixed(2) + '%"></i>'; }).join("") + hovBox + '</div><div class="wmax r k2 xs">' + axis(mb, lb) + "</div></div>" +
       '<div class="xs muted wmdates">' + xi.map(function (i, j) { var f = fmtDateVN(dates[i].k), pp = f.split("/"); /* d/m/yy như Search Console; rê chuột xem ngày đủ */ return '<span title="' + esc(f) + '" style="left:' + (i * 100 / (n - 1)).toFixed(2) + '%">' + esc(+pp[0] + "/" + +pp[1] + "/" + String(pp[2]).slice(2)) + "</span>"; }).join("") + "</div>" +
-      (nf ? '<p class="xs muted mt">Nét đứt' + (nf > 1 ? " từ " + esc(fmtDateVN(fresh[0].k)) + " đến " : " ngày ") + esc(fmtDateVN(fresh[nf - 1].k)) + ": số tạm, Google còn cập nhật nên chưa cộng vào các ô số.</p>" : "") +
+      (nf ? '<p class="xs muted mt">Nét đứt' + (nf > 1 ? " từ " + esc(fmtDateVN(fresh[0].k)) + " đến " : " ngày ") + esc(fmtDateVN(fresh[nf - 1].k)) + ": số tạm, Google còn cập nhật nên chưa cộng vào các ô số.</p>" : lag ? '<p class="xs muted mt">' + esc(lag) + "</p>" : "") +
       (anom ? '<p class="xs mt">' + (AN.length ? '<span class="tx-fail">! ' + AN.length + " điểm bất thường (" + esc(la) + "):</span> " + AN.slice(-5).reverse().map(function (z) { return esc(fmtDateVN(z.k)) + " " + (z.dir === "up" ? "▲ " : "▼ ") + fmtN(z.v) + " (TB " + fmtN(Math.round(z.m)) + ")"; }).join(" · ") : '<span class="muted">Không có điểm bất thường (' + esc(la) + ").</span>") +
         " " + tip("Điểm lệch quá 2 độ lệch chuẩn so với trung bình " + (webmGran === "day" ? "7 ngày" : "4 kỳ") + " ngay trước (bỏ qua khi trung bình dưới 5). Chỉ là gợi ý để kiểm tra: cập nhật thuật toán Google, lỗi tracking, lễ Tết, chiến dịch, sự cố website.") + "</p>" : "") + "</div>";
   }
@@ -2051,7 +2059,7 @@
     if (rangeSel && document.documentElement.dataset.preset === "neutral") rangeSel = '<div class="dmpill" role="group" aria-label="Khoảng thời gian">' + [[7, "7D"], [28, "30D"], [90, "90D"], [365, "1Y"]].map(function (o) { return '<button type="button" data-ovd="' + o[0] + '" aria-pressed="' + (webmDays === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>";
     var cut = webmCut(x.dates), D = cut.cur, rng = D && D.length ? D[0].k + " → " + D[D.length - 1].k : (x.range || fmtDateVN(x.at));
     var out = '<div class="card mt ovweb ovsrc-' + src + '"><h2 class="ovperf">Hiệu suất</h2><div class="cardhead"><div class="ovwebtools">' + srcSeg + '</div><div class="ovwebtools">' + rangeSel + granSeg + '</div></div>';
-    if (src === "gsc") out += (webmDays && D && cut.cur !== s.dates ? webmGscTiles(webmSumGsc(D), cut.prev ? webmSumGsc(cut.prev) : null, D) : webmGscTiles(s.tot, m.snaps[1] && m.snaps[1].tot, s.dates)) + (s.dates ? webmChart(webmGroup(D, false), "c", "i", "Clicks", "Impressions", webmGranTitle(), false, webmFresh(s, D)).replace('<div class="card mt">', '<div class="mt">') : "");
+    if (src === "gsc") out += (webmDays && D && cut.cur !== s.dates ? webmGscTiles(webmSumGsc(D), cut.prev ? webmSumGsc(cut.prev) : null, D) : webmGscTiles(s.tot, m.snaps[1] && m.snaps[1].tot, s.dates)) + (s.dates ? webmChart(webmGroup(D, false), "c", "i", "Clicks", "Impressions", webmGranTitle(), false, webmFresh(s, D), webmLag(s, D)).replace('<div class="card mt">', '<div class="mt">') : "");
     else {
       var ai = (g.ai || []).reduce(function (a, r) { return a + r.s; }, 0), gt = g.tot, gp = m.ga[1] && m.ga[1].tot;
       if (webmDays && D && cut.cur !== g.dates) { gt = webmSumGa(D); gp = cut.prev ? webmSumGa(cut.prev) : null; }
@@ -2094,7 +2102,7 @@
     /* 05/12/2026: khoảng thời gian và Ngày/Tuần/Tháng dùng ô chọn gọn (giống Tổng quan), một dòng công cụ */
     days = hasDates ? '<select class="ovrange" data-ovdays aria-label="Khoảng thời gian">' + WM_DAYS.map(function (d) { return '<option value="' + d[0] + '"' + (webmDays === d[0] ? " selected" : "") + ">" + d[1] + "</option>"; }).join("") + "</select>" : "";
     var gran = hasDates ? '<select class="ovrange" data-ovgran aria-label="Xem theo">' + [["day", "Theo ngày"], ["week", "Theo tuần"], ["month", "Theo tháng"]].map(function (g) { return '<option value="' + g[0] + '"' + (webmGran === g[0] ? " selected" : "") + ">" + g[1] + "</option>"; }).join("") + "</select>" : "";
-    return '<div class="wmtools">' + tabs + '<div class="wmtools-r wmacts">' + days + gran + dd + stamp + sync + set + del + "</div></div>";
+    return '<div class="wmtools">' + tabs + '<div class="wmtools-r wmacts">' + days + gran + dd + stamp + sync + set + del + "</div></div>" + (webmWarn ? '<div class="note warn mt">' + esc(webmWarn) + "</div>" : "");
   }
   /* 04/12/2026: so sánh theo tháng (gộp bảng Ngày). Chọn 2 tháng để đặt cạnh nhau, kèm bảng mọi tháng */
   var webmCmp = {};
@@ -2490,7 +2498,7 @@
     return webmToolbar(S, webmSel, "webm-snap", "data-webmdel", ro, tabs, !!s.dates) +
       (s.tot.from !== "dates" ? '<div class="note mt">File không có bảng Ngày nên tổng cộng từ ' + FROM[s.tot.from] + ", có thể thấp hơn số thật.</div>" : "") +
       /* 05/12/2026: bố cục lưới — (ô số + biểu đồ | So sánh tháng), (Top pages | Queries), phần còn lại */
-      '<div class="wmgrid wmg1"><div>' + webmGscTiles(ST, SP, sc.cur) + webmChart(webmGroup(sc.cur, false), "c", "i", "Clicks", "Impressions", webmGranTitle(), false, webmFresh(s, sc.cur)) + lagNote + "</div></div>" + waReportCard(s, GA[gaSel] || GA[0]) + '<div class="wmgrid wmg2">' + webmShare("Thiết bị", s.devices, "c", "clicks") + webmShare("Quốc gia", s.countries, "c", "clicks") + "</div>" +
+      '<div class="wmgrid wmg1"><div>' + webmGscTiles(ST, SP, sc.cur) + webmChart(webmGroup(sc.cur, false), "c", "i", "Clicks", "Impressions", webmGranTitle(), false, webmFresh(s, sc.cur), webmLag(s, sc.cur)) + lagNote + "</div></div>" + waReportCard(s, GA[gaSel] || GA[0]) + '<div class="wmgrid wmg2">' + webmShare("Thiết bị", s.devices, "c", "clicks") + webmShare("Quốc gia", s.countries, "c", "clicks") + "</div>" +
       '<div class="wmgrid wmg2">' + webmPages("pages", s.pages, GSC_COLS, "c", "clicks") + webmTable("queries", "Queries", s.queries, "Queries", GSC_COLS) + "</div>" + waIntentCard(s.queries) + webmMonths(s.dates, "gsc", "all") +
       '<p class="xs muted mt">Ưu tiên sửa trang, Striking distance và Bài đang tụt nằm ở mục <a href="#opp">Cơ hội SEO</a>.</p>';
   };

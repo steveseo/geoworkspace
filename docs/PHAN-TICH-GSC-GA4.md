@@ -201,3 +201,13 @@ API Search Console mặc định chỉ trả ngày đã chốt (`dataState: fina
 | Lưu | `snap.fresh`: chỉ các ngày sau ngày chốt cuối trong `snap.dates`. Lỗi khi lấy → bỏ qua, không làm hỏng lần cập nhật |
 | Hiện | Chỉ biểu đồ Theo ngày (Tổng quan, Web Analytics): nét đứt, hộp số ghi "số tạm", một dòng chú thích. Không hiện ở Tháng trước; Tháng này chỉ lấy ngày cùng tháng |
 | Không dùng cho | Ô số, so sánh kỳ, So sánh năm, Bài đang tụt, dự báo, Geno: vẫn chỉ dùng ngày đã chốt để không báo tụt giả |
+
+## Cập nhật dữ liệu không được bỏ sót nguồn (`syncReport`, 24/12/2026)
+
+| Tình huống | Cách làm |
+|---|---|
+| Đăng nhập Google nhưng không tích ô quyền của một nguồn | Nguồn kia vẫn cập nhật; hiện dòng cảnh báo nguồn nào chưa cập nhật và cách sửa. Không báo "Đã cập nhật số liệu" |
+| Dự án mất phần chọn site nhưng đã có lần lấy qua API | Tự lấy lại site từ tên lần lấy gần nhất |
+| Một nguồn lỗi | Nguồn còn lại vẫn chạy; ghi lỗi của nguồn hỏng |
+| Lấy số tạm lỗi | Ghi `snap.freshErr`, hiện dưới biểu đồ |
+| Biểu đồ không có số tạm | Ghi "Số liệu tới ngày …, lấy ngày …" để biết đang xem bản cũ |

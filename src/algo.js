@@ -1315,6 +1315,16 @@ window.GEO = window.GEO || {};
     return last ? (all || []).filter(function (d) { if (!(d.k > last) || seen[d.k]) return false; seen[d.k] = 1; return true; }).sort(function (a, b) { return a.k < b.k ? -1 : 1; }) : [];
   }
   function gscLastDay(now) { return new Date(now - 32 * 36e5).toISOString().slice(0, 10); } /* giờ Thái Bình Dương (UTC−8), lùi 1 ngày */
+  /* 24/12/2026: kết quả bấm Cập nhật dữ liệu — không bỏ sót nguồn nào mà không báo. st: { gsc, ga } = "ok" | "nogrant" | câu lỗi */
+  function syncReport(st) {
+    var N = { gsc: "Search Console", ga: "GA4" }, out = [];
+    ["gsc", "ga"].forEach(function (k) {
+      var v = st[k]; if (!v || v === "ok") return;
+      out.push(N[k] + " chưa cập nhật: " + (v === "nogrant" ? "lần đăng nhập Google vừa rồi chưa cho quyền xem " + N[k] + ". Bấm Cập nhật dữ liệu lần nữa và tích ô quyền " + N[k] + "." : v));
+    });
+    return { ok: !out.length, text: out.join(" ") };
+  }
+  function gscSiteOf(snaps) { var P = "Search Console API · ", s = (snaps || []).filter(function (x) { return x && x.src === "api" && x.files && String(x.files[0]).indexOf(P) === 0; })[0]; return s ? s.files[0].slice(P.length) : ""; }
   function topPages(rows, opts) {
     opts = opts || {}; var minImp = opts.minImp == null ? 10 : opts.minImp, isBrand = brandTest(opts.brandWords), by = {}, any = false;
     (rows || []).forEach(function (r) {
@@ -2116,7 +2126,7 @@ window.GEO = window.GEO || {};
     rows.forEach(function (r) { if (HS[r.key]) r.hist = H12.map(function (k) { var v = HS[r.key](k); return v == null ? null : v; }); });
     return { ym: ym, prevYm: pm, lyYm: ly, rows: rows, summary: sm, actions: act.slice(0, 5), closing: closing, verdict: verdict, partial: partial };
   }
-  GEO.Algo = { VERSION: VERSION, topPages: topPages, gscFresh: gscFresh, gscLastDay: gscLastDay, waReport: waReport, waReportMonths: waReportMonths, waIntent: waIntent, waIntentSum: waIntentSum, waForecast: waForecast, waEvents: waEvents, waCheck: waCheck, waLandOrg: waLandOrg, waAnom: waAnom, waYoY: waYoY, yoMerge: yoMerge, yoGaOrg: yoGaOrg, yoTable: yoTable, yoGroups: yoGroups, lpKey: lpKey, yoyWindow: yoyWindow, srcMeta: srcMeta, valState: valState, qCoverage: qCoverage, brandTerms: brandTerms, brandSuggest: brandSuggest, lpJoin: lpJoin, lpRates: lpRates, affCount: affCount, hxRows: hxRows, rcUrls: rcUrls, rcDiff: rcDiff, rcKey: rcKey, d2Rate: d2Rate, d2Eval: d2Eval, trLeadISO: trLeadISO, trPrep: trPrep, rdSame: rdSame, rdLearn: rdLearn, rdSkip: rdSkip, rdNext: rdNext, trWeek: trWeek, trMon: trMon, trMonth: trMonth, trLast: trLast, trNorm: trNorm, trAgg: trAgg, trSum: trSum, trEval: trEval, trRuns: trRuns, trLead: trLead, d1Vis: d1Vis, d1Eval: d1Eval, d1Aim: d1Aim, urlKey: tmHostKey /* SEO A–Z: khóa URL chung */, keywordResearch: keywordResearch, strikingDistance: strikingDistance, pagePriority: pagePriority, contentDecay: contentDecay, normalizeVN: normalizeVN, stripMarks: stripMarks, phoneNorm: phoneNorm, jaroWinkler: jaroWinkler, similarity: similarity, classify: classify,
+  GEO.Algo = { VERSION: VERSION, topPages: topPages, syncReport: syncReport, gscSiteOf: gscSiteOf, gscFresh: gscFresh, gscLastDay: gscLastDay, waReport: waReport, waReportMonths: waReportMonths, waIntent: waIntent, waIntentSum: waIntentSum, waForecast: waForecast, waEvents: waEvents, waCheck: waCheck, waLandOrg: waLandOrg, waAnom: waAnom, waYoY: waYoY, yoMerge: yoMerge, yoGaOrg: yoGaOrg, yoTable: yoTable, yoGroups: yoGroups, lpKey: lpKey, yoyWindow: yoyWindow, srcMeta: srcMeta, valState: valState, qCoverage: qCoverage, brandTerms: brandTerms, brandSuggest: brandSuggest, lpJoin: lpJoin, lpRates: lpRates, affCount: affCount, hxRows: hxRows, rcUrls: rcUrls, rcDiff: rcDiff, rcKey: rcKey, d2Rate: d2Rate, d2Eval: d2Eval, trLeadISO: trLeadISO, trPrep: trPrep, rdSame: rdSame, rdLearn: rdLearn, rdSkip: rdSkip, rdNext: rdNext, trWeek: trWeek, trMon: trMon, trMonth: trMonth, trLast: trLast, trNorm: trNorm, trAgg: trAgg, trSum: trSum, trEval: trEval, trRuns: trRuns, trLead: trLead, d1Vis: d1Vis, d1Eval: d1Eval, d1Aim: d1Aim, urlKey: tmHostKey /* SEO A–Z: khóa URL chung */, keywordResearch: keywordResearch, strikingDistance: strikingDistance, pagePriority: pagePriority, contentDecay: contentDecay, normalizeVN: normalizeVN, stripMarks: stripMarks, phoneNorm: phoneNorm, jaroWinkler: jaroWinkler, similarity: similarity, classify: classify,
     entityConsistency: entityConsistency, listRank: listRank, findBrand: findBrand, misconceptionCandidates: misconceptionCandidates,
     bm25Index: bm25Index, bm25Query: bm25Query, promptMatch: promptMatch, auditDiff: auditDiff, crawlSnapshot: crawlSnapshot, crawlDiff: crawlDiff, issuePriority: issuePriority, topTerms: topTerms, geoScore: geoScore, affiliateCheck: affiliateCheck, schemaTypeCheck: schemaTypeCheck, denoiseHints: denoiseHints, cannibalization: cannibalization, synCandidates: synCandidates, synPrompt: synPrompt, synParse: synParse, canAccuracy: canAccuracy, tmAccuracy: tmAccuracy, tmSuggestW: tmSuggestW, tmWsig: tmWsig, TM_W: TM_W, parseGscCsv: parseGscCsv, topicMap: topicMap, decodeEnt: decodeEnt,
     /* chỉ để kiểm thử (tests/edge-cases.html) */
