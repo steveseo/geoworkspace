@@ -1777,6 +1777,26 @@ window.GEO = window.GEO || {};
     return res;
   }
   /* 12/12/2026: lịch sử đổi trạng thái tiêu chí từ activity_logs (docs/LICH-SU-AUDIT.md) */
+  /* 29/12/2026 (docs/GOP-QUET.md): kết luận người dùng tự chấm phải được giữ khi máy ghi */
+  function isManual(f) { return !!f && f.assessed_by === "user" && !!f.status && f.status !== "not_checked" && f.status !== "unverified"; }
+  function manualKept(cur, patch) { return !!patch && patch.assessed_by === "system" && isManual(cur); }
+  /* Audit lại: { code: { from, evidence: [{id, stance}] } } — lần gần nhất người dùng chấm từng tiêu chí */
+  function carryManual(ad) {
+    var out = {}, seen = {}, code = {}, ev = {}, by = {}, alive = function (x) { return x && !x.deleted_at; };
+    (ad.criteria || []).filter(alive).forEach(function (c) { code[c.id] = c.code; });
+    (ad.evidence || []).filter(alive).forEach(function (e) { ev[e.id] = e; });
+    (ad.evidence_links || []).filter(alive).forEach(function (l) { if (l.finding_id && ev[l.evidence_id]) (by[l.finding_id] = by[l.finding_id] || []).push(l); });
+    (ad.audits || []).filter(alive).sort(function (a, b) { return a.started_at < b.started_at ? 1 : -1; }).forEach(function (a) {
+      (ad.findings || []).forEach(function (f) {
+        var k = code[f.criterion_id];
+        if (!alive(f) || f.audit_id !== a.id || !k || seen[k] || f.assessed_by !== "user") return;
+        seen[k] = 1; if (!isManual(f)) return;
+        var all = by[f.id] || [], own = all.filter(function (l) { return ev[l.evidence_id].source_type !== "tool"; });
+        out[k] = { from: f, evidence: (own.length ? own : all).map(function (l) { return { id: l.evidence_id, stance: l.stance }; }) };
+      });
+    });
+    return out;
+  }
   function hxRows(logs, idToCode) {
     return (logs || []).filter(function (l) { return l.table_name === "findings" && idToCode[l.record_id] && l.before && l.after && l.after.status !== undefined && l.before.status !== l.after.status; })
       .map(function (l) {
@@ -2126,7 +2146,7 @@ window.GEO = window.GEO || {};
     rows.forEach(function (r) { if (HS[r.key]) r.hist = H12.map(function (k) { var v = HS[r.key](k); return v == null ? null : v; }); });
     return { ym: ym, prevYm: pm, lyYm: ly, rows: rows, summary: sm, actions: act.slice(0, 5), closing: closing, verdict: verdict, partial: partial };
   }
-  GEO.Algo = { VERSION: VERSION, topPages: topPages, syncReport: syncReport, gscSiteOf: gscSiteOf, gscFresh: gscFresh, gscLastDay: gscLastDay, waReport: waReport, waReportMonths: waReportMonths, waIntent: waIntent, waIntentSum: waIntentSum, waForecast: waForecast, waEvents: waEvents, waCheck: waCheck, waLandOrg: waLandOrg, waAnom: waAnom, waYoY: waYoY, yoMerge: yoMerge, yoGaOrg: yoGaOrg, yoTable: yoTable, yoGroups: yoGroups, lpKey: lpKey, yoyWindow: yoyWindow, srcMeta: srcMeta, valState: valState, qCoverage: qCoverage, brandTerms: brandTerms, brandSuggest: brandSuggest, lpJoin: lpJoin, lpRates: lpRates, affCount: affCount, hxRows: hxRows, rcUrls: rcUrls, rcDiff: rcDiff, rcKey: rcKey, d2Rate: d2Rate, d2Eval: d2Eval, trLeadISO: trLeadISO, trPrep: trPrep, rdSame: rdSame, rdLearn: rdLearn, rdSkip: rdSkip, rdNext: rdNext, trWeek: trWeek, trMon: trMon, trMonth: trMonth, trLast: trLast, trNorm: trNorm, trAgg: trAgg, trSum: trSum, trEval: trEval, trRuns: trRuns, trLead: trLead, d1Vis: d1Vis, d1Eval: d1Eval, d1Aim: d1Aim, urlKey: tmHostKey /* SEO A–Z: khóa URL chung */, keywordResearch: keywordResearch, strikingDistance: strikingDistance, pagePriority: pagePriority, contentDecay: contentDecay, normalizeVN: normalizeVN, stripMarks: stripMarks, phoneNorm: phoneNorm, jaroWinkler: jaroWinkler, similarity: similarity, classify: classify,
+  GEO.Algo = { VERSION: VERSION, manualKept: manualKept, carryManual: carryManual, topPages: topPages, syncReport: syncReport, gscSiteOf: gscSiteOf, gscFresh: gscFresh, gscLastDay: gscLastDay, waReport: waReport, waReportMonths: waReportMonths, waIntent: waIntent, waIntentSum: waIntentSum, waForecast: waForecast, waEvents: waEvents, waCheck: waCheck, waLandOrg: waLandOrg, waAnom: waAnom, waYoY: waYoY, yoMerge: yoMerge, yoGaOrg: yoGaOrg, yoTable: yoTable, yoGroups: yoGroups, lpKey: lpKey, yoyWindow: yoyWindow, srcMeta: srcMeta, valState: valState, qCoverage: qCoverage, brandTerms: brandTerms, brandSuggest: brandSuggest, lpJoin: lpJoin, lpRates: lpRates, affCount: affCount, hxRows: hxRows, rcUrls: rcUrls, rcDiff: rcDiff, rcKey: rcKey, d2Rate: d2Rate, d2Eval: d2Eval, trLeadISO: trLeadISO, trPrep: trPrep, rdSame: rdSame, rdLearn: rdLearn, rdSkip: rdSkip, rdNext: rdNext, trWeek: trWeek, trMon: trMon, trMonth: trMonth, trLast: trLast, trNorm: trNorm, trAgg: trAgg, trSum: trSum, trEval: trEval, trRuns: trRuns, trLead: trLead, d1Vis: d1Vis, d1Eval: d1Eval, d1Aim: d1Aim, urlKey: tmHostKey /* SEO A–Z: khóa URL chung */, keywordResearch: keywordResearch, strikingDistance: strikingDistance, pagePriority: pagePriority, contentDecay: contentDecay, normalizeVN: normalizeVN, stripMarks: stripMarks, phoneNorm: phoneNorm, jaroWinkler: jaroWinkler, similarity: similarity, classify: classify,
     entityConsistency: entityConsistency, listRank: listRank, findBrand: findBrand, misconceptionCandidates: misconceptionCandidates,
     bm25Index: bm25Index, bm25Query: bm25Query, promptMatch: promptMatch, auditDiff: auditDiff, crawlSnapshot: crawlSnapshot, crawlDiff: crawlDiff, issuePriority: issuePriority, topTerms: topTerms, geoScore: geoScore, affiliateCheck: affiliateCheck, schemaTypeCheck: schemaTypeCheck, denoiseHints: denoiseHints, cannibalization: cannibalization, synCandidates: synCandidates, synPrompt: synPrompt, synParse: synParse, canAccuracy: canAccuracy, tmAccuracy: tmAccuracy, tmSuggestW: tmSuggestW, tmWsig: tmWsig, TM_W: TM_W, parseGscCsv: parseGscCsv, topicMap: topicMap, decodeEnt: decodeEnt,
     /* chỉ để kiểm thử (tests/edge-cases.html) */

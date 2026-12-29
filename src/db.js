@@ -336,8 +336,8 @@ window.GEO = window.GEO || {};
       });
     },
     /* Tạo lần audit mới: bản sao tiêu chí + kết luận "Chưa kiểm tra" cho mọi tiêu chí, trong một transaction */
-    createAudit: function (pid, catalog, name) {
-      var t = now(), aid = uuid(), rows = [], finds = [];
+    createAudit: function (pid, catalog, name, carry) {
+      var t = now(), aid = uuid(), rows = [], finds = [], links = []; carry = carry || {};
       Object.keys(catalog.groups).forEach(function (g) {
         catalog.groups[g].forEach(function (c, i) {
           var cid = uuid();
@@ -349,13 +349,21 @@ window.GEO = window.GEO || {};
             created_at: t, updated_at: t, deleted_at: null, row_version: 1 });
           finds.push({ id: uuid(), project_id: pid, audit_id: aid, criterion_id: cid, status: "not_checked", confidence: null, confidence_suggested: null, confidence_reason: "",
             impact: "", note: "", method_note: "", checked_at: null, created_at: t, updated_at: t, deleted_at: null, row_version: 1 });
+          /* 29/12/2026: mang theo kết luận người dùng tự chấm (Algo.carryManual); bằng chứng dùng chung, chỉ thêm liên kết */
+          var k = carry[c.code], nf = finds[finds.length - 1];
+          if (k) {
+            ["status", "confidence", "confidence_suggested", "confidence_reason", "impact", "note", "method_note", "checked_at", "assessed_at"].forEach(function (x) { if (k.from[x] !== undefined) nf[x] = k.from[x]; });
+            nf.assessed_by = "user";
+            k.evidence.forEach(function (e) { links.push({ id: uuid(), project_id: pid, evidence_id: e.id, stance: e.stance || "supports", finding_id: nf.id, created_at: t, updated_at: t, deleted_at: null, row_version: 1 }); });
+          }
         });
       });
       var audit = { id: aid, project_id: pid, name: name, criteria_version: catalog.version, status: "in_progress", started_at: t, completed_at: null, created_at: t, updated_at: t, deleted_at: null, row_version: 1 };
-      return write(["audits", "criteria", "findings", "activity_logs", "app_meta"], function (tx, done) {
+      return write(["audits", "criteria", "findings", "evidence_links", "activity_logs", "app_meta"], function (tx, done) {
         tx.objectStore("audits").add(audit);
         rows.forEach(function (r) { tx.objectStore("criteria").add(r); });
         finds.forEach(function (r) { tx.objectStore("findings").add(r); });
+        links.forEach(function (r) { tx.objectStore("evidence_links").add(r); });
         logChange(tx, pid, "audits", aid, "create", null, { name: name });
         done(audit);
       });
@@ -398,6 +406,8 @@ window.GEO = window.GEO || {};
           var cur = g.result;
           if (!cur || cur.deleted_at) { fail(err("NOT_FOUND")); return; }
           if (expectedVersion != null && cur.row_version !== expectedVersion) { fail(err("CONFLICT")); return; }
+          /* 29/12/2026: máy không ghi đè kết luận người dùng, kể cả khi họ chấm lúc máy đang quét */
+          if (GEO.Algo.manualKept(cur, patch)) { done({ finding: cur, downgraded: false, kept: true }); return; }
           var lq = tx.objectStore("evidence_links").index("project_id").getAll(pid);
           lq.onsuccess = function () {
             var n = (lq.result || []).filter(function (l) { return l.finding_id === fid && !l.deleted_at; }).length;

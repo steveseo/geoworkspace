@@ -1308,6 +1308,14 @@
   t("GD", "Nội dung gửi Drive giữ nguyên file sao lưu", '{"a":"ưở"}', function () { return GEO.Drive.form({ name: "x", text: '{"a":"ưở"}', manifest: { project_name: "P" } }, "d", "SEP").split("\r\n\r\n")[2].split("\r\n--SEP--")[0]; });
   t("GD", "Drive API chưa bật → câu hướng dẫn dễ hiểu", true, function () { return /chưa bật Google Drive API/.test(GEO.Drive.why(new Error("Google Drive API has not been used in project 1 before or it is disabled"))); });
 
+  t("KT", "Máy ghi đè: giữ Pass/Fail/N/A bạn chấm; Chưa kiểm tra, Chưa xác minh hoặc máy chấm thì được ghi", [true, true, true, false, false, false], function () { var s = { status: "fail", assessed_by: "system" }; return [["pass", "user"], ["fail", "user"], ["na", "user"], ["not_checked", "user"], ["unverified", "user"], ["pass", "system"]].map(function (x) { return A.manualKept({ status: x[0], assessed_by: x[1] }, s); }); });
+  t("KT", "Bạn tự sửa kết luận của mình thì luôn được", false, function () { return A.manualKept({ status: "pass", assessed_by: "user" }, { status: "fail", assessed_by: "user" }); });
+  var ktAd = function (F, ev, ln) { return { audits: [{ id: "a1", started_at: "2026-12-01" }, { id: "a2", started_at: "2026-12-20" }], criteria: [{ id: "c1", code: "X-01" }, { id: "c2", code: "X-01" }], findings: F, evidence: ev || [], evidence_links: ln || [] }; };
+  var ktF = function (n, st, by) { return { id: "f" + n, audit_id: "a" + n, criterion_id: "c" + n, status: st, assessed_by: by }; };
+  t("KT", "Audit lại: lấy lần bạn chấm gần nhất, kể cả khi lần sau là máy chấm", ["fail", "pass"], function () { return [A.carryManual(ktAd([ktF(1, "pass", "user"), ktF(2, "fail", "user")]))["X-01"].from.status, A.carryManual(ktAd([ktF(1, "pass", "user"), ktF(2, "fail", "system")]))["X-01"].from.status]; });
+  t("KT", "Audit lại: máy chấm, hoặc bạn đã đưa về Chưa kiểm tra → không mang theo", [0, 0], function () { return [Object.keys(A.carryManual(ktAd([ktF(1, "pass", "system")]))).length, Object.keys(A.carryManual(ktAd([ktF(1, "pass", "user"), ktF(2, "not_checked", "user")]))).length]; });
+  t("KT", "Audit lại: chỉ mang bằng chứng bạn nhập, bỏ bằng chứng máy và bằng chứng đã xóa", ["e1"], function () { return A.carryManual(ktAd([ktF(2, "pass", "user")], [{ id: "e1", source_type: "manual" }, { id: "e2", source_type: "tool" }, { id: "e3", source_type: "manual", deleted_at: "x" }], ["e1", "e2", "e3"].map(function (e) { return { finding_id: "f2", evidence_id: e, stance: "supports" }; })))["X-01"].evidence.map(function (e) { return e.id; }); });
+
   C.forEach(function (c, i) {
     var act, pass;
     try { act = c[3](); pass = JSON.stringify(act) === JSON.stringify(c[2]); } catch (e) { act = "LỖI: " + e.message; pass = false; }

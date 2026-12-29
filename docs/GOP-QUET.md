@@ -23,6 +23,9 @@ Vì vậy mỗi trang bị tải 2 lần. Quét toàn site cũng xóa mất danh
 
 **Quy tắc giữ nguyên:**
 - Máy không ghi đè kết luận người dùng tự chấm.
+  - 29/12/2026: chặn ngay lúc ghi (`updateFinding` + `Algo.manualKept`), nên bạn chấm trong lúc web đang quét cũng không bị đè. "Chưa kiểm tra" và "Chưa xác minh" chưa phải kết luận, máy vẫn được điền.
+  - **Audit lại** mang theo kết luận bạn tự chấm (`Algo.carryManual`): lấy lần gần nhất bạn chấm tiêu chí đó, kèm ghi chú, độ tin cậy và bằng chứng bạn nhập. Kết luận máy thì chấm lại từ đầu. Bạn đã đưa về "Chưa kiểm tra" thì không mang theo.
+  - Tự chấm Pass/Fail/Partial khi mới chỉ có bằng chứng của máy → vẫn ghi thêm "Tự kiểm tra thủ công", để xóa dữ liệu quét không làm mất kết luận.
 - Kết quả Đạt chỉ tự ghi khi quét trọn vẹn (`full`, đã xong, không còn trang bị bỏ qua hay đang chờ).
 - Kiểu quét Fast hoặc Deep: lấy theo lựa chọn trong form, mặc định Deep.
 

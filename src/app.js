@@ -780,7 +780,7 @@
       /* 12/12/2026: thẻ Kiểm tra tự động đặt trên cả hai cột để cột nhóm và bảng tiêu chí bắt đầu ngang hàng */
       crwTop = group === "CRAWL" && !isSample ? crwCard() + '<p class="muted xs" style="margin:8px 0 12px">Xem lỗi theo từng trang (title, H1, dàn ý, ít chữ) ở <a href="#pages">Crawled Pages</a>.</p>' : "";
       right = 
-        (cs.length ? '<div class="tbl"><div class="card auditlist"><table class="ctbl"><thead><tr><th>Tiêu chí</th><th class="ctr">Mức ' + tip(TIPS.vrh) + '</th><th>Trạng thái</th><th class="ctr" title="Số bằng chứng">Bằng chứng</th></tr></thead><tbody>' +
+        (cs.length ? '<div class="tbl"><div class="card auditlist" data-skey="' + esc([group, auditFilter, auditQ, lvlF, priF, confF, methF].join("|")) + '"><table class="ctbl"><thead><tr><th>Tiêu chí</th><th class="ctr">Mức ' + tip(TIPS.vrh) + '</th><th>Trạng thái</th><th class="ctr" title="Số bằng chứng">Bằng chứng</th></tr></thead><tbody>' +
           cs.map(function (c) { var f = S.findings[c.code]; var stc = statusOf(c), vv = (VD[stc] || VD.not_checked)[0], PL = plainOf(c), cf = vv === "ok" ? PL.ok : vv === "bad" || vv === "warn" ? (stc === "unverified" ? c.title : PL.bad) : c.title; return '<tr class="click critrow r-' + vv + flashCls(c.code) + '" tabindex="0" data-crit="' + esc(c.code) + '"><td><div class="cname"><span class="ccode">' + esc(c.code) + '</span>' + mIcon(methodOf(c)) + '<b>' + esc(GEO.short(c)) + '</b></div><div class="cfull' + (cf !== c.title ? " cf-" + vv : "") + '" title="' + esc(c.title) + '">' + esc(cf) + '</div>' + (auditFilter === "impact" && IMX[c.code] ? '<div class="xs muted impline">' + esc(impLine(IMX[c.code])) + "</div>" : "") + '</td><td class="ctr"><span class="cmeta">' + lvPill(c.level) + '<span class="prio ' + esc(c.priority) + '">' + esc(c.priority) + "</span></span></td><td>" + '<span class="stcell">' + stIcon(statusOf(c)) + "</span>" + "</td><td class=\"ctr\">" + (f && f.evidence ? '<span class="evn">' + ic("audit") + f.evidence + "</span>" : '<span class="muted">—</span>') + "</td></tr>"; }).join("") +
           "</tbody></table></div></div>" : '<div class="card">' + empty("search", "Không tìm thấy kết quả phù hợp", 'Thử từ khóa khác hoặc <button class="btn sm" type="button" data-aclear>Xóa bộ lọc</button>') + "</div>");
     }
@@ -1021,7 +1021,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261224b");
+        WK = new Worker("src/worker.js?v=20261229a");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -3977,7 +3977,7 @@
        Bằng chứng này ghi rõ là tự xác nhận, chưa kèm tài liệu; độ tin cậy gợi ý vẫn tính theo loại bằng chứng như cũ. */
     if (k === "status" && ["pass", "fail", "partial"].indexOf(v) >= 0) {
       var eg = evGroups(f);
-      if (!eg.list.length && !eg.old.length) {
+      if (!eg.list.some(function (x) { return x.ev.source_type !== "tool"; })) {
         var LBL = { pass: "Pass", fail: "Fail", partial: "Partial" }, crit = row || {};
         var sev = { title: "Tự kiểm tra thủ công: " + LBL[v], source_type: "manual", url: "", reference: "Người dùng tự kiểm tra trong ứng dụng", observed_at: new Date().toISOString().slice(0, 10),
           content: "Bạn tự kiểm tra tiêu chí " + openCode + (crit.title ? " (" + crit.title + ")" : "") + " và kết luận " + LBL[v] + ". Chưa đính kèm link hay ảnh chụp: có thể bổ sung sau để tăng độ tin cậy.",
@@ -4118,11 +4118,12 @@
     chain.then(function () { return evs.length ? reloadAudit() : null; }).then(function () { closeDrawer(); rerender(); toast("Đã xóa " + (stores.length ? stores.length + " mục dữ liệu" : "") + (stores.length && n ? " và " : "") + (n ? n + " bằng chứng" : "")); }).catch(function (e) { toast("Lỗi khi xóa: " + (e.message || e)); });
   }
   function startAudit(again) {
-    if (again && !window.confirm("Tạo lần audit mới? Lần audit hiện tại được giữ lại để so sánh và chỉ xem được.")) return;
+    if (again && !window.confirm("Tạo lần audit mới? Kết luận bạn tự chấm được mang sang, phần máy chấm sẽ chấm lại. Lần audit hiện tại được giữ lại để so sánh và chỉ xem được.")) return;
     var n = REAL.audits.length + 1, d = new Date();
     var name = "Audit lần " + n + " · " + ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear();
-    SV.run(function () { return R.createAudit(REAL.project.id, G.CRITERIA, name); }).then(function (a) {
-      auditSel = a.id; return reloadAudit().then(function () { rerender(); toast("Đã bắt đầu " + name); });
+    var carry = again ? GEO.Algo.carryManual(REAL.raw || {}) : {}, nc = Object.keys(carry).length;
+    SV.run(function () { return R.createAudit(REAL.project.id, G.CRITERIA, name, carry); }).then(function (a) {
+      auditSel = a.id; return reloadAudit().then(function () { rerender(); toast("Đã bắt đầu " + name + (nc ? ". Giữ " + nc + " kết luận bạn tự chấm" : "")); });
     }, function () {});
   }
   /* 12/12/2026: Lịch sử thay đổi trạng thái của lần audit đang xem (docs/LICH-SU-AUDIT.md) */
@@ -5215,7 +5216,7 @@
       var c2 = Promise.resolve();
       done.forEach(function (code) {
         c2 = c2.then(function () {
-          var f = REAL.fmap[code], row = (S.criteria.filter(function (x) { return x.code === code; })[0] || {}).row; if (!f || !row) return;
+          var f = REAL.fmap[code], row = (S.criteria.filter(function (x) { return x.code === code; })[0] || {}).row; if (!f || !row || f.assessed_by === "user") return;
           var sug = suggestConf(f, row); if (!sug || f.confidence === sug) return;
           return SV.run(function () { return R.updateFinding(REAL.project.id, f.id, { confidence: sug, confidence_suggested: sug }, null); });
         });
@@ -7413,11 +7414,13 @@
       [500, 1500].forEach(function (ms) { setTimeout(function () { if (document.activeElement === i) return; var af = false; try { af = i.matches(":-webkit-autofill"); } catch (x) { } if (af || (i.value !== i.defaultValue && /^https?:\/\/\S*workers\.dev/i.test(i.value))) i.value = i.defaultValue; }, ms); }); }); Array.prototype.forEach.call((root || document).querySelectorAll("details[data-key]"), function (d) { if (DOPEN[d.dataset.key] !== undefined) d.open = DOPEN[d.dataset.key]; }); }
   function rerenderSoon() { setTimeout(function () { if ($("view").querySelector(".page")) rerender(); }, 30); }
   /* Lưu/khôi phục vị trí cuộn của trang và các vùng cuộn bên trong (bảng, danh sách) theo thứ tự xuất hiện */
+  /* 29/12/2026: .auditlist là khung cuộn của bảng tiêu chí (màn rộng); data-skey đổi (nhóm, bộ lọc) → danh sách khác, về đầu */
+  var SCROLLERS = ".tbl, .tmnav, .auditlist, [data-scrollkeep]";
   function scrollSave() { var se = document.scrollingElement || document.documentElement, v = $("view"), inner = [];
-    Array.prototype.forEach.call(v.querySelectorAll(".tbl, .tmnav, [data-scrollkeep]"), function (el, i) { if (el.scrollTop || el.scrollLeft) inner.push([i, el.scrollTop, el.scrollLeft]); });
+    Array.prototype.forEach.call(v.querySelectorAll(SCROLLERS), function (el, i) { if (el.scrollTop || el.scrollLeft) inner.push([i, el.scrollTop, el.scrollLeft, el.dataset.skey || ""]); });
     return { doc: se.scrollTop, view: v.scrollTop, main: $("main") ? $("main").scrollTop : 0, inner: inner }; }
-  function scrollRestore(s) { var se = document.scrollingElement || document.documentElement, v = $("view"), els = v.querySelectorAll(".tbl, .tmnav, [data-scrollkeep]");
-    s.inner.forEach(function (x) { var el = els[x[0]]; if (el) { el.scrollTop = x[1]; el.scrollLeft = x[2]; } }); v.scrollTop = s.view; if ($("main")) $("main").scrollTop = s.main; se.scrollTop = s.doc; }
+  function scrollRestore(s) { var se = document.scrollingElement || document.documentElement, v = $("view"), els = v.querySelectorAll(SCROLLERS);
+    s.inner.forEach(function (x) { var el = els[x[0]]; if (el && (el.dataset.skey || "") === x[3]) { el.scrollTop = x[1]; el.scrollLeft = x[2]; } }); v.scrollTop = s.view; if ($("main")) $("main").scrollTop = s.main; se.scrollTop = s.doc; }
   /* 16/12/2026: nhớ chế độ thời gian của biểu đồ qua F5 */
   function chartPrefSave() { var v = [webmGran, webmDays, aiGran, aiMet].join("|"); if (v !== chartPrefSave.last) { chartPrefSave.last = v; pref("chart", v); } }
   function chartPrefLoad() {
