@@ -4661,3 +4661,31 @@ a,a:hover,.linkbtn,.linkbtn:hover{text-decoration:none!important}
 .csfix ul button:hover small{color:var(--primary)}.csfix ul button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
 /* 23/12/2026: đoạn số tạm Search Console */
 @layer st{.wmchart .wmfresh{stroke-dasharray:4 4!important}}
+/* 30/12/2026: chia nửa màn hình laptop (docs/DESIGN-SYSTEM.md) — menu tự thu gọn, ô số 2 cột, nút lọc xuống dòng */
+@layer st{@media (max-width:1100px){
+#view .grid.g4.dmstg{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#view .dmsts{white-space:normal!important}
+#view .seg:not(.cstask){flex-wrap:wrap!important;height:auto!important;max-width:100%!important;overflow:visible!important}
+#view .seg:not(.cstask)>button{flex:none!important;white-space:nowrap!important}
+#view .tctbl th:nth-child(2),#view .tctbl td:nth-child(2){display:none!important}
+#view .tctbl th:nth-child(3){width:104px!important}
+#view{padding-left:16px!important;padding-right:16px!important}#view .page{padding-left:8px!important;padding-right:8px!important}
+header.top{padding-left:24px!important;padding-right:24px!important}
+details.morefilter .mfbox{left:auto!important;right:0!important}
+#view .pgtbl.lk .ctr{width:76px!important}#view .pgtbl.lk td:first-child{white-space:normal!important}
+#view .page[data-area="pages"] .pgtbl .ctr,.page[data-area="pages"] .pgtbl .ctr{width:60px!important}.page[data-area="pages"] .pgtbl th:first-child{width:46%!important}
+#view .wmopp .htbl{table-layout:fixed!important}#view .wmopp .htbl :is(th,td):is(:nth-child(3),:nth-child(4)){display:none!important}
+#view .wmopp .htbl th:first-child{width:38%!important}#view .wmopp .htbl td:first-child{min-width:0!important;max-width:none!important}#view .wmopp .htbl .ctr{width:72px!important}#view .wmopp .htbl td:last-child{min-width:0!important}#view .wmopp .htbl td:last-child *{white-space:normal!important}
+#view .rpg>.card:nth-child(3):last-child{grid-column:1/-1!important}#view .cardhead .btn{white-space:nowrap!important;flex:none!important}
+#view .entkpi{grid-template-columns:repeat(6,minmax(0,1fr))!important}#view .entkpi>*{grid-column:span 2!important}#view .entkpi:has(>:nth-child(5):last-child)>:nth-child(n+4){grid-column:span 3!important}
+#view .dmhero .dmins{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#view .gxrail>.card:nth-child(2){order:3!important;grid-column:1/-1!important}#view .gxrail>.dmban{order:4!important}
+#view .rptiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}#view .rptbl :is(th,td):first-child{width:112px!important}#view .rptbl :is(th,td):not(:first-child){width:auto!important;padding-left:4px!important;padding-right:8px!important}
+#view .pmprev .htbl td:first-child,#view .pmprev .htbl td:first-child *{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+#view .tmgt a{overflow-wrap:anywhere!important}#view .tmgt :is(th,td):not(.tmc1){white-space:normal!important}
+}
+@media (max-width:900px){
+#view .ctbl :is(th,td):nth-child(4){display:none!important}#view .ctbl .cfull{margin-left:0!important}
+#view .auditlist .cmeta{grid-template-columns:auto!important;gap:2px!important}#view .auditlist .ctbl :is(th,td):nth-child(2){width:104px!important}
+#view table.aptbl .c-src{display:none!important}
+}}

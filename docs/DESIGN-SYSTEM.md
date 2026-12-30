@@ -209,3 +209,12 @@ Tổng quan → **Đo lường** (Web Analytics, AI Visibility) → **Kiểm tra
 - **Báo cáo:** chỉ giữ việc xuất: 3 thẻ (Báo cáo xem nhanh, Excel gọn, Excel đầy đủ) → Tóm tắt dự án · Kiểm tra trước khi xuất. Sao lưu, khôi phục, tạo và xóa dự án không nằm ở đây. Nhắc sao lưu hiện ở menu tên dự án và thẻ Sao lưu.
 
 - **Link và dấu tick (23/12/2026):** link không gạch chân, kể cả khi rê chuột: chữ màu chính, đậm 500, rê chuột có nền nhạt. Không đặt dấu ✓ cạnh chữ trạng thái, chữ màu là đủ; dấu ✕ và ! vẫn giữ để cảnh báo. Gạch chấm dưới thuật ngữ có giải thích không phải link nên giữ.
+
+## Chia nửa màn hình laptop (30/12/2026)
+
+Dùng cho cửa sổ 761–1100px (nửa màn 1920 = 960px, nửa màn 1536 = 768px). Luật đặt trong `@layer st`, khối `@media (max-width:1100px)` ở cuối `styles.css`.
+
+- Menu trái tự thu gọn còn 68px. Bấm nút Thu gọn thì mở ra được; lựa chọn nhớ riêng (`collapsed_half`), không đổi menu ở màn rộng.
+- Ô số xếp 2 cột, dòng phụ hiện đủ chữ. Nút lọc nhóm xuống dòng, không cắt chữ, không thanh cuộn.
+- Bảng nhường chỗ cho cột chính, ẩn cột phụ: Technical SEO ẩn Nhóm (đã có nút lọc), Cơ hội SEO ẩn Cơ hội và On-page (đã gộp trong Ưu tiên). Dưới 900px: Audit ẩn Bằng chứng, Action Plan ẩn Nguồn.
+- Thêm bảng hoặc hàng nút mới: thử thêm ở 960 và 768px.

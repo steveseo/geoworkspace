@@ -1021,7 +1021,7 @@
   function inWorker(type, args, fallback) {
     if (WK === null) {
       try {
-        WK = new Worker("src/worker.js?v=20261229a");
+        WK = new Worker("src/worker.js?v=20261230a");
         WK.onmessage = function (e) { var c = wkCb[e.data.id]; delete wkCb[e.data.id]; if (!c) return; if (e.data.err) { try { console.info("[GEO] worker: " + e.data.err); } catch (x) { } afterPaint().then(c.fb).then(c.ok, c.no); } else c.ok(e.data.ok); };
         WK.onerror = function () { WK = false; Object.keys(wkCb).forEach(function (k) { var c = wkCb[k]; delete wkCb[k]; afterPaint().then(c.fb).then(c.ok, c.no); }); };
       } catch (e) { WK = false; }
@@ -8138,7 +8138,10 @@
     if (pref("fd_light") !== "1") { pref("theme", "light"); pref("fd_light", "1"); }
     var th = pref("theme");
     if (th === "dark") document.documentElement.dataset.theme = "dark";
-    if (pref("collapsed") === "1") $("app").classList.add("collapsed");
+    /* 30/12/2026 (docs/DESIGN-SYSTEM.md): chia nửa màn hình (≤1100px) → menu tự thu gọn, nhớ riêng với màn rộng */
+    var NARROW = window.matchMedia("(max-width:1100px)"), colKey = function () { return NARROW.matches ? "collapsed_half" : "collapsed"; };
+    var colSync = function () { var v = pref(colKey()); $("app").classList.toggle("collapsed", NARROW.matches ? v !== "0" : v === "1"); };
+    colSync();
     /* 02/12/2026: chế độ Tập trung — tắt hiệu ứng rơi và ảnh nền, nhớ theo trình duyệt */
     function setFocus(on) { document.documentElement.dataset.focus = on ? "on" : ""; var b = $("focusbtn"); if (b) b.setAttribute("aria-pressed", on ? "true" : "false"); pref("focus", on ? "1" : "0"); }
     setFocus(pref("focus") === "1");
@@ -8164,7 +8167,8 @@
     whatsNewBoot();
     GEO.Theme.apply(); GEO.Theme.loadImage();
     var colTitle = function () { $("collapse").title = $("app").classList.contains("collapsed") ? "Mở rộng menu" : "Thu gọn menu"; };
-    colTitle(); $("collapse").onclick = function () { $("app").classList.toggle("collapsed"); colTitle(); pref("collapsed", $("app").classList.contains("collapsed") ? "1" : "0"); };
+    colTitle(); $("collapse").onclick = function () { $("app").classList.toggle("collapsed"); colTitle(); pref(colKey(), $("app").classList.contains("collapsed") ? "1" : "0"); };
+    NARROW.addEventListener("change", function () { colSync(); colTitle(); });
     $("menu").onclick = function () { $("app").classList.toggle("mopen"); };
     $("start-sample").onclick = enterSample;
     $("start-create").onclick = function () { if (REAL) leaveTo(GEO.Projects.create); else showCreate(); };
